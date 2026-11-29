@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261129-1031">
+<meta name="st-build" content="20261129-2043">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1862,10 +1862,14 @@ const GAMES = /* ===== BAKED GAMES START ===== */
       return { game:g, key, stuLegs, bruLegs, hasStu:stuLegs.length>0, hasBru:bruLegs.length>0, witching:witch.active, flipIds:witch.flips };
     });
 
-    const liveGames = rows.filter(r => r.game.state === 'in').sort((a,b) => (b.witching?1:0) - (a.witching?1:0) || (b.game.redZone?1:0) - (a.game.redZone?1:0));
-    const sortNB = list => list.slice().sort((a,b) => ((a.hasStu||a.hasBru)?0:1) - ((b.hasStu||b.hasBru)?0:1));
-    const finalGames = sortNB(rows.filter(r => r.game.state === 'post'));
-    const upcomingGames = sortNB(rows.filter(r => r.game.state === 'pre'));
+    const sortStable = list => list.slice().sort((a,b) =>
+      ((a.hasStu||a.hasBru)?0:1) - ((b.hasStu||b.hasBru)?0:1) ||
+      (new Date(a.game.date) - new Date(b.game.date)) ||
+      a.game.teams[1].ab.localeCompare(b.game.teams[1].ab)
+    );
+    const liveGames = sortStable(rows.filter(r => r.game.state === 'in'));
+    const finalGames = sortStable(rows.filter(r => r.game.state === 'post'));
+    const upcomingGames = sortStable(rows.filter(r => r.game.state === 'pre'));
     return { stu:models.stu, bruce:models.bruce, games:rows, liveGames, finalGames, upcomingGames };
   }
 
