@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261129-2049">
+<meta name="st-build" content="20261129-2120">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1417,7 +1417,62 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .empty-live{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mut);font-size:13px}
   .empty-live strong{color:var(--txt)}
 
-  /* Compact Finished & Upcoming Mini-Strips (No-bet games dimmed) */
+  /* ================= FINISHED RESULT CARDS (WHO WON WHAT + MINI SWING) ================= */
+  .fin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .fcard{background:var(--card);border:1px solid var(--bd);border-radius:15px;overflow:hidden;cursor:pointer;
+    display:flex;flex-direction:column;transition:transform .14s,border-color .15s,box-shadow .15s}
+  .fcard:hover{transform:translateY(-2px);border-color:var(--bd-hi)}
+  .fcard.drama-win{border-color:rgba(16,185,129,.42)}
+  .fcard.drama-lose{border-color:rgba(244,63,94,.45)}
+  .fcard.drama-mix{border-color:rgba(245,158,11,.45)}
+  .fcard.nobet{opacity:.42;align-self:start}
+  .fc-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 13px;
+    background:var(--card2);border-bottom:1px solid var(--bd)}
+  .fc-tm{display:flex;align-items:center;gap:7px;min-width:0}
+  .fc-tm.ho{justify-content:flex-end}
+  .fc-tm .t-logo{width:20px;height:20px;flex-shrink:0}
+  .fc-ab{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;color:var(--mut)}
+  .fc-sc{font:800 22px/1 'Barlow Condensed',sans-serif;color:var(--mut)}
+  .fc-tm.win .fc-ab,.fc-tm.win .fc-sc{color:var(--txt)}
+  .fc-mid{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+  .fc-fin{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+  .fc-badge{font:800 9px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
+  .fc-badge.win{background:var(--win-soft);color:var(--win);border:1px solid rgba(16,185,129,.35)}
+  .fc-badge.lose{background:var(--lose-soft);color:var(--lose);border:1px solid rgba(244,63,94,.38)}
+  .fc-badge.mix{background:var(--warn-soft);color:var(--warn);border:1px solid rgba(245,158,11,.38)}
+  .fc-verdicts{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .fv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;
+    border:1px solid var(--bd);background:var(--card2)}
+  .fv-row.win{background:var(--win-soft);border-color:rgba(16,185,129,.28)}
+  .fv-row.lose{background:var(--lose-soft);border-color:rgba(244,63,94,.28)}
+  .fv-row.level{background:var(--warn-soft);border-color:rgba(245,158,11,.28)}
+  .fv-row.manual{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.28)}
+  .fv-row.none{opacity:.42;background:transparent}
+  .fv-l{display:flex;align-items:center;gap:6px;min-width:0}
+  .fv-stamp{font:800 9px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:5px;text-transform:uppercase;flex-shrink:0}
+  .fv-stamp.win{background:var(--win);color:#04120c}
+  .fv-stamp.lose{background:var(--lose);color:#fff}
+  .fv-stamp.level{background:var(--warn);color:#090d11}
+  .fv-stamp.manual{background:#a855f7;color:#fff}
+  .fv-stamp.none{background:var(--track);color:var(--dim)}
+  .fv-pick{font:700 12px/1.15 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fv-r{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .fv-flip{font:700 9px/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:5px;white-space:nowrap}
+  .fv-flip.win{background:rgba(16,185,129,.22);color:var(--win)}
+  .fv-flip.lose{background:rgba(244,63,94,.24);color:var(--lose)}
+  .fv-val{font:800 12px/1 'JetBrains Mono',monospace}
+  .fv-val.win{color:var(--win)}
+  .fv-val.lose{color:var(--lose)}
+  .fv-val.level{color:var(--warn)}
+  .fv-val.manual{color:#c084fc}
+  .fv-val.none{color:var(--dim)}
+  .fc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px 9px;
+    border-top:1px solid var(--bd);background:rgba(148,163,184,.03)}
+  .fc-spark{flex:1;height:28px;display:block;overflow:visible}
+  .fc-cta{font:700 10px/1 'JetBrains Mono',monospace;color:var(--mut);white-space:nowrap}
+  .fcard:hover .fc-cta{color:var(--txt)}
+
+  /* Compact Upcoming Mini-Strip (No-bet games dimmed) */
   .mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
   .mcard{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .14s}
   .mcard:hover{border-color:var(--bd-hi)}
@@ -1426,12 +1481,13 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .mc-h .t-logo{width:17px;height:17px;vertical-align:middle}
   .mc-row{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 'JetBrains Mono',monospace;gap:6px;flex-wrap:wrap}
 
-  /* ================= REDESIGNED POPUPS (GAME, SLIP, SHARE) ================= */
+  /* ================= REDESIGNED POPUPS (GAME, RECAP, SLIP, SHARE) ================= */
   .mbg{position:fixed;inset:0;background:rgba(4,7,12,.72);backdrop-filter:blur(6px);z-index:1000;
     display:none;place-items:center;padding:18px}
   .mbg.open{display:grid}
   .modal{width:min(640px,100%);max-height:88vh;overflow-y:auto;background:var(--card);color:var(--txt);
     border:1px solid var(--bd-hi);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.55);display:flex;flex-direction:column}
+  .modal.wide{width:min(740px,100%)}
   .mh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--card);z-index:2}
   .mh h3{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .mx{appearance:none;border:1px solid var(--bd);background:var(--card2);color:var(--txt);width:32px;height:32px;border-radius:9px;font:700 16px/1 sans-serif;cursor:pointer}
@@ -1458,6 +1514,62 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .pm-pill.open,.pm-pill.level,.pm-pill.SWEAT{background:var(--warn-soft);color:var(--warn)}
   .pm-pill.pre,.pm-pill.manual{background:rgba(148,163,184,.16);color:var(--mut)}
 
+  /* Post-Game Recap Modal Components */
+  .rc-banner{padding:12px 14px;border-radius:12px;border:1px solid var(--bd);display:flex;flex-direction:column;gap:4px}
+  .rc-banner.win{background:var(--win-soft);border-color:rgba(16,185,129,.38)}
+  .rc-banner.lose{background:var(--lose-soft);border-color:rgba(244,63,94,.42)}
+  .rc-banner.mix{background:var(--warn-soft);border-color:rgba(245,158,11,.42)}
+  .rc-banner.calm{background:var(--card2);border-color:var(--bd)}
+  .rc-b-top{font:800 11px/1.1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+  .rc-banner.win .rc-b-top{color:var(--win)}
+  .rc-banner.lose .rc-b-top{color:var(--lose)}
+  .rc-banner.mix .rc-b-top{color:var(--warn)}
+  .rc-banner.calm .rc-b-top{color:var(--mut)}
+  .rc-b-txt{font-size:13px;line-height:1.45;color:var(--txt)}
+  .rc-ls{width:100%;border-collapse:collapse;font:700 12px/1.2 'JetBrains Mono',monospace}
+  .rc-ls th{font-size:10px;color:var(--dim);padding:4px 6px;text-align:center;border-bottom:1px solid var(--bd)}
+  .rc-ls th:first-child{text-align:left}
+  .rc-ls td{padding:7px 6px;text-align:center;color:var(--mut)}
+  .rc-ls td:first-child{text-align:left;color:var(--txt);display:flex;align-items:center;gap:6px}
+  .rc-ls td.tot{color:var(--txt);font-weight:800;font-size:14px;border-left:1px solid var(--bd)}
+  .rc-ls tr.win td.tot{color:var(--win)}
+  .rc-legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
+  .rc-leg-items{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .rc-leg-i{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+  .rc-swatch{width:14px;height:3px;border-radius:99px;display:inline-block}
+  .rc-svg{width:100%;height:auto;display:block;overflow:visible}
+  .rc-dot{cursor:pointer;transition:r .12s}
+  .rc-inspect{margin-top:10px;padding:9px 11px;border-radius:9px;background:var(--card);border:1px solid var(--bd);
+    display:flex;flex-direction:column;gap:4px;font-size:12px}
+  .rc-ins-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font:700 11px/1 'JetBrains Mono',monospace;color:var(--mut)}
+  .rc-ins-t{font-size:12px;line-height:1.4;color:var(--txt)}
+  .rc-story-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rc-story{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+  .rc-story.stu{border-top:3px solid var(--stu)}
+  .rc-story.bruce{border-top:3px solid var(--bru)}
+  .rc-st-h{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .rc-tbar{height:7px;border-radius:99px;background:var(--track);overflow:hidden;display:flex}
+  .rc-tbar .u{background:var(--win)}
+  .rc-tbar .l{background:#94a3b8}
+  .rc-tbar .d{background:var(--lose)}
+  .rc-meta{display:flex;justify-content:space-between;font:700 10px/1.2 'JetBrains Mono',monospace;color:var(--mut);gap:6px;flex-wrap:wrap}
+  .rc-sublegs{display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px dashed var(--bd)}
+  .rc-sub{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px}
+  .rc-plays{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow-y:auto;padding-right:2px}
+  .rc-play{display:grid;grid-template-columns:56px 58px 1fr auto;align-items:center;gap:8px;padding:7px 9px;
+    border-radius:9px;background:var(--card);border:1px solid var(--bd);font-size:11.5px;cursor:pointer;transition:border-color .12s}
+  .rc-play:hover,.rc-play.sel{border-color:var(--bd-hi)}
+  .rc-play.flip-win{border-left:3px solid var(--win)}
+  .rc-play.flip-lose{border-left:3px solid var(--lose)}
+  .rc-play.flip-mix{border-left:3px solid var(--warn)}
+  .rc-p-clk{font:700 10px/1.1 'JetBrains Mono',monospace;color:var(--mut)}
+  .rc-p-sc{font:800 11px/1.1 'JetBrains Mono',monospace;color:var(--txt);white-space:nowrap}
+  .rc-p-txt{color:var(--txt);line-height:1.3;min-width:0}
+  .rc-p-tags{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .rc-ftag{font:800 9px/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:4px;white-space:nowrap}
+  .rc-ftag.win{background:var(--win-soft);color:var(--win)}
+  .rc-ftag.lose{background:var(--lose-soft);color:var(--lose)}
+
   .sh-img{width:100%;max-height:58vh;object-fit:contain;border-radius:12px;border:1px solid var(--bd);background:#070a0f}
   .sh-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
   .sh-btn{padding:9px 14px;border-radius:9px;border:none;font:700 12px/1 'Inter',sans-serif;cursor:pointer;background:var(--win);color:#04120c;text-decoration:none;display:inline-flex;align-items:center}
@@ -1471,12 +1583,14 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
   @media (max-width:1120px){
-    .live-grid{grid-template-columns:repeat(2,1fr)} .mini-grid{grid-template-columns:repeat(3,1fr)}
+    .live-grid,.fin-grid{grid-template-columns:repeat(2,1fr)} .mini-grid{grid-template-columns:repeat(3,1fr)}
     .ribbon{grid-template-columns:1fr}
     .r-mid{border-left:none;border-right:none;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:8px 0}
   }
   @media (max-width:720px){
-    .wrap{padding:12px 12px 40px} .live-grid{grid-template-columns:1fr} .mini-grid{grid-template-columns:repeat(2,1fr)}
+    .wrap{padding:12px 12px 40px} .live-grid,.fin-grid,.rc-story-grid{grid-template-columns:1fr} .mini-grid{grid-template-columns:repeat(2,1fr)}
+    .rc-play{grid-template-columns:48px 50px 1fr;gap:6px}
+    .rc-p-tags{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}
   }
 </style>
 </head>
@@ -2377,11 +2491,332 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     };
   }
 
+  /* ---------- Post-Game Swing Timeline, Drama Detection & SVG Charts ---------- */
+  function signedNorm(v){
+    if (v == null || v === 0) return 0;
+    const s = v > 0 ? 1 : -1, a = Math.abs(v);
+    let frac;
+    if (a <= 7) frac = (a / 7) * 0.50;
+    else if (a <= 21) frac = 0.50 + ((a - 7) / 14) * 0.34;
+    else frac = 0.84 + (Math.min(a - 21, 35) / 35) * 0.16;
+    return s * Math.min(1, frac);
+  }
+  function parseClkSec(clkStr, clkVal){
+    if (Number.isFinite(Number(clkVal))) return Number(clkVal);
+    const m = String(clkStr || '').match(/(\d+):(\d+)/);
+    return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+  }
+  function fmtSigned(v){
+    if (v == null) return '—';
+    if (v === 0) return 'LVL';
+    return (v > 0 ? '+' : '−') + fmtNum(v);
+  }
+  function getScoringPlays(g){
+    const rec = summaryCache[String(g.id)], data = rec && rec.data;
+    const raw = (data && Array.isArray(data.scoringPlays) && data.scoringPlays.length) ? data.scoringPlays
+      : (Array.isArray(g._scoringPlays) ? g._scoringPlays : null);
+    if (!raw) return null;
+    return raw.map(p => ({
+      q: Number((p.period && p.period.number) != null ? p.period.number : p.q) || 1,
+      clk: String((p.clock && p.clock.displayValue) != null ? p.clock.displayValue : (p.c || '0:00')),
+      clkSec: parseClkSec((p.clock && p.clock.displayValue) || p.c, (p.clock && p.clock.value) != null ? p.clock.value : p.v),
+      away: Number(p.awayScore != null ? p.awayScore : p.a) || 0,
+      home: Number(p.homeScore != null ? p.homeScore : p.h) || 0,
+      team: String((p.team && p.team.abbreviation) || p.t || ''),
+      type: String((p.scoringType && p.scoringType.abbreviation) || p.ty || ''),
+      text: String(p.text != null ? p.text : (p.x || '')).trim()
+    }));
+  }
+  function getLinescore(g, plays, maxQ){
+    const aw = g.teams[0], ho = g.teams[1];
+    const rec = summaryCache[String(g.id)], data = rec && rec.data;
+    const comp = data && data.header && data.header.competitions && data.header.competitions[0];
+    if (comp && Array.isArray(comp.competitors)) {
+      const ca = comp.competitors.find(c => c.homeAway === 'away');
+      const ch = comp.competitors.find(c => c.homeAway === 'home');
+      if (ca && ch && Array.isArray(ca.linescores) && ca.linescores.length >= 4) {
+        const n = Math.max(4, ca.linescores.length, ch.linescores.length);
+        const qs = [], aPts = [], hPts = [];
+        for (let i = 0; i < n; i++) {
+          qs.push(i < 4 ? 'Q' + (i + 1) : (n === 5 ? 'OT' : 'OT' + (i - 3)));
+          aPts.push(Number((ca.linescores[i] && ca.linescores[i].displayValue) || 0));
+          hPts.push(Number((ch.linescores[i] && ch.linescores[i].displayValue) || 0));
+        }
+        return { qs, away: aPts, home: hPts };
+      }
+    }
+    if (!plays) return null;
+    const n = Math.max(4, maxQ || 4);
+    const qs = [], aPts = [], hPts = [];
+    let pA = 0, pH = 0;
+    for (let q = 1; q <= n; q++) {
+      qs.push(q <= 4 ? 'Q' + q : (n === 5 ? 'OT' : 'OT' + (q - 4)));
+      const qPlays = plays.filter(p => p.q === q);
+      const endA = qPlays.length ? qPlays[qPlays.length - 1].away : pA;
+      const endH = qPlays.length ? qPlays[qPlays.length - 1].home : pH;
+      aPts.push(Math.max(0, endA - pA));
+      hPts.push(Math.max(0, endH - pH));
+      pA = endA; pH = endH;
+    }
+    return { qs, away: aPts, home: hPts };
+  }
+  function pickChartLeg(items){
+    const sp = splitLegs(items);
+    if (sp.main) return sp.main;
+    return (items || []).find(x => x.leg.type === 'both_min') || null;
+  }
+  function buildGameRecap(r){
+    const g = r.game, aw = g.teams[0], ho = g.teams[1];
+    const plays = getScoringPlays(g);
+    const stuLeg = pickChartLeg(r.stuLegs), bruLeg = pickChartLeg(r.bruLegs);
+    if (!plays) return { hasTimeline: false, stu: null, bruce: null, drama: null, linescore: null, plays: [] };
+
+    const maxQ = Math.max(4, Number(g.period) || 4, ...plays.map(p => p.q));
+    const otLen = Math.max(600, ...plays.filter(p => p.q >= 5).map(p => p.clkSec));
+    const totalSec = 3600 + Math.max(0, maxQ - 4) * otLen;
+    let prevT = 0;
+    const events = plays.map((p, idx) => {
+      const rawT = p.q <= 4
+        ? (p.q - 1) * 900 + Math.max(0, Math.min(900, 900 - p.clkSec))
+        : 3600 + (p.q - 5) * otLen + Math.max(0, Math.min(otLen, otLen - p.clkSec));
+      const t = Math.max(prevT, Math.min(totalSec, rawT));
+      prevT = t;
+      return { ...p, idx, t, qLabel: (p.q > 4 ? 'OT' : 'Q' + p.q) + ' ' + p.clk };
+    });
+
+    const sgn = v => v > 0 ? 1 : (v < 0 ? -1 : 0);
+    const analyze = (legItem, who) => {
+      if (!legItem) return null;
+      const leg = legItem.leg;
+      const cAt = (a, h) => legCushion({ state: 'in', teams: [{ ab: aw.ab, score: a }, { ab: ho.ab, score: h }] }, leg);
+      const c0 = cAt(0, 0);
+      if (c0 == null) return null;
+      let curC = c0, curT = 0, secUp = 0, secDown = 0, secLvl = 0;
+      let peak = c0, low = c0;
+      const points = [{ t: 0, c: c0, pi: -1 }];
+      const flips = [];
+
+      events.forEach((ev, idx) => {
+        const dt = Math.max(0, ev.t - curT);
+        if (curC > 0) secUp += dt;
+        else if (curC < 0) secDown += dt;
+        else secLvl += dt;
+        const nextC = cAt(ev.away, ev.home);
+        const pS = sgn(curC), nS = sgn(nextC);
+        points.push({ t: ev.t, c: curC, pi: idx, step: true });
+        points.push({ t: ev.t, c: nextC, pi: idx });
+        const flipped = (pS > 0 && nS < 0) || (pS < 0 && nS > 0) || (pS === 0 && nS !== 0 && ev.q >= 4);
+        if (flipped) {
+          flips.push({
+            pi: idx, t: ev.t, q: ev.q, clk: ev.clk, qLabel: ev.qLabel, remSec: Math.max(0, totalSec - ev.t),
+            fromC: curC, toC: nextC, toWin: nS > 0, toLose: nS < 0, ev
+          });
+        }
+        ev[who + 'C'] = nextC;
+        ev[who + 'PrevC'] = curC;
+        ev[who + 'Flip'] = flipped ? (nS > 0 ? 'win' : 'lose') : null;
+        if (nextC > peak) peak = nextC;
+        if (nextC < low) low = nextC;
+        curC = nextC; curT = ev.t;
+      });
+      const tail = Math.max(0, totalSec - curT);
+      if (curC > 0) secUp += tail;
+      else if (curC < 0) secDown += tail;
+      else secLvl += tail;
+      if (curT < totalSec) points.push({ t: totalSec, c: curC, pi: events.length - 1 });
+
+      const finalS = sgn(curC);
+      const decisive = flips.slice().reverse().find(f => (finalS > 0 && f.toWin) || (finalS < 0 && f.toLose)) || null;
+      const pctUp = Math.round(secUp / totalSec * 100);
+      const pctDown = Math.round(secDown / totalSec * 100);
+      const pctLvl = Math.max(0, 100 - pctUp - pctDown);
+      const upTxt = secUp === 0 && finalS > 0 ? 'Won at 0:00'
+        : (secUp > 0 && pctUp === 0 ? '<1%' : pctUp + '%');
+      const downTxt = secDown === 0 && finalS < 0 ? 'Lost at 0:00'
+        : (secDown > 0 && pctDown === 0 ? '<1%' : pctDown + '%');
+      const isFinalPlay = !!(decisive && (decisive.q >= 5 || (decisive.q === 4 && decisive.remSec <= 15)));
+      const isLateQ4 = !!(decisive && !isFinalPlay && decisive.q === 4 && decisive.remSec <= 120);
+      const isQ4Flip = !!(decisive && !isFinalPlay && !isLateQ4 && decisive.q === 4);
+
+      return {
+        who, legItem, code: legShort(leg), status: legItem.status, finalC: curC, points,
+        secUp, secDown, secLvl, pctUp, pctDown, pctLvl, upTxt, downTxt, peak, low,
+        flips, decisive, isFinalPlay, isLateQ4, isQ4Flip
+      };
+    };
+
+    const stu = analyze(stuLeg, 'stu');
+    const bruce = analyze(bruLeg, 'bruce');
+    const linescore = getLinescore(g, events, maxQ);
+
+    // Determine game-level drama badge & post-game headline
+    const candidates = [stu, bruce].filter(Boolean);
+    const fp = candidates.filter(s => s.isFinalPlay);
+    const lq = candidates.filter(s => s.isLateQ4);
+    const q4 = candidates.filter(s => s.isQ4Flip);
+    const maxFlips = Math.max(0, ...candidates.map(s => s.flips.length));
+
+    const describeFlips = list => {
+      const ev = list[0].decisive.ev;
+      const whoDesc = list.map(s => {
+        const nm = s.who === 'stu' ? 'Scotchi' : 'Boet';
+        const f = s.decisive;
+        return `${nm} (${s.code}: ${fmtSigned(f.fromC)} → ${fmtSigned(f.toC)} ${f.toWin ? 'WON' : 'LOST'})`;
+      }).join(' and ');
+      const timing = ev.q >= 5 ? 'in overtime' : (ev.clk === '0:00' ? 'as time expired' : `with ${ev.clk} left`);
+      return `${ev.text} — flipped ${whoDesc} ${timing}!`;
+    };
+
+    let drama = null;
+    if (fp.length) {
+      const f0 = fp[0].decisive;
+      const clk = f0.q >= 5 ? 'OT' : f0.clk;
+      const anyW = fp.some(s => s.decisive.toWin), anyL = fp.some(s => s.decisive.toLose);
+      const tone = anyW && anyL ? 'mix' : (anyW ? 'win' : 'lose');
+      const badge = anyW && anyL ? `⚡ ${clk} FLIP` : (anyW ? `⚡ ${clk} WALK-OFF` : `💔 ${clk} HEARTBREAK`);
+      const title = anyW && anyL ? `Final-Play Swing · ${f0.qLabel}` : (anyW ? `Walk-Off Winner · ${f0.qLabel}` : `Final-Play Heartbreak · ${f0.qLabel}`);
+      drama = { tone, badge, title, detail: describeFlips(fp), focusPi: f0.pi, keyPlay: f0.ev };
+    } else if (lq.length) {
+      const f0 = lq.sort((a, b) => a.decisive.remSec - b.decisive.remSec)[0].decisive;
+      const same = lq.filter(s => s.decisive.pi === f0.pi);
+      const anyW = same.some(s => s.decisive.toWin), anyL = same.some(s => s.decisive.toLose);
+      const tone = anyW && anyL ? 'mix' : (anyW ? 'win' : 'lose');
+      const badge = (anyW && !anyL ? '⚡ ' : anyL && !anyW ? '💔 ' : '⚡ ') + `Q4 ${f0.clk} FLIP`;
+      const title = anyW && anyL ? `Late Q4 Swing · ${f0.qLabel}` : (anyW ? `Late Q4 Comeback · ${f0.qLabel}` : `Late Q4 Collapse · ${f0.qLabel}`);
+      drama = { tone, badge, title, detail: describeFlips(same), focusPi: f0.pi, keyPlay: f0.ev };
+    } else if (q4.length) {
+      const f0 = q4.sort((a, b) => a.decisive.remSec - b.decisive.remSec)[0].decisive;
+      const same = q4.filter(s => s.decisive.pi === f0.pi);
+      const anyW = same.some(s => s.decisive.toWin), anyL = same.some(s => s.decisive.toLose);
+      const tone = anyW && anyL ? 'mix' : (anyW ? 'win' : 'lose');
+      drama = { tone, badge: '🔥 Q4 SWING', title: `4th Quarter Swing · ${f0.qLabel}`, detail: describeFlips(same), focusPi: f0.pi, keyPlay: f0.ev };
+    } else if (maxFlips >= 3) {
+      const wild = candidates.sort((a, b) => b.flips.length - a.flips.length)[0];
+      const f0 = wild.decisive || wild.flips[wild.flips.length - 1];
+      drama = {
+        tone: 'mix', badge: `🎢 ${maxFlips} FLIPS`, title: `Rollercoaster · ${maxFlips} Bet Flips`,
+        detail: `${wild.who === 'stu' ? 'Scotchi' : 'Boet'} (${wild.code}) crossed the line ${wild.flips.length} times before finishing ${fmtSigned(wild.finalC)}.`,
+        focusPi: f0 ? f0.pi : events.length - 1, keyPlay: f0 ? f0.ev : events[events.length - 1]
+      };
+    } else if (candidates.length) {
+      const summaryBits = candidates.map(s => {
+        const nm = s.who === 'stu' ? 'Scotchi' : 'Boet';
+        return `${nm} (${s.code}) ${s.status === 'win' ? 'won' : s.status === 'lose' ? 'lost' : 'pushed'} ${fmtSigned(s.finalC)} · up ${s.upTxt} of game`;
+      }).join(' · ');
+      drama = {
+        tone: 'calm', badge: null, title: 'Game Summary',
+        detail: summaryBits + '.',
+        focusPi: events.length - 1, keyPlay: events[events.length - 1]
+      };
+    }
+
+    return { hasTimeline: true, maxQ, totalSec, events, linescore, stu, bruce, drama };
+  }
+
+  function renderMiniSpark(recap){
+    if (!recap || !recap.hasTimeline || (!recap.stu && !recap.bruce)) return '';
+    const W = 210, H = 28, padX = 3, padY = 3, mid = H / 2, half = mid - padY;
+    const xOf = t => padX + (t / recap.totalSec) * (W - padX * 2);
+    const yOf = c => mid - signedNorm(c) * half;
+    const mkPath = s => s.points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${xOf(pt.t).toFixed(1)},${yOf(pt.c).toFixed(1)}`).join(' ');
+    const qMarks = [900, 1800, 2700].map(q => `<line x1="${xOf(q).toFixed(1)}" y1="2" x2="${xOf(q).toFixed(1)}" y2="${H-2}" stroke="var(--bd)" stroke-width="1"/>`).join('');
+    const lines = [recap.stu, recap.bruce].filter(Boolean).map(s => {
+      const col = s.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
+      const f = s.decisive && (s.isFinalPlay || s.isLateQ4) ? s.decisive : null;
+      const dot = f ? `<circle cx="${xOf(f.t).toFixed(1)}" cy="${yOf(f.toC).toFixed(1)}" r="3.4" fill="${f.toWin ? 'var(--win)' : 'var(--lose)'}" stroke="var(--card)" stroke-width="1.2"/>` : '';
+      return `<path d="${mkPath(s)}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${dot}`;
+    }).join('');
+    return `<svg class="fc-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="${padX}" y="${padY}" width="${W - padX * 2}" height="${half}" fill="var(--win)" opacity=".06"/>
+      <rect x="${padX}" y="${mid}" width="${W - padX * 2}" height="${half}" fill="var(--lose)" opacity=".06"/>
+      ${qMarks}
+      <line x1="${padX}" y1="${mid}" x2="${W - padX}" y2="${mid}" stroke="var(--txt)" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2,2"/>
+      ${lines}
+    </svg>`;
+  }
+
+  function renderFullSwingChart(recap, m, selPi){
+    const W = 600, H = 204, L = 34, R = 14, T = 16, B = 24;
+    const plotW = W - L - R, plotH = H - T - B, mid = T + plotH / 2, half = plotH / 2;
+    const xOf = t => L + (t / recap.totalSec) * plotW;
+    const yOf = c => mid - signedNorm(c) * (half - 4);
+    const qTicks = [
+      { t: 0, lbl: 'KO' }, { t: 900, lbl: 'Q2' }, { t: 1800, lbl: 'HALF' },
+      { t: 2700, lbl: 'Q4' }, { t: 3600, lbl: recap.maxQ > 4 ? 'OT' : 'FIN' }
+    ];
+    if (recap.maxQ > 4) qTicks.push({ t: recap.totalSec, lbl: 'F/OT' });
+    const yTicks = [21, 7, 0, -7, -21];
+
+    const yGrid = yTicks.map(v => {
+      const y = yOf(v).toFixed(1);
+      const isZ = v === 0;
+      return `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="${isZ ? 'var(--txt)' : 'var(--bd)'}" stroke-opacity="${isZ ? '.45' : '1'}" stroke-width="${isZ ? '1.5' : '1'}" ${isZ ? '' : 'stroke-dasharray="3,3"'}/>
+        <text x="${L - 6}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="${isZ ? 'var(--txt)' : 'var(--dim)'}">${v > 0 ? '+' + v : v === 0 ? '0' : '−' + Math.abs(v)}</text>`;
+    }).join('');
+
+    const xGrid = qTicks.map(q => {
+      const x = xOf(q.t).toFixed(1);
+      return `<line x1="${x}" y1="${T}" x2="${x}" y2="${H - B}" stroke="var(--bd)" stroke-width="1"/>
+        <text x="${x}" y="${H - 7}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="var(--dim)">${q.lbl}</text>`;
+    }).join('');
+
+    const series = [recap.stu, recap.bruce].filter(Boolean);
+    const paths = series.map(s => {
+      const col = s.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
+      const d = s.points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${xOf(pt.t).toFixed(1)},${yOf(pt.c).toFixed(1)}`).join(' ');
+      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }).join('');
+
+    // Vertical callout line on selected / decisive play
+    const focusEv = recap.events[selPi];
+    const focusLine = focusEv
+      ? `<line id="rcCursor" x1="${xOf(focusEv.t).toFixed(1)}" y1="${T}" x2="${xOf(focusEv.t).toFixed(1)}" y2="${H - B}" stroke="var(--txt)" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="3,2"/>`
+      : '';
+
+    const dots = series.map(s => {
+      const col = s.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
+      return recap.events.map((ev, idx) => {
+        const c = ev[s.who + 'C']; if (c == null) return '';
+        const fl = ev[s.who + 'Flip'];
+        const isDec = s.decisive && s.decisive.pi === idx && (s.isFinalPlay || s.isLateQ4);
+        const cx = xOf(ev.t).toFixed(1), cy = yOf(c).toFixed(1);
+        const halo = isDec ? `<circle cx="${cx}" cy="${cy}" r="9" fill="${fl === 'win' ? 'var(--win)' : 'var(--lose)'}" opacity=".25"/>` : '';
+        const rDot = isDec ? 5.2 : (fl ? 4.4 : 3.1);
+        const stroke = fl === 'win' ? 'var(--win)' : fl === 'lose' ? 'var(--lose)' : 'var(--card)';
+        return `${halo}<circle class="rc-dot" data-pi="${idx}" cx="${cx}" cy="${cy}" r="${rDot}" fill="${col}" stroke="${stroke}" stroke-width="${fl ? 2.2 : 1.5}"/>`;
+      }).join('');
+    }).join('');
+
+    // Floating callout pill for a final-play / late-Q4 decisive flip
+    let callout = '';
+    if (recap.drama && recap.drama.keyPlay && recap.drama.tone !== 'calm' && recap.drama.badge) {
+      const ev = recap.drama.keyPlay;
+      const x = Math.min(W - R - 52, Math.max(L + 52, xOf(ev.t)));
+      const bg = recap.drama.tone === 'win' ? 'var(--win)' : recap.drama.tone === 'lose' ? 'var(--lose)' : 'var(--warn)';
+      const fg = recap.drama.tone === 'lose' ? '#fff' : '#04120c';
+      callout = `<g transform="translate(${x.toFixed(1)},${T + 10})">
+        <rect x="-48" y="-9" width="96" height="17" rx="8.5" fill="${bg}"/>
+        <text x="0" y="3" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="800" fill="${fg}">${esc(ev.qLabel)}</text>
+      </g>`;
+    }
+
+    return `<svg class="rc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bet cushion over the course of the game">
+      <rect x="${L}" y="${T}" width="${plotW}" height="${half}" fill="var(--win)" opacity=".06"/>
+      <rect x="${L}" y="${mid}" width="${plotW}" height="${half}" fill="var(--lose)" opacity=".06"/>
+      <text x="${L + 6}" y="${T + 11}" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="800" fill="var(--win)" opacity=".75">UP / WINNING</text>
+      <text x="${L + 6}" y="${H - B - 5}" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="800" fill="var(--lose)" opacity=".75">DOWN / LOSING</text>
+      ${xGrid}${yGrid}${focusLine}${paths}${dots}${callout}
+    </svg>`;
+  }
+
   function openGamePopup(m, gameKey, focusTab){
     const r = m.games.find(x => x.key === gameKey); if (!r) return;
     const g = r.game, aw = g.teams[0], ho = g.teams[1];
-    const tab = focusTab || (openModalState && openModalState.kind==='game' && openModalState.key===gameKey ? openModalState.tab : 'bets');
+    const isPost = g.state === 'post';
+    const defTab = isPost ? 'recap' : 'bets';
+    const tab = focusTab || (openModalState && openModalState.kind==='game' && openModalState.key===gameKey ? openModalState.tab : defTab);
     openModalState = { kind:'game', key:gameKey, tab };
+    modal.classList.add('wide');
     if (g.state !== 'pre' && !DEMO_MODE) fetchSummary(g.id, () => { if (openModalState && openModalState.kind==='game' && openModalState.key===gameKey) render(activeGames); });
 
     const st = getStatsData(g);
@@ -2418,6 +2853,115 @@ const GAMES = /* ===== BAKED GAMES START ===== */
         }).join('')}
       </div>`;
 
+    let recap = null, selPi = -1, recapTab = '';
+    if (isPost) {
+      recap = buildGameRecap(r);
+      const storyCard = (who, name, legs, ser) => {
+        const hasAny = legs && legs.length > 0;
+        if (!hasAny) {
+          return `<div class="rc-story ${who}" style="opacity:.5"><div class="rc-st-h"><strong>${esc(name)}</strong><span class="pm-pill pre">NO BET</span></div><div style="font-size:12px;color:var(--dim)">No bets placed on this game.</div></div>`;
+        }
+        const mainSt = ser ? ser.status : (legs.every(x => x.status==='win') ? 'win' : legs.every(x => x.status==='lose') ? 'lose' : 'open');
+        const mainLbl = mainSt==='win' ? 'WON' : mainSt==='lose' ? 'LOST' : mainSt==='level' ? 'PUSH' : 'CHECK';
+        return `<div class="rc-story ${who}">
+          <div class="rc-st-h">
+            <div><strong style="color:${who==='stu'?'var(--stu)':'var(--bru)'}">${esc(name)}</strong>${ser ? ` · <span style="font-weight:700">${esc(ser.code)}</span>` : ''}</div>
+            <span class="pm-pill ${mainSt}">${mainLbl}${ser ? ' ' + fmtSigned(ser.finalC) : ''}</span>
+          </div>
+          ${ser ? `
+            <div class="rc-tbar" title="Time up vs down">
+              <i class="u" style="width:${ser.pctUp}%"></i>
+              <i class="l" style="width:${ser.pctLvl}%"></i>
+              <i class="d" style="width:${ser.pctDown}%"></i>
+            </div>
+            <div class="rc-meta">
+              <span style="color:var(--win)">Up ${esc(ser.upTxt)}</span>
+              <span>Peak ${fmtSigned(ser.peak)} / Low ${fmtSigned(ser.low)}</span>
+              <span>${ser.flips.length} ${ser.flips.length===1?'flip':'flips'}</span>
+            </div>` : ''}
+          <div class="rc-sublegs">${legs.map(x => `
+            <div class="rc-sub">
+              <span>${esc(legShort(x.leg))}</span>
+              <span class="pm-pill ${x.status}" style="padding:2px 6px;font-size:9px">${esc(x.note)}</span>
+            </div>`).join('')}
+          </div>
+        </div>`;
+      };
+
+      const ls = recap.linescore;
+      const linescoreHtml = ls ? `<div class="pm-card" style="padding:10px 14px">
+        <table class="rc-ls">
+          <thead><tr><th>SCORE BY QUARTER</th>${ls.qs.map(q => `<th>${q}</th>`).join('')}<th>F</th></tr></thead>
+          <tbody>
+            <tr class="${aw.score>ho.score?'win':''}"><td>${logoImg(aw,'t-logo')}<span>${esc(aw.ab)}</span></td>${ls.away.map(v => `<td>${v}</td>`).join('')}<td class="tot">${aw.score}</td></tr>
+            <tr class="${ho.score>aw.score?'win':''}"><td>${logoImg(ho,'t-logo')}<span>${esc(ho.ab)}</span></td>${ls.home.map(v => `<td>${v}</td>`).join('')}<td class="tot">${ho.score}</td></tr>
+          </tbody>
+        </table>
+      </div>` : '';
+
+      if (recap.hasTimeline && (recap.stu || recap.bruce)) {
+        selPi = recap.drama && recap.drama.focusPi != null ? recap.drama.focusPi : recap.events.length - 1;
+        const fmtInspect = idx => {
+          const ev = recap.events[idx];
+          if (!ev) return '<div class="rc-ins-t" style="color:var(--dim)">Tap any scoring play to inspect the bet swing.</div>';
+          const bits = [];
+          if (recap.stu && ev.stuC != null) {
+            const fl = ev.stuFlip ? ` <span class="rc-ftag ${ev.stuFlip}">FLIP → ${ev.stuFlip==='win'?'WIN':'LOSS'}</span>` : '';
+            bits.push(`<span style="color:var(--stu)">Scotchi ${fmtSigned(ev.stuC)}</span>${fl}`);
+          }
+          if (recap.bruce && ev.bruceC != null) {
+            const fl = ev.bruceFlip ? ` <span class="rc-ftag ${ev.bruceFlip}">FLIP → ${ev.bruceFlip==='win'?'WIN':'LOSS'}</span>` : '';
+            bits.push(`<span style="color:var(--bru)">Boet ${fmtSigned(ev.bruceC)}</span>${fl}`);
+          }
+          return `<div class="rc-ins-h"><span>${esc(ev.qLabel)} · ${esc(aw.ab)} ${ev.away}–${ev.home} ${esc(ho.ab)}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${bits.join(' ')}</span></div>
+            <div class="rc-ins-t">${esc(ev.text)}</div>`;
+        };
+        recap._fmtInspect = fmtInspect;
+        recapTab = `
+          ${recap.drama ? `<div class="rc-banner ${recap.drama.tone}"><div class="rc-b-top">${esc(recap.drama.title)}</div><div class="rc-b-txt">${esc(recap.drama.detail)}</div></div>` : ''}
+          ${linescoreHtml}
+          <div class="pm-card">
+            <div class="rc-legend">
+              <div class="pm-lbl" style="margin:0">Bet Swing Over Game</div>
+              <div class="rc-leg-items">
+                ${recap.stu ? `<span class="rc-leg-i"><i class="rc-swatch" style="background:var(--stu)"></i>${esc(m.stu.name)}: ${esc(recap.stu.code)} (${fmtSigned(recap.stu.finalC)})</span>` : ''}
+                ${recap.bruce ? `<span class="rc-leg-i"><i class="rc-swatch" style="background:var(--bru)"></i>${esc(m.bruce.name)}: ${esc(recap.bruce.code)} (${fmtSigned(recap.bruce.finalC)})</span>` : ''}
+              </div>
+            </div>
+            ${renderFullSwingChart(recap, m, selPi)}
+            <div class="rc-inspect" id="rcInspect">${fmtInspect(selPi)}</div>
+          </div>
+          <div class="rc-story-grid">
+            ${storyCard('stu', m.stu.name, r.stuLegs, recap.stu)}
+            ${storyCard('bruce', m.bruce.name, r.bruLegs, recap.bruce)}
+          </div>
+          <div class="pm-card">
+            <div class="pm-lbl">Scoring Plays &amp; Bet Flips (${recap.events.length})</div>
+            <div class="rc-plays">${recap.events.map((ev, idx) => {
+              const fCls = (ev.stuFlip && ev.bruceFlip && ev.stuFlip !== ev.bruceFlip) ? 'flip-mix'
+                : (ev.stuFlip === 'lose' || ev.bruceFlip === 'lose') ? 'flip-lose'
+                : (ev.stuFlip === 'win' || ev.bruceFlip === 'win') ? 'flip-win' : '';
+              const tagFor = (who, lbl, c, fl) => c == null ? '' :
+                `<span class="mono" style="font-size:10px;color:${who==='stu'?'var(--stu)':'var(--bru)'}">${lbl} ${fmtSigned(c)}${fl ? ` <span class="rc-ftag ${fl}">${fl==='win'?'⚡WIN':'💔LOSS'}</span>` : ''}</span>`;
+              return `<div class="rc-play ${fCls} ${idx===selPi?'sel':''}" data-pi="${idx}">
+                <span class="rc-p-clk">${esc(ev.qLabel)}</span>
+                <span class="rc-p-sc">${ev.away}–${ev.home}</span>
+                <span class="rc-p-txt">${esc(ev.text)}</span>
+                <span class="rc-p-tags">${tagFor('stu','S',ev.stuC,ev.stuFlip)}${tagFor('bruce','B',ev.bruceC,ev.bruceFlip)}</span>
+              </div>`;
+            }).join('')}</div>
+          </div>`;
+      } else {
+        recapTab = `
+          ${linescoreHtml}
+          <div class="rc-story-grid">
+            ${storyCard('stu', m.stu.name, r.stuLegs, null)}
+            ${storyCard('bruce', m.bruce.name, r.bruLegs, null)}
+          </div>
+          <div class="pm-card" style="font-size:12px;color:var(--mut)">${!r.hasStu && !r.hasBru ? 'No bets placed on this game.' : 'Loading ESPN scoring timeline for post-game swing chart…'}</div>`;
+      }
+    }
+
     modal.innerHTML = `
       <div class="mh">
         <h3>${logoImg(aw)} ${esc(aw.ab)} ${g.state==='pre'?'@':aw.score+' – '+ho.score} ${esc(ho.ab)} ${logoImg(ho)} <span class="mono" style="font-size:12px;color:var(--mut)">${esc(clockMini(g))}</span></h3>
@@ -2425,18 +2969,39 @@ const GAMES = /* ===== BAKED GAMES START ===== */
       </div>
       <div class="mb">
         <div class="pm-tabs">
+          ${isPost ? `<button type="button" class="pm-tab ${tab==='recap'?'on':''}" data-t="recap">Post-Game Recap</button>` : ''}
           <button type="button" class="pm-tab ${tab==='bets'?'on':''}" data-t="bets">Bets &amp; Props (${r.stuLegs.length+r.bruLegs.length})</button>
-          <button type="button" class="pm-tab ${tab==='stats'?'on':''}" data-t="stats">Live Stats &amp; Plays</button>
+          <button type="button" class="pm-tab ${tab==='stats'?'on':''}" data-t="stats">${isPost ? 'Box Score &amp; Stats' : 'Live Stats &amp; Plays'}</button>
         </div>
-        ${tab === 'bets' ? betsTab : statsTab}
+        ${tab === 'recap' && isPost ? recapTab : (tab === 'bets' ? betsTab : statsTab)}
       </div>`;
     modal.querySelector('#mClose').onclick = closeModal;
     modal.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openGamePopup(m, gameKey, b.dataset.t));
+
+    if (tab === 'recap' && recap && recap._fmtInspect) {
+      const ins = modal.querySelector('#rcInspect');
+      const selectPlay = idx => {
+        const ev = recap.events[idx]; if (!ev || !ins) return;
+        ins.innerHTML = recap._fmtInspect(idx);
+        modal.querySelectorAll('.rc-play').forEach(el => el.classList.toggle('sel', Number(el.dataset.pi) === idx));
+        const cur = modal.querySelector('#rcCursor');
+        if (cur) {
+          const x = (34 + (ev.t / recap.totalSec) * (600 - 34 - 14)).toFixed(1);
+          cur.setAttribute('x1', x); cur.setAttribute('x2', x);
+        }
+      };
+      modal.querySelectorAll('[data-pi]').forEach(el => {
+        const idx = Number(el.dataset.pi);
+        el.onclick = () => selectPlay(idx);
+        if (el.classList.contains('rc-dot')) el.onmouseenter = () => selectPlay(idx);
+      });
+    }
     mbg.classList.add('open');
   }
 
   function openPlayerPopup(m, who){
     openModalState = { kind:'player', key:who };
+    modal.classList.remove('wide');
     const p = m[who], col = who === 'stu' ? 'var(--stu)' : 'var(--bru)';
     modal.innerHTML = `
       <div class="mh">
@@ -2477,6 +3042,7 @@ const GAMES = /* ===== BAKED GAMES START ===== */
 
   async function openSharePopup(m){
     openModalState = null;
+    modal.classList.remove('wide');
     modal.innerHTML = `<div class="mh"><h3>Share Sunday Snapshot</h3><button type="button" class="mx" id="mClose">×</button></div><div class="mb"><div style="color:var(--mut);font-size:13px">Building share card…</div></div>`;
     modal.querySelector('#mClose').onclick = closeModal;
     mbg.classList.add('open');
@@ -2596,6 +3162,89 @@ const GAMES = /* ===== BAKED GAMES START ===== */
       </article>`;
     };
 
+    const finishedCard = r => {
+      const g = r.game, aw = g.teams[0], ho = g.teams[1], nb = !r.hasStu && !r.hasBru;
+      const recap = nb ? null : buildGameRecap(r);
+      const drama = recap && recap.drama && recap.drama.badge ? recap.drama : null;
+      const dCls = drama ? ('drama-' + drama.tone) : '';
+      const awWin = aw.score > ho.score, hoWin = ho.score > aw.score;
+
+      const verdictRow = (who, legs, ser) => {
+        const ini = who === 'stu' ? 'S' : 'B';
+        if (!legs || !legs.length) {
+          return `<div class="fv-row none">
+            <div class="fv-l"><span class="l-tag ${who}">${ini}</span><span class="fv-stamp none">NO BET</span><span class="fv-pick" style="color:var(--dim)">—</span></div>
+            <div class="fv-r"><span class="fv-val none">—</span></div>
+          </div>`;
+        }
+        const sp = splitLegs(legs);
+        const primary = sp.main || pickChartLeg(legs) || legs[0];
+        const extras = legs.filter(x => x !== primary);
+        const st = primary ? primary.status : 'none';
+        const stampTxt = st === 'win' ? 'WON' : st === 'lose' ? 'LOST' : st === 'level' ? 'PUSH' : st === 'manual' ? 'CHECK' : '—';
+        const mb = primary ? marginBadge(primary) : { text: '—', tone: 'none' };
+        const pickTxt = primary ? legShort(primary.leg) : 'Props';
+
+        let extraChip = '';
+        if (extras.length) {
+          const wN = extras.filter(x => x.status === 'win').length;
+          const lN = extras.filter(x => x.status === 'lose').length;
+          const tone = wN === extras.length ? 'win' : (lN === extras.length ? 'lose' : 'mix');
+          const txt = extras.length === 1
+            ? `★1 ${wN ? '✓' : lN ? '✗' : '?'}`
+            : `★${extras.length} ${wN}✓${lN ? ' ' + lN + '✗' : ''}`;
+          extraChip = `<button type="button" class="prop-ico ${tone}" data-prop="${esc(r.key)}" title="View all legs &amp; props">${txt}</button>`;
+        } else if (primary && primary.leg.props && primary.leg.props.length) {
+          const ps = primary.leg.props;
+          const wN = ps.filter(p => p._st === 'win').length;
+          const tone = wN === ps.length ? 'win' : (wN === 0 ? 'lose' : 'mix');
+          extraChip = `<button type="button" class="prop-ico ${tone}" data-prop="${esc(r.key)}" title="View props">★${wN}/${ps.length}</button>`;
+        }
+
+        let flipChip = '';
+        if (ser && ser.decisive && (ser.isFinalPlay || ser.isLateQ4)) {
+          const f = ser.decisive;
+          const ic = f.toWin ? '⚡' : '💔';
+          flipChip = `<span class="fv-flip ${f.toWin ? 'win' : 'lose'}" title="Flipped ${f.toWin ? 'to WIN' : 'to LOSS'} at ${esc(f.qLabel)}">${ic}${esc(f.q >= 5 ? 'OT' : f.clk)}</span>`;
+        }
+
+        return `<div class="fv-row ${st}">
+          <div class="fv-l">
+            <span class="l-tag ${who}">${ini}</span>
+            <span class="fv-stamp ${st}">${stampTxt}</span>
+            <span class="fv-pick">${esc(pickTxt)}</span>
+          </div>
+          <div class="fv-r">
+            ${extraChip}${flipChip}
+            <span class="fv-val ${st}">${esc(mb.text)}</span>
+          </div>
+        </div>`;
+      };
+
+      const spark = recap && recap.hasTimeline ? renderMiniSpark(recap) : '';
+      const footCta = nb ? 'Box score ›' : (spark ? 'Recap ›' : 'Post-game recap ›');
+      return `<article class="fcard ${nb ? 'nobet' : dCls}" data-g="${esc(r.key)}">
+        <div class="fc-top">
+          <div class="fc-tm ${awWin ? 'win' : ''}">${logoImg(aw)}<span class="fc-ab">${esc(aw.ab)}</span><span class="fc-sc">${aw.score}</span></div>
+          <div class="fc-mid">
+            <span class="fc-fin">${esc(clockMini(g))}</span>
+            ${drama ? `<span class="fc-badge ${drama.tone}">${esc(drama.badge)}</span>` : ''}
+          </div>
+          <div class="fc-tm ho ${hoWin ? 'win' : ''}"><span class="fc-sc">${ho.score}</span><span class="fc-ab">${esc(ho.ab)}</span>${logoImg(ho)}</div>
+        </div>
+        ${nb
+          ? `<div class="fc-verdicts" style="padding:10px 12px;justify-content:center"><div style="font-size:11px;color:var(--dim);text-align:center">No bet placed</div></div>`
+          : `<div class="fc-verdicts">
+              ${verdictRow('stu', r.stuLegs, recap && recap.stu)}
+              ${verdictRow('bruce', r.bruLegs, recap && recap.bruce)}
+            </div>
+            <div class="fc-foot">
+              ${spark || '<span style="font-size:10px;color:var(--dim)">Swing timeline</span>'}
+              <span class="fc-cta">${footCta}</span>
+            </div>`}
+      </article>`;
+    };
+
     const miniCard = r => {
       const g = r.game, aw = g.teams[0], ho = g.teams[1], nb = !r.hasStu && !r.hasBru;
       const spS = splitLegs(r.stuLegs), spB = splitLegs(r.bruLegs);
@@ -2668,7 +3317,7 @@ const GAMES = /* ===== BAKED GAMES START ===== */
         ? `<section class="live-grid">${m.liveGames.map(liveCard).join('')}</section>`
         : `<div class="empty-live"><span><strong>No games live right now</strong>${m.upcomingGames[0] ? ` · Next kick-off ${esc(clockMini(m.upcomingGames[0].game))}: ${esc(m.upcomingGames[0].game.teams[0].ab)} @ ${esc(m.upcomingGames[0].game.teams[1].ab)}` : ''}</span></div>`}
 
-      ${m.finalGames.length ? `<div class="sec-h">Finished · ${m.finalGames.length}</div><section class="mini-grid">${m.finalGames.map(miniCard).join('')}</section>` : ''}
+      ${m.finalGames.length ? `<div class="sec-h">Finished · ${m.finalGames.length}</div><section class="fin-grid">${m.finalGames.map(finishedCard).join('')}</section>` : ''}
       ${m.upcomingGames.length ? `<div class="sec-h">Upcoming · ${m.upcomingGames.length}</div><section class="mini-grid">${m.upcomingGames.map(miniCard).join('')}</section>` : ''}
     `;
 
@@ -2695,7 +3344,7 @@ const GAMES = /* ===== BAKED GAMES START ===== */
 
     document.querySelectorAll('[data-p]').forEach(el => el.onclick = () => openPlayerPopup(m, el.dataset.p));
     document.querySelectorAll('[data-prop]').forEach(el => el.onclick = e => { e.stopPropagation(); openGamePopup(m, el.dataset.prop, 'bets'); });
-    document.querySelectorAll('[data-g]').forEach(el => el.onclick = () => openGamePopup(m, el.dataset.g, 'bets'));
+    document.querySelectorAll('[data-g]').forEach(el => el.onclick = () => openGamePopup(m, el.dataset.g));
 
     // Seamlessly refresh any currently open Game or Brother popup when 30s poll ticks!
     if (mbg.classList.contains('open') && openModalState) {
@@ -2739,11 +3388,14 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   }
   async function fetchSummary(id, cb, force){
     const sid = String(id), rec = summaryCache[sid] || {};
-    if (!force && rec.data && Date.now() - rec.t < 20000) return;
+    if (!force && rec.data && (rec.final || Date.now() - rec.t < 20000)) return;
     try {
       const r = await fetch(ESPN_SUMMARY_URL + encodeURIComponent(sid) + '&_=' + Date.now(), { cache:'no-store' });
       if (!r.ok) return;
-      summaryCache[sid] = { t:Date.now(), data:await r.json() };
+      const data = await r.json();
+      const comp = data && data.header && data.header.competitions && data.header.competitions[0];
+      const isFinal = !!(comp && comp.status && comp.status.type && comp.status.type.completed);
+      summaryCache[sid] = { t:Date.now(), data, final:isFinal };
       if (cb) cb();
     } catch (e) {}
   }
@@ -2802,10 +3454,14 @@ const GAMES = /* ===== BAKED GAMES START ===== */
       lastUpdStr = new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/London' }) + ' UK';
       render(activeGames);
 
-      // Fetch ESPN boxscores for active/finished prop games + any open game popup
+      // Fetch ESPN summaries for active prop games, all finished bet games (cached once), & any open game popup
       const pls = getPlayers(), allLegs = pls.stu.legs.concat(pls.bruce.legs);
       const needIds = new Set(activeGames
-        .filter(g => g.state !== 'pre' && allLegs.some(l => (l.type === 'team_stat' || (l.props && l.props.length)) && g.teams.some(t => t.ab === l.team)))
+        .filter(g => {
+          const rec = summaryCache[String(g.id)];
+          if (g.state === 'post') return !(rec && rec.final) && allLegs.some(l => g.teams.some(t => t.ab === l.team));
+          return g.state === 'in' && allLegs.some(l => (l.type === 'team_stat' || (l.props && l.props.length)) && g.teams.some(t => t.ab === l.team));
+        })
         .map(g => String(g.id)));
       if (openModalState && openModalState.kind === 'game' && lastModel) {
         const og = lastModel.games.find(x => x.key === openModalState.key);
@@ -2844,11 +3500,57 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     };
     const chiP = [{name:"D'Andre Swift",rushingTouchdowns:1,receivingTouchdowns:0},{name:"Amon-Ra St. Brown",rushingTouchdowns:0,receivingTouchdowns:0}];
     const bufP = [{name:"James Cook III",rushingTouchdowns:1,receivingTouchdowns:0},{name:"Josh Allen",rushingTouchdowns:0,receivingTouchdowns:0},{name:"Dalton Kincaid",rushingTouchdowns:0,receivingTouchdowns:0}];
+    const chiSP = [
+      {q:1,c:'11:28',v:688,a:0,h:3,t:'DET',ty:'FG',x:'Jake Bates 24 Yd Field Goal'},
+      {q:2,c:'12:51',v:771,a:0,h:10,t:'DET',ty:'TD',x:'Jahmyr Gibbs 1 Yd Rush (Jake Bates Kick)'},
+      {q:2,c:'10:52',v:652,a:3,h:10,t:'CHI',ty:'FG',x:'Cairo Santos 40 Yd Field Goal'},
+      {q:2,c:'4:07',v:247,a:10,h:10,t:'CHI',ty:'TD',x:'Kyle Monangai 1 Yd Rush (Cairo Santos Kick)'},
+      {q:2,c:'1:13',v:73,a:10,h:12,t:'DET',ty:'SF',x:'Team Safety'},
+      {q:2,c:'0:06',v:6,a:10,h:19,t:'DET',ty:'TD',x:'Sam LaPorta 11 Yd pass from Jared Goff (Jake Bates Kick)'},
+      {q:3,c:'10:40',v:640,a:17,h:19,t:'CHI',ty:'TD',x:'Kyle Monangai 2 Yd Rush (Cairo Santos Kick)'},
+      {q:3,c:'5:45',v:345,a:17,h:26,t:'DET',ty:'TD',x:'Jahmyr Gibbs 1 Yd Rush (Jake Bates Kick)'},
+      {q:3,c:'3:09',v:189,a:24,h:26,t:'CHI',ty:'TD',x:"D'Andre Swift 30 Yd Rush (Cairo Santos Kick)"},
+      {q:4,c:'14:57',v:897,a:24,h:29,t:'DET',ty:'FG',x:'Jake Bates 40 Yd Field Goal'},
+      {q:4,c:'8:20',v:500,a:24,h:35,t:'DET',ty:'TD',x:'Jahmyr Gibbs 70 Yd Rush (Jake Bates PAT Failed)'},
+      {q:4,c:'7:20',v:440,a:32,h:35,t:'CHI',ty:'TD',x:'Rome Odunze 41 Yd pass from Caleb Williams (2pt Run)'},
+      {q:4,c:'0:03',v:3,a:39,h:35,t:'CHI',ty:'TD',x:'Rome Odunze 6 Yd pass from Caleb Williams (Cairo Santos Kick)'}
+    ];
+    const phiSP = [
+      {q:1,c:'8:50',v:530,a:0,h:7,t:'DAL',ty:'TD',x:'Javonte Williams 1 Yd Rush (Brandon Aubrey Kick)'},
+      {q:1,c:'0:36',v:36,a:0,h:14,t:'DAL',ty:'TD',x:'KaVontae Turpin 31 Yd pass from Dak Prescott (Brandon Aubrey Kick)'},
+      {q:2,c:'8:09',v:489,a:3,h:14,t:'PHI',ty:'FG',x:'Jake Elliott 48 Yd Field Goal'},
+      {q:2,c:'5:09',v:309,a:3,h:21,t:'DAL',ty:'TD',x:'Javonte Williams 12 Yd Rush (Brandon Aubrey Kick)'},
+      {q:2,c:'4:06',v:246,a:10,h:21,t:'PHI',ty:'TD',x:'DeVonta Smith 50 Yd pass from Joe Milton (Jake Elliott Kick)'},
+      {q:2,c:'0:04',v:4,a:10,h:28,t:'DAL',ty:'TD',x:'Javonte Williams 12 Yd pass from Dak Prescott (Brandon Aubrey Kick)'},
+      {q:3,c:'3:35',v:215,a:10,h:31,t:'DAL',ty:'FG',x:'Brandon Aubrey 59 Yd Field Goal'},
+      {q:3,c:'0:15',v:15,a:17,h:31,t:'PHI',ty:'TD',x:'DeVonta Smith 45 Yd pass from Joe Milton (Jake Elliott Kick)'},
+      {q:4,c:'13:46',v:826,a:24,h:31,t:'PHI',ty:'TD',x:'Kenny Moore II 3 Yd return of blocked punt (Jake Elliott Kick)'},
+      {q:4,c:'10:11',v:611,a:24,h:38,t:'DAL',ty:'TD',x:'Dak Prescott 14 Yd Rush (Brandon Aubrey Kick)'},
+      {q:4,c:'9:09',v:549,a:30,h:38,t:'PHI',ty:'TD',x:'Joe Milton 15 Yd Rush (2pt Failed)'},
+      {q:4,c:'2:10',v:130,a:36,h:38,t:'PHI',ty:'TD',x:'Makai Lemon 24 Yd pass from Joe Milton (2pt Failed)'},
+      {q:4,c:'0:02',v:2,a:39,h:38,t:'PHI',ty:'FG',x:'Jake Elliott 59 Yd Field Goal'}
+    ];
+    const bufSP = [
+      {q:2,c:'14:32',v:872,a:0,h:7,t:'BUF',ty:'TD',x:'James Cook III 5 Yd Rush (Tyler Bass Kick)'},
+      {q:2,c:'0:02',v:2,a:3,h:7,t:'KC',ty:'FG',x:'Harrison Butker 26 Yd Field Goal'},
+      {q:3,c:'11:28',v:688,a:10,h:7,t:'KC',ty:'TD',x:'Emmett Johnson 1 Yd Rush (Harrison Butker Kick)'},
+      {q:4,c:'11:58',v:718,a:10,h:10,t:'BUF',ty:'FG',x:'Tyler Bass 54 Yd Field Goal'},
+      {q:4,c:'0:00',v:0,a:10,h:13,t:'BUF',ty:'FG',x:'Tyler Bass 57 Yd Field Goal'}
+    ];
+    const pitSP = [
+      {q:1,c:'6:03',v:363,a:0,h:7,t:'PIT',ty:'TD',x:'T.J. Watt Fumble Recovery in End Zone (Chris Boswell Kick)'},
+      {q:1,c:'1:40',v:100,a:0,h:14,t:'PIT',ty:'TD',x:'DK Metcalf 22 Yd pass from Mason Rudolph (Chris Boswell Kick)'},
+      {q:2,c:'11:10',v:670,a:2,h:14,t:'DEN',ty:'SF',x:'Alex Singleton Safety'},
+      {q:2,c:'5:06',v:306,a:5,h:14,t:'DEN',ty:'FG',x:'Wil Lutz 44 Yd Field Goal'},
+      {q:2,c:'1:51',v:111,a:5,h:17,t:'PIT',ty:'FG',x:'Chris Boswell 47 Yd Field Goal'},
+      {q:2,c:'1:33',v:93,a:5,h:24,t:'PIT',ty:'TD',x:'Jalen Ramsey 36 Yd Interception Return (Chris Boswell Kick)'},
+      {q:4,c:'11:16',v:676,a:5,h:27,t:'PIT',ty:'FG',x:'Chris Boswell 33 Yd Field Goal'}
+    ];
     p('GB@LAR',{state:'post',completed:true,period:4,clock:'0:00',scores:[13,26]});
-    p('CHI@DET',{state:'post',completed:true,period:4,clock:'0:00',scores:[39,35],_players:chiP});
-    p('PHI@DAL',{state:'post',completed:true,period:4,clock:'0:00',scores:[39,38]});
-    p('KC@BUF',{state:'post',completed:true,period:4,clock:'0:00',scores:[10,13],_players:bufP,_manual:{'stu:4':'lose','stu:5':'win'}});
-    p('DEN@PIT',{state:'post',completed:true,period:4,clock:'0:00',scores:[24,21]});
+    p('CHI@DET',{state:'post',completed:true,period:4,clock:'0:00',scores:[39,35],_players:chiP,_scoringPlays:chiSP});
+    p('PHI@DAL',{state:'post',completed:true,period:4,clock:'0:00',scores:[39,38],_scoringPlays:phiSP});
+    p('KC@BUF',{state:'post',completed:true,period:4,clock:'0:00',scores:[10,13],_players:bufP,_manual:{'stu:4':'lose','stu:5':'win'},_scoringPlays:bufSP});
+    p('DEN@PIT',{state:'post',completed:true,period:4,clock:'0:00',scores:[5,27],_scoringPlays:pitSP});
     if (mode === 'peak') {
       p('NO@CIN',{state:'in',period:3,clock:'6:14',scores:[10,24],possSide:1,yardLine:34,possessionText:'NO 34',dd:'2nd & 6',redZone:false,lastPlay:'J. Burrow 18-yd pass to J. Chase.'});
       p('NYG@IND',{state:'in',period:4,clock:'3:42',scores:[17,14],possSide:0,yardLine:86,possessionText:'IND 14',dd:'2nd & 4',redZone:true,lastPlay:'M. Nabers 11-yd catch into the red zone — NYG TD flips Boet -6.5!'});
