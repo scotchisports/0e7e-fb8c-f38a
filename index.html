@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261129-2120">
+<meta name="st-build" content="20261129-2133">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1440,14 +1440,15 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .fc-badge.win{background:var(--win-soft);color:var(--win);border:1px solid rgba(16,185,129,.35)}
   .fc-badge.lose{background:var(--lose-soft);color:var(--lose);border:1px solid rgba(244,63,94,.38)}
   .fc-badge.mix{background:var(--warn-soft);color:var(--warn);border:1px solid rgba(245,158,11,.38)}
-  .fc-verdicts{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-  .fv-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;
+  .fc-verdicts{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .fv-row{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;
     border:1px solid var(--bd);background:var(--card2)}
   .fv-row.win{background:var(--win-soft);border-color:rgba(16,185,129,.28)}
   .fv-row.lose{background:var(--lose-soft);border-color:rgba(244,63,94,.28)}
   .fv-row.level{background:var(--warn-soft);border-color:rgba(245,158,11,.28)}
   .fv-row.manual{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.28)}
   .fv-row.none{opacity:.42;background:transparent}
+  .fv-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .fv-l{display:flex;align-items:center;gap:6px;min-width:0}
   .fv-stamp{font:800 9px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:5px;text-transform:uppercase;flex-shrink:0}
   .fv-stamp.win{background:var(--win);color:#04120c}
@@ -1466,9 +1467,25 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .fv-val.level{color:var(--warn)}
   .fv-val.manual{color:#c084fc}
   .fv-val.none{color:var(--dim)}
-  .fc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px 9px;
+  /* Per-player Green/Red Game Tape Bar */
+  .fv-tape-wrap{display:flex;flex-direction:column;gap:4px}
+  .fv-tape{position:relative;height:10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);
+    display:flex;overflow:hidden}
+  .fv-seg{height:100%;flex-shrink:0}
+  .fv-seg.win{background:var(--win)}
+  .fv-seg.lose{background:var(--lose)}
+  .fv-seg.level{background:#64748b;opacity:.75}
+  .fv-seg.tip{border-left:2px solid #fff;box-shadow:0 0 8px rgba(255,255,255,.55)}
+  .fv-qtick{position:absolute;top:0;bottom:0;width:1px;background:var(--card);opacity:.72;pointer-events:none}
+  .fv-story{display:flex;align-items:center;justify-content:space-between;gap:6px;
+    font:700 10px/1.1 'JetBrains Mono',monospace;color:var(--mut)}
+  .fv-story strong{font-weight:800}
+  .fv-story .hi-win{color:var(--win)}
+  .fv-story .hi-lose{color:var(--lose)}
+  .fc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px 8px;
     border-top:1px solid var(--bd);background:rgba(148,163,184,.03)}
-  .fc-spark{flex:1;height:28px;display:block;overflow:visible}
+  .fc-key{display:flex;align-items:center;gap:9px;font:700 9.5px/1 'JetBrains Mono',monospace;color:var(--dim)}
+  .fc-key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
   .fc-cta{font:700 10px/1 'JetBrains Mono',monospace;color:var(--mut);white-space:nowrap}
   .fcard:hover .fc-cta{color:var(--txt)}
 
@@ -1537,6 +1554,11 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .rc-leg-items{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .rc-leg-i{display:inline-flex;align-items:center;gap:6px;font-weight:700}
   .rc-swatch{width:14px;height:3px;border-radius:99px;display:inline-block}
+  .rc-panels{display:flex;flex-direction:column;gap:10px}
+  .rc-panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 11px 6px}
+  .rc-panel.stu{border-left:3px solid var(--stu)}
+  .rc-panel.bruce{border-left:3px solid var(--bru)}
+  .rc-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;font-size:12px}
   .rc-svg{width:100%;height:auto;display:block;overflow:visible}
   .rc-dot{cursor:pointer;transition:r .12s}
   .rc-inspect{margin-top:10px;padding:9px 11px;border-radius:9px;background:var(--card);border:1px solid var(--bd);
@@ -2713,30 +2735,102 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     return { hasTimeline: true, maxQ, totalSec, events, linescore, stu, bruce, drama };
   }
 
-  function renderMiniSpark(recap){
-    if (!recap || !recap.hasTimeline || (!recap.stu && !recap.bruce)) return '';
-    const W = 210, H = 28, padX = 3, padY = 3, mid = H / 2, half = mid - padY;
-    const xOf = t => padX + (t / recap.totalSec) * (W - padX * 2);
-    const yOf = c => mid - signedNorm(c) * half;
-    const mkPath = s => s.points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${xOf(pt.t).toFixed(1)},${yOf(pt.c).toFixed(1)}`).join(' ');
-    const qMarks = [900, 1800, 2700].map(q => `<line x1="${xOf(q).toFixed(1)}" y1="2" x2="${xOf(q).toFixed(1)}" y2="${H-2}" stroke="var(--bd)" stroke-width="1"/>`).join('');
-    const lines = [recap.stu, recap.bruce].filter(Boolean).map(s => {
-      const col = s.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
-      const f = s.decisive && (s.isFinalPlay || s.isLateQ4) ? s.decisive : null;
-      const dot = f ? `<circle cx="${xOf(f.t).toFixed(1)}" cy="${yOf(f.toC).toFixed(1)}" r="3.4" fill="${f.toWin ? 'var(--win)' : 'var(--lose)'}" stroke="var(--card)" stroke-width="1.2"/>` : '';
-      return `<path d="${mkPath(s)}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${dot}`;
-    }).join('');
-    return `<svg class="fc-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="${padX}" y="${padY}" width="${W - padX * 2}" height="${half}" fill="var(--win)" opacity=".06"/>
-      <rect x="${padX}" y="${mid}" width="${W - padX * 2}" height="${half}" fill="var(--lose)" opacity=".06"/>
-      ${qMarks}
-      <line x1="${padX}" y1="${mid}" x2="${W - padX}" y2="${mid}" stroke="var(--txt)" stroke-opacity=".28" stroke-width="1" stroke-dasharray="2,2"/>
-      ${lines}
-    </svg>`;
+  function buildTapeSegments(ser, totalSec){
+    if (!ser || !ser.points || !ser.points.length || !totalSec) return [];
+    const stOf = c => c > 0 ? 'win' : (c < 0 ? 'lose' : 'level');
+    const raw = [];
+    for (let i = 0; i < ser.points.length - 1; i++) {
+      const a = ser.points[i], b = ser.points[i + 1];
+      const dur = Math.max(0, b.t - a.t);
+      if (dur <= 0) continue;
+      const st = stOf(a.c);
+      if (raw.length && raw[raw.length - 1].state === st) raw[raw.length - 1].dur += dur;
+      else raw.push({ state: st, dur });
+    }
+    const finSt = stOf(ser.finalC);
+    if (!raw.length) raw.push({ state: finSt, dur: totalSec });
+    else if (raw[raw.length - 1].state !== finSt) raw.push({ state: finSt, dur: 0, buzzer: true });
+
+    const segs = raw.map(s => ({ state: s.state, w: (s.dur / totalSec) * 100, tip: false }));
+    // Ensure a late/final-play flip sliver (0:00, 0:02, 0:03, etc.) is unmistakably visible!
+    if (segs.length >= 2) {
+      const last = segs[segs.length - 1];
+      if (last.w < 4.8) {
+        const need = 4.8 - last.w;
+        last.w = 4.8;
+        last.tip = true;
+        // Borrow width from earlier segments proportionally
+        const donor = segs.slice(0, -1).filter(s => s.w > 6);
+        const donorSum = donor.reduce((sum, s) => sum + s.w, 0);
+        if (donorSum > need) donor.forEach(s => { s.w -= need * (s.w / donorSum); });
+      }
+    }
+    const totW = segs.reduce((sum, s) => sum + s.w, 0) || 100;
+    return segs.map(s => ({ state: s.state, w: (s.w / totW) * 100, tip: s.tip }));
+  }
+
+  function tapeStory(ser){
+    if (!ser) return '';
+    const d = ser.decisive;
+    const downDisplay = ser.secUp > 0 && ser.pctDown === 100 ? '99%' : ser.downTxt;
+    const upDisplay = ser.secDown > 0 && ser.pctUp === 100 ? '99%' : ser.upTxt;
+    if (d && ser.isFinalPlay) {
+      if (d.q >= 5) {
+        return d.toWin
+          ? `Up ${upDisplay} · <strong class="hi-win">Flipped WON in OT</strong>`
+          : `Up ${upDisplay} · <strong class="hi-lose">Killed in OT</strong>`;
+      }
+      if (d.toWin) {
+        const pre = ser.pctDown >= 70 ? `Down ${downDisplay}` : `Up ${upDisplay}`;
+        return `${pre} · <strong class="hi-win">Walk-off WON at ${esc(d.clk)}</strong>`;
+      }
+      const pre = ser.pctUp >= 70 ? `Up ${upDisplay}` : `Down ${downDisplay}`;
+      return `${pre} · <strong class="hi-lose">Flipped LOST at ${esc(d.clk)}</strong>`;
+    }
+    if (d && ser.isLateQ4) {
+      return d.toWin
+        ? `Up ${upDisplay} · <strong class="hi-win">Flipped WON ${esc(d.qLabel)}</strong>`
+        : `Up ${upDisplay} · <strong class="hi-lose">Flipped LOST ${esc(d.qLabel)}</strong>`;
+    }
+    if (d && ser.isQ4Flip) {
+      return d.toWin
+        ? `Up ${upDisplay} · <strong class="hi-win">Q4 flip to WIN (${esc(d.clk)})</strong>`
+        : `Up ${upDisplay} · <strong class="hi-lose">Q4 flip to LOSS (${esc(d.clk)})</strong>`;
+    }
+    if (ser.flips.length >= 3) {
+      return `Up ${upDisplay} · ${ser.flips.length} flips`;
+    }
+    if (ser.secUp === 0 && ser.status === 'lose') {
+      return `Never led · Low ${fmtSigned(ser.low)}`;
+    }
+    if (ser.secDown === 0 && ser.status === 'win') {
+      return `Never trailed · Peak ${fmtSigned(ser.peak)}`;
+    }
+    if (ser.pctUp >= 85 && ser.status === 'win') {
+      return `Cruised · Up ${upDisplay}`;
+    }
+    if (ser.pctDown >= 85 && ser.status === 'lose') {
+      return `Down ${downDisplay} · Low ${fmtSigned(ser.low)}`;
+    }
+    return `Up ${upDisplay} · ${ser.flips.length} ${ser.flips.length === 1 ? 'flip' : 'flips'}`;
+  }
+
+  function renderGameTape(ser, totalSec, maxQ){
+    if (!ser) return '';
+    const segs = buildTapeSegments(ser, totalSec);
+    if (!segs.length) return '';
+    const ticks = [900, 1800, 2700];
+    if (maxQ > 4) ticks.push(3600);
+    const tickHtml = ticks.map(t => `<span class="fv-qtick" style="left:${(t / totalSec * 100).toFixed(2)}%"></span>`).join('');
+    const segHtml = segs.map(s => `<span class="fv-seg ${s.state} ${s.tip ? 'tip' : ''}" style="width:${s.w.toFixed(2)}%"></span>`).join('');
+    return `<div class="fv-tape-wrap">
+      <div class="fv-tape">${segHtml}${tickHtml}</div>
+      <div class="fv-story"><span>${tapeStory(ser)}</span><span>${maxQ > 4 ? 'Q1–OT' : 'Q1–Q4'}</span></div>
+    </div>`;
   }
 
   function renderFullSwingChart(recap, m, selPi){
-    const W = 600, H = 204, L = 34, R = 14, T = 16, B = 24;
+    const W = 600, H = 122, L = 34, R = 14, T = 12, B = 22;
     const plotW = W - L - R, plotH = H - T - B, mid = T + plotH / 2, half = plotH / 2;
     const xOf = t => L + (t / recap.totalSec) * plotW;
     const yOf = c => mid - signedNorm(c) * (half - 4);
@@ -2746,67 +2840,76 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     ];
     if (recap.maxQ > 4) qTicks.push({ t: recap.totalSec, lbl: 'F/OT' });
     const yTicks = [21, 7, 0, -7, -21];
-
-    const yGrid = yTicks.map(v => {
-      const y = yOf(v).toFixed(1);
-      const isZ = v === 0;
-      return `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="${isZ ? 'var(--txt)' : 'var(--bd)'}" stroke-opacity="${isZ ? '.45' : '1'}" stroke-width="${isZ ? '1.5' : '1'}" ${isZ ? '' : 'stroke-dasharray="3,3"'}/>
-        <text x="${L - 6}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="${isZ ? 'var(--txt)' : 'var(--dim)'}">${v > 0 ? '+' + v : v === 0 ? '0' : '−' + Math.abs(v)}</text>`;
-    }).join('');
-
-    const xGrid = qTicks.map(q => {
-      const x = xOf(q.t).toFixed(1);
-      return `<line x1="${x}" y1="${T}" x2="${x}" y2="${H - B}" stroke="var(--bd)" stroke-width="1"/>
-        <text x="${x}" y="${H - 7}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="var(--dim)">${q.lbl}</text>`;
-    }).join('');
-
-    const series = [recap.stu, recap.bruce].filter(Boolean);
-    const paths = series.map(s => {
-      const col = s.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
-      const d = s.points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${xOf(pt.t).toFixed(1)},${yOf(pt.c).toFixed(1)}`).join(' ');
-      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    }).join('');
-
-    // Vertical callout line on selected / decisive play
     const focusEv = recap.events[selPi];
-    const focusLine = focusEv
-      ? `<line id="rcCursor" x1="${xOf(focusEv.t).toFixed(1)}" y1="${T}" x2="${xOf(focusEv.t).toFixed(1)}" y2="${H - B}" stroke="var(--txt)" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="3,2"/>`
-      : '';
 
-    const dots = series.map(s => {
-      const col = s.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
-      return recap.events.map((ev, idx) => {
+    const renderPanel = s => {
+      const nm = s.who === 'stu' ? m.stu.name : m.bruce.name;
+      const pCol = s.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
+      const stLbl = s.status === 'win' ? 'WON' : s.status === 'lose' ? 'LOST' : 'PUSH';
+      const yGrid = yTicks.map(v => {
+        const y = yOf(v).toFixed(1), isZ = v === 0;
+        return `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="${isZ ? 'var(--txt)' : 'var(--bd)'}" stroke-opacity="${isZ ? '.48' : '1'}" stroke-width="${isZ ? '1.4' : '1'}" ${isZ ? '' : 'stroke-dasharray="3,3"'}/>
+          <text x="${L - 6}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700" fill="${isZ ? 'var(--txt)' : 'var(--dim)'}">${v > 0 ? '+' + v : v === 0 ? '0' : '−' + Math.abs(v)}</text>`;
+      }).join('');
+      const xGrid = qTicks.map(q => {
+        const x = xOf(q.t).toFixed(1);
+        return `<line x1="${x}" y1="${T}" x2="${x}" y2="${H - B}" stroke="var(--bd)" stroke-width="1"/>
+          <text x="${x}" y="${H - 6}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="700" fill="var(--dim)">${q.lbl}</text>`;
+      }).join('');
+
+      const lineD = s.points.map((pt, i) => `${i === 0 ? 'M' : 'L'}${xOf(pt.t).toFixed(1)},${yOf(pt.c).toFixed(1)}`).join(' ');
+      const firstX = xOf(s.points[0].t).toFixed(1), lastX = xOf(s.points[s.points.length - 1].t).toFixed(1);
+      const areaD = `M${firstX},${mid.toFixed(1)} ` + s.points.map(pt => `L${xOf(pt.t).toFixed(1)},${yOf(pt.c).toFixed(1)}`).join(' ') + ` L${lastX},${mid.toFixed(1)} Z`;
+      const cidP = 'rcPos_' + s.who, cidN = 'rcNeg_' + s.who;
+
+      const focusLine = focusEv
+        ? `<line class="rc-cursor" x1="${xOf(focusEv.t).toFixed(1)}" y1="${T}" x2="${xOf(focusEv.t).toFixed(1)}" y2="${H - B}" stroke="var(--txt)" stroke-opacity=".4" stroke-width="1.2" stroke-dasharray="3,2"/>`
+        : '';
+
+      const dots = recap.events.map((ev, idx) => {
         const c = ev[s.who + 'C']; if (c == null) return '';
         const fl = ev[s.who + 'Flip'];
         const isDec = s.decisive && s.decisive.pi === idx && (s.isFinalPlay || s.isLateQ4);
         const cx = xOf(ev.t).toFixed(1), cy = yOf(c).toFixed(1);
-        const halo = isDec ? `<circle cx="${cx}" cy="${cy}" r="9" fill="${fl === 'win' ? 'var(--win)' : 'var(--lose)'}" opacity=".25"/>` : '';
-        const rDot = isDec ? 5.2 : (fl ? 4.4 : 3.1);
-        const stroke = fl === 'win' ? 'var(--win)' : fl === 'lose' ? 'var(--lose)' : 'var(--card)';
-        return `${halo}<circle class="rc-dot" data-pi="${idx}" cx="${cx}" cy="${cy}" r="${rDot}" fill="${col}" stroke="${stroke}" stroke-width="${fl ? 2.2 : 1.5}"/>`;
+        const fill = c > 0 ? 'var(--win)' : c < 0 ? 'var(--lose)' : '#94a3b8';
+        const halo = isDec ? `<circle cx="${cx}" cy="${cy}" r="8.5" fill="${fill}" opacity=".28"/>` : '';
+        const rDot = isDec ? 4.8 : (fl ? 4.0 : 2.8);
+        return `${halo}<circle class="rc-dot" data-pi="${idx}" cx="${cx}" cy="${cy}" r="${rDot}" fill="${fill}" stroke="var(--card)" stroke-width="1.5"/>`;
       }).join('');
-    }).join('');
 
-    // Floating callout pill for a final-play / late-Q4 decisive flip
-    let callout = '';
-    if (recap.drama && recap.drama.keyPlay && recap.drama.tone !== 'calm' && recap.drama.badge) {
-      const ev = recap.drama.keyPlay;
-      const x = Math.min(W - R - 52, Math.max(L + 52, xOf(ev.t)));
-      const bg = recap.drama.tone === 'win' ? 'var(--win)' : recap.drama.tone === 'lose' ? 'var(--lose)' : 'var(--warn)';
-      const fg = recap.drama.tone === 'lose' ? '#fff' : '#04120c';
-      callout = `<g transform="translate(${x.toFixed(1)},${T + 10})">
-        <rect x="-48" y="-9" width="96" height="17" rx="8.5" fill="${bg}"/>
-        <text x="0" y="3" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="800" fill="${fg}">${esc(ev.qLabel)}</text>
-      </g>`;
-    }
+      let callout = '';
+      if (s.decisive && (s.isFinalPlay || s.isLateQ4)) {
+        const ev = s.decisive.ev;
+        const x = Math.min(W - R - 46, Math.max(L + 46, xOf(ev.t)));
+        const bg = s.decisive.toWin ? 'var(--win)' : 'var(--lose)';
+        const fg = s.decisive.toWin ? '#04120c' : '#fff';
+        callout = `<g transform="translate(${x.toFixed(1)},${T + 9})">
+          <rect x="-42" y="-8.5" width="84" height="16" rx="8" fill="${bg}"/>
+          <text x="0" y="2.8" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="800" fill="${fg}">${esc(ev.qLabel)}</text>
+        </g>`;
+      }
 
-    return `<svg class="rc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bet cushion over the course of the game">
-      <rect x="${L}" y="${T}" width="${plotW}" height="${half}" fill="var(--win)" opacity=".06"/>
-      <rect x="${L}" y="${mid}" width="${plotW}" height="${half}" fill="var(--lose)" opacity=".06"/>
-      <text x="${L + 6}" y="${T + 11}" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="800" fill="var(--win)" opacity=".75">UP / WINNING</text>
-      <text x="${L + 6}" y="${H - B - 5}" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="800" fill="var(--lose)" opacity=".75">DOWN / LOSING</text>
-      ${xGrid}${yGrid}${focusLine}${paths}${dots}${callout}
-    </svg>`;
+      return `<div class="rc-panel ${s.who}">
+        <div class="rc-ph">
+          <div><strong style="color:${pCol}">${esc(nm)}</strong> · <span style="font-weight:700">${esc(s.code)}</span> <span class="pm-pill ${s.status}" style="padding:2px 6px;font-size:9px;margin-left:4px">${stLbl} ${fmtSigned(s.finalC)}</span></div>
+          <span class="mono" style="font-size:10.5px;color:var(--mut)">${tapeStory(s)}</span>
+        </div>
+        <svg class="rc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(nm)} bet swing over game">
+          <defs>
+            <clipPath id="${cidP}"><rect x="${L}" y="${T - 6}" width="${plotW + 2}" height="${mid - (T - 6)}"/></clipPath>
+            <clipPath id="${cidN}"><rect x="${L}" y="${mid}" width="${plotW + 2}" height="${H - B + 6 - mid}"/></clipPath>
+          </defs>
+          ${xGrid}${yGrid}
+          <path d="${areaD}" fill="var(--win)" fill-opacity=".24" clip-path="url(#${cidP})"/>
+          <path d="${areaD}" fill="var(--lose)" fill-opacity=".24" clip-path="url(#${cidN})"/>
+          <path d="${lineD}" fill="none" stroke="var(--win)" stroke-width="2.4" stroke-linejoin="round" clip-path="url(#${cidP})"/>
+          <path d="${lineD}" fill="none" stroke="var(--lose)" stroke-width="2.4" stroke-linejoin="round" clip-path="url(#${cidN})"/>
+          ${focusLine}${dots}${callout}
+        </svg>
+      </div>`;
+    };
+
+    return `<div class="rc-panels">${[recap.stu, recap.bruce].filter(Boolean).map(renderPanel).join('')}</div>`;
   }
 
   function openGamePopup(m, gameKey, focusTab){
@@ -2922,11 +3025,7 @@ const GAMES = /* ===== BAKED GAMES START ===== */
           ${linescoreHtml}
           <div class="pm-card">
             <div class="rc-legend">
-              <div class="pm-lbl" style="margin:0">Bet Swing Over Game</div>
-              <div class="rc-leg-items">
-                ${recap.stu ? `<span class="rc-leg-i"><i class="rc-swatch" style="background:var(--stu)"></i>${esc(m.stu.name)}: ${esc(recap.stu.code)} (${fmtSigned(recap.stu.finalC)})</span>` : ''}
-                ${recap.bruce ? `<span class="rc-leg-i"><i class="rc-swatch" style="background:var(--bru)"></i>${esc(m.bruce.name)}: ${esc(recap.bruce.code)} (${fmtSigned(recap.bruce.finalC)})</span>` : ''}
-              </div>
+              <div class="pm-lbl" style="margin:0">Bet Swing Over Game (Green = Up · Red = Down)</div>
             </div>
             ${renderFullSwingChart(recap, m, selPi)}
             <div class="rc-inspect" id="rcInspect">${fmtInspect(selPi)}</div>
@@ -2984,11 +3083,10 @@ const GAMES = /* ===== BAKED GAMES START ===== */
         const ev = recap.events[idx]; if (!ev || !ins) return;
         ins.innerHTML = recap._fmtInspect(idx);
         modal.querySelectorAll('.rc-play').forEach(el => el.classList.toggle('sel', Number(el.dataset.pi) === idx));
-        const cur = modal.querySelector('#rcCursor');
-        if (cur) {
+        modal.querySelectorAll('.rc-cursor').forEach(cur => {
           const x = (34 + (ev.t / recap.totalSec) * (600 - 34 - 14)).toFixed(1);
           cur.setAttribute('x1', x); cur.setAttribute('x2', x);
-        }
+        });
       };
       modal.querySelectorAll('[data-pi]').forEach(el => {
         const idx = Number(el.dataset.pi);
@@ -3173,8 +3271,10 @@ const GAMES = /* ===== BAKED GAMES START ===== */
         const ini = who === 'stu' ? 'S' : 'B';
         if (!legs || !legs.length) {
           return `<div class="fv-row none">
-            <div class="fv-l"><span class="l-tag ${who}">${ini}</span><span class="fv-stamp none">NO BET</span><span class="fv-pick" style="color:var(--dim)">—</span></div>
-            <div class="fv-r"><span class="fv-val none">—</span></div>
+            <div class="fv-top">
+              <div class="fv-l"><span class="l-tag ${who}">${ini}</span><span class="fv-stamp none">NO BET</span><span class="fv-pick" style="color:var(--dim)">—</span></div>
+              <div class="fv-r"><span class="fv-val none">—</span></div>
+            </div>
           </div>`;
         }
         const sp = splitLegs(legs);
@@ -3201,28 +3301,24 @@ const GAMES = /* ===== BAKED GAMES START ===== */
           extraChip = `<button type="button" class="prop-ico ${tone}" data-prop="${esc(r.key)}" title="View props">★${wN}/${ps.length}</button>`;
         }
 
-        let flipChip = '';
-        if (ser && ser.decisive && (ser.isFinalPlay || ser.isLateQ4)) {
-          const f = ser.decisive;
-          const ic = f.toWin ? '⚡' : '💔';
-          flipChip = `<span class="fv-flip ${f.toWin ? 'win' : 'lose'}" title="Flipped ${f.toWin ? 'to WIN' : 'to LOSS'} at ${esc(f.qLabel)}">${ic}${esc(f.q >= 5 ? 'OT' : f.clk)}</span>`;
-        }
-
+        const tape = (recap && recap.hasTimeline && ser) ? renderGameTape(ser, recap.totalSec, recap.maxQ) : '';
         return `<div class="fv-row ${st}">
-          <div class="fv-l">
-            <span class="l-tag ${who}">${ini}</span>
-            <span class="fv-stamp ${st}">${stampTxt}</span>
-            <span class="fv-pick">${esc(pickTxt)}</span>
+          <div class="fv-top">
+            <div class="fv-l">
+              <span class="l-tag ${who}">${ini}</span>
+              <span class="fv-stamp ${st}">${stampTxt}</span>
+              <span class="fv-pick">${esc(pickTxt)}</span>
+            </div>
+            <div class="fv-r">
+              ${extraChip}
+              <span class="fv-val ${st}">${esc(mb.text)}</span>
+            </div>
           </div>
-          <div class="fv-r">
-            ${extraChip}${flipChip}
-            <span class="fv-val ${st}">${esc(mb.text)}</span>
-          </div>
+          ${tape}
         </div>`;
       };
 
-      const spark = recap && recap.hasTimeline ? renderMiniSpark(recap) : '';
-      const footCta = nb ? 'Box score ›' : (spark ? 'Recap ›' : 'Post-game recap ›');
+      const hasTape = !!(recap && recap.hasTimeline && (recap.stu || recap.bruce));
       return `<article class="fcard ${nb ? 'nobet' : dCls}" data-g="${esc(r.key)}">
         <div class="fc-top">
           <div class="fc-tm ${awWin ? 'win' : ''}">${logoImg(aw)}<span class="fc-ab">${esc(aw.ab)}</span><span class="fc-sc">${aw.score}</span></div>
@@ -3239,8 +3335,8 @@ const GAMES = /* ===== BAKED GAMES START ===== */
               ${verdictRow('bruce', r.bruLegs, recap && recap.bruce)}
             </div>
             <div class="fc-foot">
-              ${spark || '<span style="font-size:10px;color:var(--dim)">Swing timeline</span>'}
-              <span class="fc-cta">${footCta}</span>
+              <span class="fc-key">${hasTape ? '<span><i style="background:var(--win)"></i>Up</span><span><i style="background:var(--lose)"></i>Down</span><span><i style="background:#64748b"></i>Even</span>' : '<span>Tap for game recap</span>'}</span>
+              <span class="fc-cta">Recap ›</span>
             </div>`}
       </article>`;
     };
