@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261129-2133">
+<meta name="st-build" content="20261129-2149">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1417,77 +1417,54 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .empty-live{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mut);font-size:13px}
   .empty-live strong{color:var(--txt)}
 
-  /* ================= FINISHED RESULT CARDS (WHO WON WHAT + MINI SWING) ================= */
-  .fin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .fcard{background:var(--card);border:1px solid var(--bd);border-radius:15px;overflow:hidden;cursor:pointer;
-    display:flex;flex-direction:column;transition:transform .14s,border-color .15s,box-shadow .15s}
-  .fcard:hover{transform:translateY(-2px);border-color:var(--bd-hi)}
-  .fcard.drama-win{border-color:rgba(16,185,129,.42)}
-  .fcard.drama-lose{border-color:rgba(244,63,94,.45)}
-  .fcard.drama-mix{border-color:rgba(245,158,11,.45)}
-  .fcard.nobet{opacity:.42;align-self:start}
-  .fc-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 13px;
-    background:var(--card2);border-bottom:1px solid var(--bd)}
-  .fc-tm{display:flex;align-items:center;gap:7px;min-width:0}
-  .fc-tm.ho{justify-content:flex-end}
-  .fc-tm .t-logo{width:20px;height:20px;flex-shrink:0}
-  .fc-ab{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;color:var(--mut)}
-  .fc-sc{font:800 22px/1 'Barlow Condensed',sans-serif;color:var(--mut)}
-  .fc-tm.win .fc-ab,.fc-tm.win .fc-sc{color:var(--txt)}
-  .fc-mid{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-  .fc-fin{font:700 9px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
-  .fc-badge{font:800 9px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
-  .fc-badge.win{background:var(--win-soft);color:var(--win);border:1px solid rgba(16,185,129,.35)}
-  .fc-badge.lose{background:var(--lose-soft);color:var(--lose);border:1px solid rgba(244,63,94,.38)}
-  .fc-badge.mix{background:var(--warn-soft);color:var(--warn);border:1px solid rgba(245,158,11,.38)}
-  .fc-verdicts{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
-  .fv-row{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;
-    border:1px solid var(--bd);background:var(--card2)}
-  .fv-row.win{background:var(--win-soft);border-color:rgba(16,185,129,.28)}
-  .fv-row.lose{background:var(--lose-soft);border-color:rgba(244,63,94,.28)}
-  .fv-row.level{background:var(--warn-soft);border-color:rgba(245,158,11,.28)}
-  .fv-row.manual{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.28)}
-  .fv-row.none{opacity:.42;background:transparent}
-  .fv-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .fv-l{display:flex;align-items:center;gap:6px;min-width:0}
-  .fv-stamp{font:800 9px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:5px;text-transform:uppercase;flex-shrink:0}
-  .fv-stamp.win{background:var(--win);color:#04120c}
-  .fv-stamp.lose{background:var(--lose);color:#fff}
-  .fv-stamp.level{background:var(--warn);color:#090d11}
-  .fv-stamp.manual{background:#a855f7;color:#fff}
-  .fv-stamp.none{background:var(--track);color:var(--dim)}
-  .fv-pick{font:700 12px/1.15 'Inter',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fv-r{display:flex;align-items:center;gap:6px;flex-shrink:0}
-  .fv-flip{font:700 9px/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:5px;white-space:nowrap}
-  .fv-flip.win{background:rgba(16,185,129,.22);color:var(--win)}
-  .fv-flip.lose{background:rgba(244,63,94,.24);color:var(--lose)}
-  .fv-val{font:800 12px/1 'JetBrains Mono',monospace}
-  .fv-val.win{color:var(--win)}
-  .fv-val.lose{color:var(--lose)}
-  .fv-val.level{color:var(--warn)}
-  .fv-val.manual{color:#c084fc}
-  .fv-val.none{color:var(--dim)}
-  /* Per-player Green/Red Game Tape Bar */
-  .fv-tape-wrap{display:flex;flex-direction:column;gap:4px}
-  .fv-tape{position:relative;height:10px;border-radius:99px;background:var(--card);border:1px solid var(--bd);
-    display:flex;overflow:hidden}
-  .fv-seg{height:100%;flex-shrink:0}
-  .fv-seg.win{background:var(--win)}
-  .fv-seg.lose{background:var(--lose)}
-  .fv-seg.level{background:#64748b;opacity:.75}
-  .fv-seg.tip{border-left:2px solid #fff;box-shadow:0 0 8px rgba(255,255,255,.55)}
-  .fv-qtick{position:absolute;top:0;bottom:0;width:1px;background:var(--card);opacity:.72;pointer-events:none}
-  .fv-story{display:flex;align-items:center;justify-content:space-between;gap:6px;
-    font:700 10px/1.1 'JetBrains Mono',monospace;color:var(--mut)}
-  .fv-story strong{font-weight:800}
-  .fv-story .hi-win{color:var(--win)}
-  .fv-story .hi-lose{color:var(--lose)}
-  .fc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px 8px;
-    border-top:1px solid var(--bd);background:rgba(148,163,184,.03)}
-  .fc-key{display:flex;align-items:center;gap:9px;font:700 9.5px/1 'JetBrains Mono',monospace;color:var(--dim)}
-  .fc-key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-  .fc-cta{font:700 10px/1 'JetBrains Mono',monospace;color:var(--mut);white-space:nowrap}
-  .fcard:hover .fc-cta{color:var(--txt)}
+  /* ================= FINISHED BROADCAST RESULTS TABLE ================= */
+  .fin-tbl{background:var(--card);border:1px solid var(--bd);border-radius:15px;overflow:hidden}
+  .ft-head,.ft-row{display:grid;grid-template-columns:minmax(220px,1.2fr) minmax(180px,1fr) minmax(180px,1fr) minmax(150px,.85fr);align-items:center;gap:12px;padding:0 16px}
+  .ft-head{padding-top:9px;padding-bottom:9px;background:var(--card2);border-bottom:1px solid var(--bd);
+    font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .ft-h-pl{display:inline-flex;align-items:center;gap:6px}
+  .ft-h-pl i{width:7px;height:7px;border-radius:2px;display:inline-block}
+  .ft-row{padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s}
+  .ft-row:last-child{border-bottom:none}
+  .ft-row:hover{background:var(--card2)}
+  .ft-row.nobet{opacity:.42}
+  .ft-game{display:flex;align-items:center;gap:7px;min-width:0}
+  .ft-tm{display:flex;align-items:center;gap:5px}
+  .ft-tm .t-logo{width:19px;height:19px;flex-shrink:0}
+  .ft-ab{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;color:var(--mut);width:28px}
+  .ft-tm.ho .ft-ab{text-align:right}
+  .ft-sc{font:800 18px/1 'Barlow Condensed',sans-serif;color:var(--mut);width:22px;text-align:right}
+  .ft-tm.ho .ft-sc{text-align:left}
+  .ft-tm.win .ft-ab,.ft-tm.win .ft-sc{color:var(--txt)}
+  .ft-sep{color:var(--dim);font:700 12px/1 'JetBrains Mono',monospace}
+  .ft-ot{font:700 9px/1 'JetBrains Mono',monospace;color:var(--dim);padding:2px 5px;border-radius:4px;background:var(--card2);border:1px solid var(--bd);margin-left:2px}
+  .ft-cell{display:flex;align-items:center;gap:7px;min-width:0}
+  .ft-cell.none{opacity:.38}
+  .ft-who-m{display:none;width:16px;height:16px;border-radius:4px;place-items:center;font:800 9px/1 'JetBrains Mono',monospace;flex-shrink:0}
+  .ft-who-m.stu{background:var(--stu-soft);color:var(--stu)}
+  .ft-who-m.bruce{background:var(--bru-soft);color:var(--bru)}
+  .ft-ico{width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;font:800 11px/1 'JetBrains Mono',monospace;flex-shrink:0}
+  .ft-ico.win{background:var(--win-soft);color:var(--win)}
+  .ft-ico.lose{background:var(--lose-soft);color:var(--lose)}
+  .ft-ico.level{background:var(--warn-soft);color:var(--warn)}
+  .ft-ico.manual{background:rgba(168,85,247,.16);color:#c084fc}
+  .ft-ico.none{background:var(--track);color:var(--dim)}
+  .ft-pick{font:600 13px/1.15 'Inter',sans-serif;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ft-cell.lose .ft-pick{color:var(--mut)}
+  .ft-val{font:700 12px/1 'JetBrains Mono',monospace;white-space:nowrap}
+  .ft-val.win{color:var(--win)}
+  .ft-val.lose{color:var(--lose)}
+  .ft-val.level{color:var(--warn)}
+  .ft-val.manual{color:#c084fc}
+  .ft-val.none{color:var(--dim)}
+  .ft-fin{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  .ft-pill{font:700 10px/1 'JetBrains Mono',monospace;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .ft-pill.win{background:var(--win-soft);color:var(--win);border:1px solid rgba(16,185,129,.32)}
+  .ft-pill.lose{background:var(--lose-soft);color:var(--lose);border:1px solid rgba(244,63,94,.35)}
+  .ft-pill.mix{background:var(--warn-soft);color:var(--warn);border:1px solid rgba(245,158,11,.35)}
+  .ft-note{font:600 11px/1 'JetBrains Mono',monospace;color:var(--dim);white-space:nowrap}
+  .ft-chev{color:var(--dim);font:700 14px/1 'Inter',sans-serif;transition:transform .12s,color .12s}
+  .ft-row:hover .ft-chev{color:var(--txt);transform:translateX(2px)}
 
   /* Compact Upcoming Mini-Strip (No-bet games dimmed) */
   .mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
@@ -1605,12 +1582,21 @@ const GAMES = /* ===== BAKED GAMES START ===== */
   .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
   @media (max-width:1120px){
-    .live-grid,.fin-grid{grid-template-columns:repeat(2,1fr)} .mini-grid{grid-template-columns:repeat(3,1fr)}
+    .live-grid{grid-template-columns:repeat(2,1fr)} .mini-grid{grid-template-columns:repeat(3,1fr)}
     .ribbon{grid-template-columns:1fr}
     .r-mid{border-left:none;border-right:none;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:8px 0}
   }
+  @media (max-width:820px){
+    .ft-head{display:none}
+    .ft-row{grid-template-columns:1fr auto;gap:8px 10px;padding:10px 12px}
+    .ft-game{grid-column:1;grid-row:1}
+    .ft-fin{grid-column:2;grid-row:1}
+    .ft-cell.stu{grid-column:1 / -1;grid-row:2}
+    .ft-cell.bruce{grid-column:1 / -1;grid-row:3}
+    .ft-who-m{display:inline-grid}
+  }
   @media (max-width:720px){
-    .wrap{padding:12px 12px 40px} .live-grid,.fin-grid,.rc-story-grid{grid-template-columns:1fr} .mini-grid{grid-template-columns:repeat(2,1fr)}
+    .wrap{padding:12px 12px 40px} .live-grid,.rc-story-grid{grid-template-columns:1fr} .mini-grid{grid-template-columns:repeat(2,1fr)}
     .rc-play{grid-template-columns:48px 50px 1fr;gap:6px}
     .rc-p-tags{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}
   }
@@ -2735,40 +2721,6 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     return { hasTimeline: true, maxQ, totalSec, events, linescore, stu, bruce, drama };
   }
 
-  function buildTapeSegments(ser, totalSec){
-    if (!ser || !ser.points || !ser.points.length || !totalSec) return [];
-    const stOf = c => c > 0 ? 'win' : (c < 0 ? 'lose' : 'level');
-    const raw = [];
-    for (let i = 0; i < ser.points.length - 1; i++) {
-      const a = ser.points[i], b = ser.points[i + 1];
-      const dur = Math.max(0, b.t - a.t);
-      if (dur <= 0) continue;
-      const st = stOf(a.c);
-      if (raw.length && raw[raw.length - 1].state === st) raw[raw.length - 1].dur += dur;
-      else raw.push({ state: st, dur });
-    }
-    const finSt = stOf(ser.finalC);
-    if (!raw.length) raw.push({ state: finSt, dur: totalSec });
-    else if (raw[raw.length - 1].state !== finSt) raw.push({ state: finSt, dur: 0, buzzer: true });
-
-    const segs = raw.map(s => ({ state: s.state, w: (s.dur / totalSec) * 100, tip: false }));
-    // Ensure a late/final-play flip sliver (0:00, 0:02, 0:03, etc.) is unmistakably visible!
-    if (segs.length >= 2) {
-      const last = segs[segs.length - 1];
-      if (last.w < 4.8) {
-        const need = 4.8 - last.w;
-        last.w = 4.8;
-        last.tip = true;
-        // Borrow width from earlier segments proportionally
-        const donor = segs.slice(0, -1).filter(s => s.w > 6);
-        const donorSum = donor.reduce((sum, s) => sum + s.w, 0);
-        if (donorSum > need) donor.forEach(s => { s.w -= need * (s.w / donorSum); });
-      }
-    }
-    const totW = segs.reduce((sum, s) => sum + s.w, 0) || 100;
-    return segs.map(s => ({ state: s.state, w: (s.w / totW) * 100, tip: s.tip }));
-  }
-
   function tapeStory(ser){
     if (!ser) return '';
     const d = ser.decisive;
@@ -2813,20 +2765,6 @@ const GAMES = /* ===== BAKED GAMES START ===== */
       return `Down ${downDisplay} · Low ${fmtSigned(ser.low)}`;
     }
     return `Up ${upDisplay} · ${ser.flips.length} ${ser.flips.length === 1 ? 'flip' : 'flips'}`;
-  }
-
-  function renderGameTape(ser, totalSec, maxQ){
-    if (!ser) return '';
-    const segs = buildTapeSegments(ser, totalSec);
-    if (!segs.length) return '';
-    const ticks = [900, 1800, 2700];
-    if (maxQ > 4) ticks.push(3600);
-    const tickHtml = ticks.map(t => `<span class="fv-qtick" style="left:${(t / totalSec * 100).toFixed(2)}%"></span>`).join('');
-    const segHtml = segs.map(s => `<span class="fv-seg ${s.state} ${s.tip ? 'tip' : ''}" style="width:${s.w.toFixed(2)}%"></span>`).join('');
-    return `<div class="fv-tape-wrap">
-      <div class="fv-tape">${segHtml}${tickHtml}</div>
-      <div class="fv-story"><span>${tapeStory(ser)}</span><span>${maxQ > 4 ? 'Q1–OT' : 'Q1–Q4'}</span></div>
-    </div>`;
   }
 
   function renderFullSwingChart(recap, m, selPi){
@@ -3260,28 +3198,22 @@ const GAMES = /* ===== BAKED GAMES START ===== */
       </article>`;
     };
 
-    const finishedCard = r => {
+    const finishedRow = r => {
       const g = r.game, aw = g.teams[0], ho = g.teams[1], nb = !r.hasStu && !r.hasBru;
       const recap = nb ? null : buildGameRecap(r);
-      const drama = recap && recap.drama && recap.drama.badge ? recap.drama : null;
-      const dCls = drama ? ('drama-' + drama.tone) : '';
       const awWin = aw.score > ho.score, hoWin = ho.score > aw.score;
+      const isOT = Number(g.period) > 4;
 
-      const verdictRow = (who, legs, ser) => {
+      const cell = (who, legs) => {
         const ini = who === 'stu' ? 'S' : 'B';
         if (!legs || !legs.length) {
-          return `<div class="fv-row none">
-            <div class="fv-top">
-              <div class="fv-l"><span class="l-tag ${who}">${ini}</span><span class="fv-stamp none">NO BET</span><span class="fv-pick" style="color:var(--dim)">—</span></div>
-              <div class="fv-r"><span class="fv-val none">—</span></div>
-            </div>
-          </div>`;
+          return `<div class="ft-cell ${who} none"><span class="ft-who-m ${who}">${ini}</span><span class="ft-ico none">—</span><span class="ft-pick" style="color:var(--dim)">No bet</span></div>`;
         }
         const sp = splitLegs(legs);
         const primary = sp.main || pickChartLeg(legs) || legs[0];
         const extras = legs.filter(x => x !== primary);
         const st = primary ? primary.status : 'none';
-        const stampTxt = st === 'win' ? 'WON' : st === 'lose' ? 'LOST' : st === 'level' ? 'PUSH' : st === 'manual' ? 'CHECK' : '—';
+        const ico = st === 'win' ? '✓' : st === 'lose' ? '✗' : st === 'level' ? '=' : st === 'manual' ? '?' : '—';
         const mb = primary ? marginBadge(primary) : { text: '—', tone: 'none' };
         const pickTxt = primary ? legShort(primary.leg) : 'Props';
 
@@ -3301,44 +3233,51 @@ const GAMES = /* ===== BAKED GAMES START ===== */
           extraChip = `<button type="button" class="prop-ico ${tone}" data-prop="${esc(r.key)}" title="View props">★${wN}/${ps.length}</button>`;
         }
 
-        const tape = (recap && recap.hasTimeline && ser) ? renderGameTape(ser, recap.totalSec, recap.maxQ) : '';
-        return `<div class="fv-row ${st}">
-          <div class="fv-top">
-            <div class="fv-l">
-              <span class="l-tag ${who}">${ini}</span>
-              <span class="fv-stamp ${st}">${stampTxt}</span>
-              <span class="fv-pick">${esc(pickTxt)}</span>
-            </div>
-            <div class="fv-r">
-              ${extraChip}
-              <span class="fv-val ${st}">${esc(mb.text)}</span>
-            </div>
-          </div>
-          ${tape}
+        return `<div class="ft-cell ${who} ${st}">
+          <span class="ft-who-m ${who}">${ini}</span>
+          <span class="ft-ico ${st}">${ico}</span>
+          <span class="ft-pick">${esc(pickTxt)}</span>
+          <span class="ft-val ${st}">${esc(mb.text)}</span>
+          ${extraChip}
         </div>`;
       };
 
-      const hasTape = !!(recap && recap.hasTimeline && (recap.stu || recap.bruce));
-      return `<article class="fcard ${nb ? 'nobet' : dCls}" data-g="${esc(r.key)}">
-        <div class="fc-top">
-          <div class="fc-tm ${awWin ? 'win' : ''}">${logoImg(aw)}<span class="fc-ab">${esc(aw.ab)}</span><span class="fc-sc">${aw.score}</span></div>
-          <div class="fc-mid">
-            <span class="fc-fin">${esc(clockMini(g))}</span>
-            ${drama ? `<span class="fc-badge ${drama.tone}">${esc(drama.badge)}</span>` : ''}
-          </div>
-          <div class="fc-tm ho ${hoWin ? 'win' : ''}"><span class="fc-sc">${ho.score}</span><span class="fc-ab">${esc(ho.ab)}</span>${logoImg(ho)}</div>
+      // Calm, selective Finish callout — highlight ONLY real final-play / OT / late-Q4 flips
+      let finTag = '';
+      if (nb) {
+        finTag = `<span class="ft-note">No bet</span>`;
+      } else if (recap && recap.hasTimeline) {
+        const cands = [recap.stu, recap.bruce].filter(Boolean);
+        const fp = cands.filter(s => s.isFinalPlay);
+        const lq = cands.filter(s => s.isLateQ4);
+        const q4 = cands.filter(s => s.isQ4Flip);
+        if (fp.length && recap.drama) {
+          const f0 = fp[0].decisive;
+          const lbl = f0.q >= 5
+            ? '⚡ OT Flip'
+            : (recap.drama.tone === 'win' ? `⚡ Walk-off ${f0.clk}` : recap.drama.tone === 'lose' ? `💔 Lost ${f0.clk}` : `⚡ Flip ${f0.clk}`);
+          finTag = `<span class="ft-pill ${recap.drama.tone}">${esc(lbl)}</span>`;
+        } else if (lq.length && recap.drama) {
+          const f0 = lq.sort((a, b) => a.decisive.remSec - b.decisive.remSec)[0].decisive;
+          const lbl = (recap.drama.tone === 'lose' ? '💔 ' : '⚡ ') + `Q4 ${f0.clk} Flip`;
+          finTag = `<span class="ft-pill ${recap.drama.tone}">${esc(lbl)}</span>`;
+        } else if (q4.length) {
+          const f0 = q4.sort((a, b) => a.decisive.remSec - b.decisive.remSec)[0].decisive;
+          finTag = `<span class="ft-note">Q4 flip · ${esc(f0.clk)}</span>`;
+        }
+      }
+
+      return `<div class="ft-row ${nb ? 'nobet' : ''}" data-g="${esc(r.key)}">
+        <div class="ft-game">
+          <span class="ft-tm ${awWin ? 'win' : ''}">${logoImg(aw)}<span class="ft-ab">${esc(aw.ab)}</span><span class="ft-sc">${aw.score}</span></span>
+          <span class="ft-sep">–</span>
+          <span class="ft-tm ho ${hoWin ? 'win' : ''}"><span class="ft-sc">${ho.score}</span><span class="ft-ab">${esc(ho.ab)}</span>${logoImg(ho)}</span>
+          ${isOT ? '<span class="ft-ot">OT</span>' : ''}
         </div>
-        ${nb
-          ? `<div class="fc-verdicts" style="padding:10px 12px;justify-content:center"><div style="font-size:11px;color:var(--dim);text-align:center">No bet placed</div></div>`
-          : `<div class="fc-verdicts">
-              ${verdictRow('stu', r.stuLegs, recap && recap.stu)}
-              ${verdictRow('bruce', r.bruLegs, recap && recap.bruce)}
-            </div>
-            <div class="fc-foot">
-              <span class="fc-key">${hasTape ? '<span><i style="background:var(--win)"></i>Up</span><span><i style="background:var(--lose)"></i>Down</span><span><i style="background:#64748b"></i>Even</span>' : '<span>Tap for game recap</span>'}</span>
-              <span class="fc-cta">Recap ›</span>
-            </div>`}
-      </article>`;
+        ${cell('stu', r.stuLegs)}
+        ${cell('bruce', r.bruLegs)}
+        <div class="ft-fin">${finTag}<span class="ft-chev">›</span></div>
+      </div>`;
     };
 
     const miniCard = r => {
@@ -3413,7 +3352,7 @@ const GAMES = /* ===== BAKED GAMES START ===== */
         ? `<section class="live-grid">${m.liveGames.map(liveCard).join('')}</section>`
         : `<div class="empty-live"><span><strong>No games live right now</strong>${m.upcomingGames[0] ? ` · Next kick-off ${esc(clockMini(m.upcomingGames[0].game))}: ${esc(m.upcomingGames[0].game.teams[0].ab)} @ ${esc(m.upcomingGames[0].game.teams[1].ab)}` : ''}</span></div>`}
 
-      ${m.finalGames.length ? `<div class="sec-h">Finished · ${m.finalGames.length}</div><section class="fin-grid">${m.finalGames.map(finishedCard).join('')}</section>` : ''}
+      ${m.finalGames.length ? `<div class="sec-h" style="justify-content:space-between"><span>Finished · ${m.finalGames.length}</span><span style="font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.75">Click any game for swing recap</span></div><section class="fin-tbl"><div class="ft-head"><span>Game</span><span class="ft-h-pl"><i style="background:var(--stu)"></i>${esc(s.name)}</span><span class="ft-h-pl"><i style="background:var(--bru)"></i>${esc(b.name)}</span><span style="text-align:right">Finish</span></div>${m.finalGames.map(finishedRow).join('')}</section>` : ''}
       ${m.upcomingGames.length ? `<div class="sec-h">Upcoming · ${m.upcomingGames.length}</div><section class="mini-grid">${m.upcomingGames.map(miniCard).join('')}</section>` : ''}
     `;
 
