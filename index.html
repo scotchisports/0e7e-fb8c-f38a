@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261130-2235">
+<meta name="st-build" content="20261130-2330">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4043,7 +4043,8 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
   let activeView = initViewFromUrl();
   let debriefScope = 'current';
   let debriefSub = 'postmortem';
-  let debriefFilter = 'all';
+  let debriefFilter = 'losses';
+  let debriefAutopsyOpen = false;
 
   let labState = { legs: 12, coreOdds: 1.88, chalkCount: 3, chalkOdds: 1.18, stake: 50, book: 'bet365' };
 
@@ -4377,7 +4378,6 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
 
   function detectRecurringPatterns(allWeeks){
     const out = [];
-    // Scan per-player team curses & superpowers across allWeeks
     const teamMap = { stu:{}, bruce:{} }, mktMap = { stu:{}, bruce:{} };
     for (const wk of allWeeks) {
       for (const who of ['stu', 'bruce']) {
@@ -4387,65 +4387,63 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
           const rec = teamMap[who][tm] || (teamMap[who][tm] = { team:tm, w:0, l:0, legs:[] });
           rec[x.settled==='win'?'w':'l']++; rec.legs.push(x);
           const mb = marketBucket(x.leg);
-          const mrec = mktMap[who][mb] || (mktMap[who][mb] = { mb, w:0, l:0, weeks:new Set() });
-          mrec[x.settled==='win'?'w':'l']++; mrec.weeks.add(wk.week);
+          const mrec = mktMap[who][mb] || (mktMap[who][mb] = { mb, w:0, l:0 });
+          mrec[x.settled==='win'?'w':'l']++;
         }
       }
     }
-    // Curse: 0 wins on >=2 legs with same team (ranked by streak length!)
     for (const who of ['stu', 'bruce']) {
       const nm = who === 'stu' ? 'Scotchi' : 'Boet';
       const curses = Object.values(teamMap[who]).filter(r => r.w === 0 && r.l >= 2).sort((a,b) => b.l - a.l);
       if (curses.length) {
         const c = curses[0];
-        out.push({ who, kind:'curse', weight: c.l * 30, title:`${nm}'s ${c.team} Restraining Order`, stat:`0–${c.l} on ${c.team}`,
-          desc:`Backed ${c.team} ${c.l} straight times without a single win (${c.legs.map(x => `${x.weekLabel}: ${legShort(x.leg)}`).join(' · ')}). Time to ban them from the slip!` });
+        out.push({ who, kind:'curse', weight: c.l * 30, title:`${nm}: Ban ${c.team}`, stat:`0–${c.l} on ${c.team}`,
+          desc:`0–${c.l} backing ${c.team}. ${c.team==='TEN'?'JAX beat them by 17 TWICE and you paid to watch both, boet.':'Stop clicking them, it’s a mental illness.'}` });
       }
-      // Dog obsession: >=3 legs on same team with dog odds
-      const obs = Object.values(teamMap[who]).filter(r => (r.w + r.l) >= 3 && r.legs.every(x => (x.leg.odds||0) >= 2.2));
-      if (obs.length) {
-        const o = obs[0];
-        out.push({ who, kind:'obsession', weight: 70, title:`${nm}'s ${o.team} Stockholm Syndrome`, stat:`${o.w}–${o.l} on ${o.team} dogs`,
-          desc:`Rode ${o.team} underdogs ${o.w+o.l} weeks straight (${o.legs.map(x => `${x.weekLabel} @ ${x.leg.odds} ${x.settled==='win'?'✓':'✗'}`).join(', ')}). Persistence or cry for help?` });
-      }
-      // Secret superpower: >=75% win rate on >=4 legs in spreads or totals
       const sp = mktMap[who].spread;
       if (sp && sp.w >= 4 && (sp.w / (sp.w + sp.l)) >= 0.75) {
-        out.push({ who, kind:'superpower', weight: 85, title:`${nm}'s Hidden Spread Superpower`, stat:`${sp.w}–${sp.l} (${Math.round(100*sp.w/(sp.w+sp.l))}%) on Spreads`,
-          desc:`Quietly crushing handicaps at ${sp.w}–${sp.l} across the tracked weeks — way sharper than short-price Moneyline chalk.` });
+        out.push({ who, kind:'superpower', weight: 85, title:`${nm}: Spread God`, stat:`${sp.w}–${sp.l} Spreads`,
+          desc:`Literally ${sp.w}–${sp.l} on handicaps, then took ZERO in W12 to chase 1.20 traps. Brain worms.` });
       }
     }
     out.sort((a, b) => (b.weight || 0) - (a.weight || 0));
     return out;
   }
 
-  /* ---------- Pub Banter Copy Generator ---------- */
+  /* ---------- Hardcore Roast Copy Generator ---------- */
   function buildVerdict(an){
     const s = an.stu, b = an.bruce;
     const sRate = (s.won + s.lost) ? Math.round(100 * s.won / (s.won + s.lost)) : 0;
     const bRate = (b.won + b.lost) ? Math.round(100 * b.won / (b.won + b.lost)) : 0;
-    const scopeTitle = an.isSingle ? `${an.weeks[0].label} Post-Mortem` : `Season Ledger · ${an.weeks.length} Weeks`;
+    const scopeTitle = an.isSingle ? an.weeks[0].label : `${an.weeks.length} Weeks`;
 
-    let headline = '', copy = '';
+    let headline = '', bullets = [];
     if (an.isSingle && an.weeks[0].week === 12 && an.weeks[0].season === 2026) {
-      const dblNet = s.returned - 19.2;
       const wiBig = an.whatIfStu && an.whatIfStu.bigBet;
       const permLoss = wiBig ? gbp(Math.abs(wiBig.net)) : '£49.87';
-      headline = 'One Dallas Point, Five Denver Points & One Overtime Murder';
-      copy = `<strong>Scotchi</strong> actually went a ridiculous <strong>11/14 on NFL games (${s.won}/${s.won+s.lost} legs, ${sRate}%)</strong> — cashing 87 doubles (${gbp(s.returned)} back, ${gbpSignedShort(dblNet)} profit on the doubles!) — and was <strong>one single Dallas point</strong> away from 12/14 after the Cowboys choked a <strong>31–10 lead</strong> to lose 39–38 at 0:02. Worst bit? On <strong>bet365</strong>, Dallas would’ve paid out early at 21–3 — AND the £129.70 12-fold perm was so diluted by 10p lines &amp; short chalk it <em>still</em> would’ve lost <strong>${permLoss}</strong> even if Dallas won! Meanwhile <strong>Boet</strong> went <strong>${b.won}/${b.won+b.lost} (${bRate}%)</strong>: Houston–Baltimore went to OT purely to assassinate his Under 47.5 at 49, Denver put up a heroic <em>5 points</em> on his Over 36.5, Tennessee lost by 17 to Jacksonville <em>again</em>, and his 15.0 SF/SEA Bet Builder nailed both JSN &amp; CMC catches only for both offences to stall at 20–17.`;
+      headline = `£205 TO WIN £24 · DALLAS CHOKED 31–10 · BOET STILL MARRIED TO TENNESSEE`;
+      bullets = [
+        `<strong>Scotchi:</strong> Hit <strong>11/14 games (${sRate}%)</strong> and STILL got rinsed for <strong>−£181</strong>. Your £129.70 10p perm would’ve <em>still</em> lost <strong>${permLoss}</strong> even if Dallas hadn’t shat a 21-pt lead (and bet365 would’ve paid DAL in Q2!).`,
+        `<strong>Boet:</strong> ${b.won}/${b.won+b.lost} (${bRate}%). HOU–BAL went to OT purely to spit on your Under 47.5, Denver scored <em>five</em> points, and you backed Tennessee +14.5 against JAX to lose by 17 <em>again</em>. Eish.`
+      ];
     } else if (!an.isSingle) {
       const sNet = s.returned - s.staked;
-      headline = `Scotchi Hits ${sRate}% & Bleeds ${gbpShort(Math.abs(sNet))} · Boet Keeps It Cheap & Painful`;
-      copy = `Across <strong>${an.weeks.length} tracked weeks</strong>, <strong>Scotchi</strong> is hitting a genuinely solid <strong>${s.won}/${s.won+s.lost} (${sRate}%)</strong> of legs — including an absurd <strong>${s.markets.spread.w}–${s.markets.spread.l} on Point Spreads</strong> — yet is down <strong>${gbp(Math.abs(sNet))}</strong> because massive perm covers + 1.00–1.43 ML traps eat the bankroll alive. <strong>Boet</strong> is at <strong>${b.won}/${b.won+b.lost} (${bRate}%)</strong> taking value spreads/totals for ~£8 a pop (tracked P&amp;L ${gbpSignedShort(b.returned - b.staked)} — W10/W11 straight accas unlogged), mostly undone by half-point heartbreaks and an ongoing feud with the Tennessee Titans.`;
+      headline = `SCOTCHI DONATES ${gbpShort(Math.abs(sNet))} AT ${sRate}% · BOET LOSING BY 0.5 LIKE IT’S A KINK`;
+      bullets = [
+        `<strong>Scotchi:</strong> Hitting <strong>${sRate}%</strong> (and <strong>${s.markets.spread.w}–${s.markets.spread.l} on Spreads!</strong>) while down <strong>${gbp(Math.abs(sNet))}</strong> takes elite slip incompetence. Betfair’s Christmas party is officially named after you.`,
+        `<strong>Boet:</strong> <strong>${b.won}/${b.won+b.lost} (${bRate}%)</strong>, 0–3 on Tennessee, cursed by half-points. At least you’re only donating £7.80/wk instead of funding the bookie’s yacht.`
+      ];
     } else {
-      const lead = sRate >= bRate ? s.name : b.name;
-      headline = `${an.weeks[0].label} Verdict: ${lead} Takes Bragging Rights (${s.won}/${s.won+s.lost} vs ${b.won}/${b.won+b.lost})`;
-      copy = `<strong>${s.name}</strong> finished <strong>${s.won}/${s.won+s.lost} (${sRate}%)</strong> (${gbpSignedShort(s.returned - s.staked)} net on ${gbp(s.staked)} staked) while <strong>${b.name}</strong> went <strong>${b.won}/${b.won+b.lost} (${bRate}%)</strong>${b.staked > 0 ? ` (${gbpSignedShort(b.returned - b.staked)} on ${gbp(b.staked)} tracked)` : ' (stakes unlogged)'}. ${an.collisions.length ? `On games where you accidentally faded each other, the score finished <strong>Scotchi ${an.colStu} – Boet ${an.colBru}</strong>${an.colMutual ? ` (plus ${an.colMutual} mutual wipeout!)` : ''}.` : ''}`;
+      headline = `${an.weeks[0].label.toUpperCase()} CARNAGE: SCOTCHI ${s.won}/${s.won+s.lost} VS BOET ${b.won}/${b.won+b.lost}`;
+      bullets = [
+        `<strong>Scotchi:</strong> ${s.won}/${s.won+s.lost} (${sRate}%) · ${gbpSignedShort(s.returned - s.staked)} on ${gbp(s.staked)}. ${s.returned < s.staked ? 'Another charitable donation to the bookies.' : 'Actually robbed them!' }`,
+        `<strong>Boet:</strong> ${b.won}/${b.won+b.lost} (${bRate}%)${b.staked > 0 ? ` · ${gbpSignedShort(b.returned - b.staked)} tracked` : ''}. ${an.collisions.length ? `Head-to-head fades: <strong>Scotchi ${an.colStu}–${an.colBru} Boet</strong>${an.colMutual?' (+ '+an.colMutual+' mutual wipeout!)':''}.` : ''}`
+      ];
     }
-    return { scopeTitle, headline, copy };
+    return { scopeTitle, headline, bullets };
   }
 
-  /* ---------- Render Debrief View ---------- */
+  /* ---------- Render Debrief View (Simple, Punchy, Brutal) ---------- */
   function renderDebriefView(m){
     const allWeeks = getAllWeeks(m);
     const hasPlayoffs = allWeeks.some(w => w.stage === 'playoffs');
@@ -4463,110 +4461,92 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       <div class="db-bar">
         <div class="db-pills">
           <button type="button" class="db-pill ${debriefScope==='current'?'on':''}" data-scope="current">This Week (${esc(allWeeks[0].label)})</button>
-          <button type="button" class="db-pill ${debriefScope==='season'?'on':''}" data-scope="season">Full Season (${allWeeks.length} Wks)</button>
+          <button type="button" class="db-pill ${debriefScope==='season'?'on':''}" data-scope="season">Season (${allWeeks.length} Wks)</button>
           ${hasPlayoffs ? `<button type="button" class="db-pill ${debriefScope==='playoffs'?'on':''}" data-scope="playoffs">Playoffs</button>` : ''}
           ${allWeeks.slice(1).map(w => `<button type="button" class="db-pill ${debriefScope===w.id?'on':''}" data-scope="${esc(w.id)}">${esc(w.label)}</button>`).join('')}
         </div>
         <div class="db-pills">
-          <button type="button" class="db-pill sub ${debriefSub==='postmortem'?'on':''}" data-dsub="postmortem">📋 Post-Mortem</button>
-          <button type="button" class="db-pill sub ${debriefSub==='accalab'?'on':''}" data-dsub="accalab">🧪 Acca Lab &amp; Playbook</button>
-          <button type="button" class="db-pill ghost" id="freezeBtn" title="Export finished week JSON to paste into SEASON_ARCHIVE">📦 Freeze Week</button>
+          <button type="button" class="db-pill sub ${debriefSub==='postmortem'?'on':''}" data-dsub="postmortem">🔥 Roast &amp; Stats</button>
+          <button type="button" class="db-pill sub ${debriefSub==='accalab'?'on':''}" data-dsub="accalab">🧪 Acca Lab</button>
+          <button type="button" class="db-pill ghost" id="freezeBtn">📦 Freeze</button>
         </div>
       </div>`;
 
-    if (debriefSub === 'accalab') {
-      return scopeBar + renderAccaLab(an);
-    }
+    if (debriefSub === 'accalab') return scopeBar + renderAccaLab(an);
 
-    const avg = arr => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(2) : '—';
     const playerCard = p => {
       const tot = p.won + p.lost;
       const pct = tot ? Math.round(100 * p.won / tot) : 0;
       const net = p.returned - p.staked;
       const netCls = p.staked === 0 ? '' : (net >= 0 ? 'win' : 'lose');
-      const unlogNote = p.unloggedWeeks.length ? `Tracked only (${p.unloggedWeeks.join(', ')} unlogged)` : (p.staked > 0 ? `Return ${gbp(p.returned)}` : 'No tracked stake');
-      const bestTxt = p.bestHit ? `${esc(legShort(p.bestHit.leg))} @ ${p.bestHit.leg.odds.toFixed(2)} (${esc(p.bestHit.weekLabel)})` : 'No priced winners logged';
-      const worstTxt = p.worstChalk ? `${esc(legShort(p.worstChalk.leg))} @ ${p.worstChalk.leg.odds.toFixed(2)} — ${p.worstChalk.maxLead>=17 ? `blew ${p.worstChalk.maxLead}-pt lead!` : `lost by ${fmtNum(p.worstChalk.cushion)||'?'} pts`}`
-        : (p.sickestBeat ? `${esc(legShort(p.sickestBeat.item.leg))} (${p.sickestBeat.isOT ? 'killed in OT' : `missed by ${fmtNum(p.sickestBeat.absC)}`})` : 'Clean sheet!');
+      const unlogNote = p.unloggedWeeks.length ? `Tracked only` : (p.staked > 0 ? `Back ${gbp(p.returned)}` : 'Unlogged');
+      const bestTxt = p.bestHit ? `${esc(legShort(p.bestHit.leg))} @ ${p.bestHit.leg.odds.toFixed(2)}` : '—';
+      const worstTxt = p.worstChalk ? `${esc(legShort(p.worstChalk.leg))} @ ${p.worstChalk.leg.odds.toFixed(2)}`
+        : (p.sickestBeat ? `${esc(legShort(p.sickestBeat.item.leg))} (${p.sickestBeat.isOT ? 'OT' : '−'+fmtNum(p.sickestBeat.absC)})` : '—');
 
       let roast = '';
       if (p.who === 'stu') {
-        const sp = p.markets.spread, ch = p.markets.chalk_ml;
+        const sp = p.markets.spread;
         roast = sp.w >= 4 && sp.l === 0
-          ? `<strong>Pub Verdict:</strong> You’re literally <strong>${sp.w}–0 on Point Spreads</strong> yet keep feeding the bookies on short MLs (${ch.w}–${ch.l} under 1.35) and 1,000-line perms. Stop buying £129 worth of "insurance" that still loses money when 12 games land!`
-          : `<strong>Pub Verdict:</strong> Solid pick rate (${pct}%), brutal slip geometry. Your doubles actually grind profit — it’s the 1.20 bankers and diluted 10p perm combos torching the bankroll.`;
+          ? `<strong>🔥 Roast:</strong> Literally <strong>${sp.w}–0 on spreads</strong> and said “nah, I’d rather torch £500 on 1.02 bankers and 10p perms.” Hand the phone to your wife, Scotchi.`
+          : `<strong>🔥 Roast:</strong> Imagine hitting <strong>${pct}%</strong> of your legs and walking away <strong>${gbpSignedShort(net)}</strong>. Only you could pick 11 NFL winners and still get mugged in broad daylight.`;
       } else {
-        const ov = p.markets.total, sp = p.markets.spread;
-        roast = `<strong>Pub Verdict:</strong> Elite £7.80-to-retirement discipline — you keep the weekly bleed tiny while chasing life-changing odds. Spreads are respectable (${sp.w}–${sp.l}), totals (${ov.w}–${ov.l}) have been pure heartbreak, and please file a restraining order against the Tennessee Titans.`;
+        roast = !an.isSingle
+          ? `<strong>🔥 Roast:</strong> £7.80 to retirement? At ${pct}% you’re working till you’re 94, Boet. 0–3 on Tennessee and losing by 0.5 pts every Sunday — pure masochism.`
+          : `<strong>🔥 Roast:</strong> ${p.won}–${p.lost}. OT murdered your Under, Denver scored 5, and JAX beat your Titans by 17 <em>again</em>. Keep the £7.80 and buy a boerewors roll, boet.`;
       }
 
       return `<article class="db-card ${p.who}">
         <div class="db-ch">
           <div class="db-ctitle"><span class="r-tag" style="background:var(--${p.who==='stu'?'stu':'bru'});color:#090d11">${p.who==='stu'?'S':'B'}</span>${esc(p.name)}</div>
-          <span class="db-subh">${p.who==='stu'?'Betfair / bet365 · MLs & Perms':'bet365 · Spreads & Totals'}</span>
+          <span class="db-subh">★ ${bestTxt} · 💀 ${worstTxt}</span>
         </div>
-        <div class="db-kpis">
-          <div class="db-kpi"><div class="k">Leg Hit Rate</div><div class="v ${pct>=60?'win':pct>=50?'warn':'lose'}">${pct}%</div><div class="s">${p.won}W – ${p.lost}L${p.push?` – ${p.push}P`:''}</div></div>
-          <div class="db-kpi"><div class="k">Tracked Net</div><div class="v ${netCls}">${p.staked>0 ? gbpSignedShort(net) : '—'}</div><div class="s">${esc(unlogNote)}</div></div>
-          <div class="db-kpi"><div class="k">Staked</div><div class="v">${p.staked>0 ? gbpShort(p.staked) : '—'}</div><div class="s">${p.staked>0 ? `ROI ${Math.round(100*net/p.staked)}%` : 'Unlogged'}</div></div>
-          <div class="db-kpi"><div class="k">Avg Odds (W/L)</div><div class="v">${avg(p.winOdds)}</div><div class="s">Lost avg: ${avg(p.loseOdds)}</div></div>
-        </div>
-        <div class="db-hirow">
-          <div class="db-hibox best"><div class="hl">★ Best Cash</div>${bestTxt}</div>
-          <div class="db-hibox worst"><div class="hl">💀 Crime Scene</div>${worstTxt}</div>
+        <div class="db-kpis" style="grid-template-columns:repeat(3,1fr)">
+          <div class="db-kpi"><div class="k">Hit Rate</div><div class="v ${pct>=60?'win':pct>=50?'warn':'lose'}">${pct}%</div><div class="s">${p.won}W – ${p.lost}L</div></div>
+          <div class="db-kpi"><div class="k">Net P&amp;L</div><div class="v ${netCls}">${p.staked>0 ? gbpSignedShort(net) : '—'}</div><div class="s">${esc(unlogNote)}</div></div>
+          <div class="db-kpi"><div class="k">Staked</div><div class="v">${p.staked>0 ? gbpShort(p.staked) : '—'}</div><div class="s">${p.staked>0 ? `ROI ${Math.round(100*net/p.staked)}%` : '—'}</div></div>
         </div>
         <div class="db-roast">${roast}</div>
       </article>`;
     };
 
-    // Build Dynamic Pub Banter Trophies
+    // 4 Savage One-Liner Trophies
     const trophies = [];
-    // 1. Wooden Spoon (shortest priced loser)
     const chalkCands = [an.stu.worstChalk && {who:'stu', x:an.stu.worstChalk}, an.bruce.worstChalk && {who:'bruce', x:an.bruce.worstChalk}].filter(Boolean).sort((a,b)=>a.x.leg.odds - b.x.leg.odds);
     if (chalkCands.length) {
       const w = chalkCands[0];
       trophies.push({
         ico:'🥄', tag:w.who, tagTxt:w.who==='stu'?'Scotchi':'Boet',
-        name:'The "Sure Thing" Wooden Spoon',
+        name:'Clown Banker Award',
         val:`${legShort(w.x.leg)} @ ${w.x.leg.odds.toFixed(2)}`,
         desc: w.x.maxLead >= 17
-          ? `Lost after leading by ${w.x.maxLead} points (${w.x.weekLabel}). Paid pennies of upside for maximum trauma — and bet365 Early Payout would’ve settled it WIN!`
-          : `Shortest-priced favourite to detonate the ticket (${w.x.weekLabel}). Textbook proof why <1.35 MLs poison 12-folds.`
+          ? `Blew a ${w.x.maxLead}-pt lead for 20p on the pound. Paid in Q2 on bet365. Tragic.`
+          : `Risked the whole ticket for pennies and got binned. Classic chalk mug.`
       });
     }
-    // 2. Sickest Bad Beat (prefer a distinct leg from Wooden Spoon so both stories shine)
     const spoonKey = chalkCands.length ? (chalkCands[0].who + '|' + chalkCands[0].x.leg.id + '|' + chalkCands[0].x.weekId) : '';
     const beatCands = [an.stu.sickestBeat && {who:'stu', b:an.stu.sickestBeat}, an.bruce.sickestBeat && {who:'bruce', b:an.bruce.sickestBeat}]
       .filter(Boolean)
-      .sort((a,b) => {
-        const da = (a.who + '|' + a.b.item.leg.id + '|' + a.b.item.weekId) === spoonKey ? -1000 : 0;
-        const db = (b.who + '|' + b.b.item.leg.id + '|' + b.b.item.weekId) === spoonKey ? -1000 : 0;
-        return (b.b.pain + db) - (a.b.pain + da);
-      });
+      .sort((a,b) => ((b.b.pain + ((b.who+'|'+b.b.item.leg.id+'|'+b.b.item.weekId)===spoonKey?-1000:0)) - (a.b.pain + ((a.who+'|'+a.b.item.leg.id+'|'+a.b.item.weekId)===spoonKey?-1000:0))));
     if (beatCands.length) {
       const bb = beatCands[0], x = bb.b.item;
       trophies.push({
         ico:'💔', tag:bb.who, tagTxt:bb.who==='stu'?'Scotchi':'Boet',
-        name:'Sickest Bad Beat',
+        name:'Proper Robbery',
         val:`${legShort(x.leg)} (${x.weekLabel})`,
-        desc: x.maxLead >= 17
-          ? `Up by ${x.maxLead} points and beaten on a walk-off kick with 0:02 left. Cancel the yacht.`
-          : bb.b.isOT
-            ? `Game went to Overtime purely to push the score past the line (missed by ${fmtNum(bb.b.absC)} pts). Pure robbery.`
-            : `Missed by just ${fmtNum(bb.b.absC)} pts. Literally half a yard or a single PAT away from glory.`
+        desc: bb.b.isOT ? `Game went to OT purely to murder this by ${fmtNum(bb.b.absC)} pts. Cancel the yacht.`
+          : x.maxLead >= 17 ? `Up ${x.maxLead} and lost at 0:02. Pure sewage.`
+          : `Missed by ${fmtNum(bb.b.absC)} pts. Literally one yard from glory.`
       });
     }
-    // 3. Accidental Fade Belt
     const colLead = an.colStu > an.colBru ? 'stu' : an.colBru > an.colStu ? 'bruce' : 'both';
     trophies.push({
-      ico:'🥊', tag:colLead, tagTxt:colLead==='stu'?'Scotchi':colLead==='bruce'?'Boet':'All Square',
+      ico:'🥊', tag:colLead, tagTxt:colLead==='stu'?'Scotchi':colLead==='bruce'?'Boet':'Even',
       name:'Accidental Fade Belt',
       val:`Scotchi ${an.colStu} – ${an.colBru} Boet`,
-      desc: an.collisions.length
-        ? `${an.collisions.length} game${an.collisions.length>1?'s':''} where you picked separately and took opposite sides${an.colMutual ? ` — including ${an.colMutual} glorious mutual wipeout where BOTH lost!` : '.'}`
-        : 'Zero opposing-side collisions in this slice — rare harmony!'
+      desc: an.colMutual ? `Picked separately, faded each other ${an.collisions.length}x — including ${an.colMutual} masterclass where BOTH lost.`
+        : `${an.collisions.length} opposing picks without even talking. ${colLead==='stu'?'Scotchi owns Boet.':colLead==='bruce'?'Boet owns Scotchi.':'Dead heat.'}`
     });
-    // 4. Recurring Curse / Superpower from full season
     const featPat = an.patterns.find(p => p.kind === 'curse') || an.patterns[0];
     if (featPat) {
       trophies.push({
@@ -4575,7 +4555,7 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       });
     }
 
-    // What-If & Perm Math Paradox Card (especially juicy for Week 12!)
+    // Ultra-tight What-If / Perm Paradox strip
     let paradoxHtml = '';
     const wi = an.whatIfStu;
     const epSaves = an.stu.earlyPayoutSaves.concat(an.bruce.earlyPayoutSaves);
@@ -4583,38 +4563,31 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       const big = wi && wi.bigBet;
       const isDiluted = big && big.net < 0;
       paradoxHtml = `<section class="db-paradox">
-        <div class="db-ph" style="margin-bottom:4px">
-          <div class="db-pt">🔬 The "What If?" &amp; Perm Math Autopsy (${esc(an.weeks[0].label)})</div>
-          <span class="db-tag warn">${isDiluted ? 'PERM DILUTION TRAP EXPOSED' : 'SLIP COUNTERFACTUAL'}</span>
+        <div class="db-ph" style="margin-bottom:2px">
+          <div class="db-pt">🔬 The Cruel Maths (${esc(an.weeks[0].label)})</div>
+          <span class="db-tag warn">${isDiluted ? '10p PERM SCAM EXPOSED' : 'WHAT IF'}</span>
         </div>
-        <div class="db-psub">We re-ran the exact combinatorics flipping your single most painful loss — here’s what the maths actually exposed:</div>
         <div class="db-px-grid">
           ${wi ? `<div class="db-px-item">
-            <div class="k">1-Game Flip Test (${esc(an.stu.name)})</div>
-            <div class="v">${esc(legShort(wi.legItem.leg))} → WIN</div>
-            <div class="d">Total return jumps from <strong>${gbp(wi.baseRet)}</strong> to <strong>${gbp(wi.hypTotal)}</strong> (+${gbp(wi.delta)}). ${big ? `Unlocks <strong>${big.wonLines} winning ${esc(big.name)}</strong> paying <strong>${gbp(big.money)}</strong>.` : 'Still misses the big fold threshold.'}</div>
+            <div class="k">If ${esc(wi.legItem.leg.team)} Won</div>
+            <div class="v">${gbp(wi.baseRet)} → ${gbp(wi.hypTotal)}</div>
+            <div class="d">${big ? `Unlocks ${big.wonLines} winning ${esc(big.name)} (${gbp(big.money)}).` : 'Still doesn’t crack the big fold.'}</div>
           </div>` : ''}
           ${big ? `<div class="db-px-item">
-            <div class="k">${isDiluted ? '⚠ The Cruel Perm Paradox' : 'Perm Payout'}</div>
+            <div class="k">${isDiluted ? '⚠ Still Lost Money!' : 'Perm Result'}</div>
             <div class="v" style="color:${isDiluted?'var(--lose)':'var(--win)'}">${gbp(big.money)} vs ${gbp(big.staked)}</div>
-            <div class="d">${isDiluted
-              ? `Even hitting <strong>12 of 14 games</strong>, your ${esc(big.name)} perm STILL loses <strong>${gbp(Math.abs(big.net))}</strong>! Stacking same-game props exploded lines to 10p each while 1.10–1.33 MLs kept multipliers tiny.`
-              : `Hitting the target fold turns a clean +${gbp(big.net)} profit on the perm.`}</div>
+            <div class="d">${isDiluted ? `Even at <strong>12/14 games</strong>, your 10p perm STILL loses <strong>${gbp(Math.abs(big.net))}</strong>. Stop feeding the perm machine!` : `Clean +${gbp(big.net)} profit.`}</div>
           </div>` : ''}
           ${epSaves.length ? `<div class="db-px-item">
-            <div class="k">⚡ bet365 17-Pt Early Payout Receipt</div>
-            <div class="v" style="color:var(--win)">${esc(epSaves[0].leg.team)} led by ${epSaves[0].maxLead} pts!</div>
-            <div class="d"><strong>${esc(epSaves[0].leg.team)}</strong> led by ${epSaves[0].maxLead} before collapsing. On <strong>bet365</strong>, straight MLs in accas pay out early at <strong>17+ ahead</strong> — that leg would’ve been settled <strong>WON</strong> in Q2!</div>
-          </div>` : `<div class="db-px-item">
-            <div class="k">Clean Ticket Alternative</div>
-            <div class="v">£10 Acca + £25 Core 5</div>
-            <div class="d">Instead of £130+ in 10p perm dust, a £10 straight 12-fold + £25 best 5-fold actually pays £300–£600 whenever 10–12 games land.</div>
-          </div>`}
+            <div class="k">⚡ bet365 17-Pt Early Payout</div>
+            <div class="v" style="color:var(--win)">${esc(epSaves[0].leg.team)} led by ${epSaves[0].maxLead}!</div>
+            <div class="d">Paid as a <strong>WINNER in Q2</strong> on bet365. Wrong bookie, mate.</div>
+          </div>` : ''}
         </div>
       </section>`;
     }
 
-    // Market DNA Comparison
+    // Compact Market DNA Bars (no redundant Odds-Band or duplicate Patterns!)
     const mkKeys = ['chalk_ml','mid_ml','dog_ml','spread','total','prop'];
     const dnaRows = mkKeys.map(k => {
       const sm = an.stu.markets[k], bm = an.bruce.markets[k];
@@ -4623,10 +4596,10 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       const sp = st ? Math.round(100 * sm.w / st) : 0;
       const bp = bt ? Math.round(100 * bm.w / bt) : 0;
       const bar = (who, m, t, p) => {
-        if (!t) return `<div class="dna-bar-wrap"><div class="dna-meta"><span style="color:var(--dim)">${who==='stu'?'Scotchi':'Boet'}: no bets</span></div><div class="dna-track"></div></div>`;
+        if (!t) return `<div class="dna-bar-wrap"><div class="dna-meta"><span style="color:var(--dim)">—</span></div><div class="dna-track"></div></div>`;
         const tone = (k === 'chalk_ml' && p < 82) ? 'bad' : (p >= 65 ? 'good' : who);
         return `<div class="dna-bar-wrap">
-          <div class="dna-meta"><span>${who==='stu'?'Scotchi':'Boet'} · ${m.w}–${m.l}</span><span style="color:${p>=65?'var(--win)':p<45?'var(--lose)':'var(--txt)'}">${p}%</span></div>
+          <div class="dna-meta"><span>${who==='stu'?'Scotchi':'Boet'} ${m.w}–${m.l}</span><span style="color:${p>=65?'var(--win)':p<45?'var(--lose)':'var(--txt)'}">${p}%</span></div>
           <div class="dna-track"><div class="dna-fill ${tone}" style="width:${p}%"></div></div>
         </div>`;
       };
@@ -4637,47 +4610,20 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       </div>`;
     }).join('');
 
-    // Odds-Band Survival Strip
-    const bandOrder = ['<1.25','1.25–1.59','1.60–2.09','2.10+'];
-    const bandHtml = `<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd)">
-      <div style="font:800 11px/1 'JetBrains Mono',monospace;text-transform:uppercase;color:var(--dim);letter-spacing:.06em;margin-bottom:8px">Survival By Odds Band (Scotchi vs Boet)</div>
-      <div class="db-kpis">${bandOrder.map(b => {
-        const sb = an.stu.bands[b], bb = an.bruce.bands[b];
-        const st = sb.w + sb.l, bt = bb.w + bb.l;
-        const sp = st ? Math.round(100*sb.w/st)+'%' : '—';
-        const bp = bt ? Math.round(100*bb.w/bt)+'%' : '—';
-        return `<div class="db-kpi">
-          <div class="k">Odds ${b}</div>
-          <div class="v" style="font-size:13px"><span style="color:var(--stu)">S: ${sp}</span> <span style="color:var(--dim)">·</span> <span style="color:var(--bru)">B: ${bp}</span></div>
-          <div class="s">S ${sb.w}–${sb.l} · B ${bb.w}–${bb.l}</div>
-        </div>`;
-      }).join('')}</div>
-    </div>`;
-
-    // Season Recurring Patterns strip (if multiple patterns found)
-    const patStrip = an.patterns.length ? `<div class="db-panel">
-      <div class="db-ph"><div class="db-pt">🧬 Recurring Patterns Across All Tracked Weeks (${allWeeks.length} Wks)</div><span class="db-psub">Auto-detected habits, curses &amp; hidden edges</span></div>
-      <div class="db-px-grid">${an.patterns.slice(0, 3).map(p => `<div class="db-px-item">
-        <div class="k"><span class="db-tag ${p.who}">${p.who==='stu'?'Scotchi':'Boet'}</span></div>
-        <div class="v" style="margin-top:6px">${esc(p.stat)}</div>
-        <div class="d"><strong>${esc(p.title)}:</strong> ${esc(p.desc)}</div>
-      </div>`).join('')}</div>
-    </div>` : '';
-
     // Accidental Collisions Table
     const colHtml = an.collisions.length ? `<section class="db-panel">
       <div class="db-ph">
-        <div class="db-pt">🥊 Accidental Head-to-Head Collisions (Picked Separately, Opposing Sides!)</div>
-        <span class="db-tag ${colLead==='stu'?'stu':colLead==='bruce'?'bruce':'warn'}">Scotchi ${an.colStu} · Boet ${an.colBru}${an.colMutual ? ` · ${an.colMutual} Mutual Wipeout` : ''}</span>
+        <div class="db-pt">🥊 Head-to-Head Fades</div>
+        <span class="db-tag ${colLead==='stu'?'stu':colLead==='bruce'?'bruce':'warn'}">Scotchi ${an.colStu} – ${an.colBru} Boet${an.colMutual ? ` · ${an.colMutual} Both Lost` : ''}</span>
       </div>
       <div class="tbl-scroll"><table class="db-tbl">
-        <thead><tr><th>Wk</th><th>Matchup &amp; Final</th><th>Scotchi</th><th>Boet</th><th>Winner</th></tr></thead>
+        <thead><tr><th>Wk</th><th>Final</th><th>Scotchi</th><th>Boet</th><th>Winner</th></tr></thead>
         <tbody>${an.collisions.map(c => {
           const g = c.game;
           const scTxt = g ? `${g.teams[0].ab} ${g.teams[0].score}–${g.teams[1].score} ${g.teams[1].ab}` : c.gameKey;
           const wBadge = c.outcome === 'stu' ? `<span class="db-tag stu">Scotchi ✓</span>`
             : c.outcome === 'bruce' ? `<span class="db-tag bruce">Boet ✓</span>`
-            : `<span class="db-tag lose">💀 BOTH LOST!</span>`;
+            : `<span class="db-tag lose">💀 BOTH LOST</span>`;
           return `<tr>
             <td class="mono" style="color:var(--dim)">${esc(c.weekLabel)}</td>
             <td class="mono" style="font-weight:700">${esc(scTxt)}</td>
@@ -4689,38 +4635,38 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       </table></div>
     </section>` : '';
 
-    // Leg-by-Leg Autopsy Table
+    // Collapsible Leg-by-Leg Autopsy (keeps main page clean & tight!)
+    const totalSettled = (an.stu.won + an.stu.lost + an.stu.push) + (an.bruce.won + an.bruce.lost + an.bruce.push);
     const allRows = [];
-    const colKeys = new Set(an.collisions.map(c => c.weekLabel + '|' + c.gameKey));
-    for (const who of ['stu', 'bruce']) {
-      for (const x of an[who].legItems || an[who].legs) {
-        if (!x.settled) continue;
-        const isHB = x.settled === 'lose' && ((x.cushion != null && Math.abs(x.cushion) <= 3) || x.maxLead >= 17 || (x.game && Number(x.game.period) > 4));
-        const isCol = colKeys.has(x.weekLabel + '|' + x.leg.gameKey);
-        if (debriefFilter === 'losses' && x.settled !== 'lose') continue;
-        if (debriefFilter === 'heartbreaks' && !isHB) continue;
-        if (debriefFilter === 'collisions' && !isCol) continue;
-        allRows.push({ who, x, isHB, isCol });
+    if (debriefAutopsyOpen) {
+      const colKeys = new Set(an.collisions.map(c => c.weekLabel + '|' + c.gameKey));
+      for (const who of ['stu', 'bruce']) {
+        for (const x of an[who].legs) {
+          if (!x.settled) continue;
+          const isHB = x.settled === 'lose' && ((x.cushion != null && Math.abs(x.cushion) <= 3) || x.maxLead >= 17 || (x.game && Number(x.game.period) > 4));
+          const isCol = colKeys.has(x.weekLabel + '|' + x.leg.gameKey);
+          if (debriefFilter === 'losses' && x.settled !== 'lose') continue;
+          if (debriefFilter === 'heartbreaks' && !isHB) continue;
+          if (debriefFilter === 'collisions' && !isCol) continue;
+          allRows.push({ who, x, isHB });
+        }
       }
     }
     const autopsyHtml = `<section class="db-panel">
-      <div class="db-ph">
-        <div class="db-pt">🩺 Leg-by-Leg Autopsy (${allRows.length} Legs)</div>
-        <div class="db-pills">
+      <div class="db-ph" style="margin-bottom:${debriefAutopsyOpen?'12px':'0'}">
+        <button type="button" class="db-pill ${debriefAutopsyOpen?'on':''}" id="toggleAutopsyBtn">${debriefAutopsyOpen ? '▲ Hide Leg Autopsy' : `🩺 Show Leg-by-Leg Autopsy (${totalSettled} Legs) ▼`}</button>
+        ${debriefAutopsyOpen ? `<div class="db-pills">
+          <button type="button" class="db-pill ${debriefFilter==='losses'?'on':''}" data-dflt="losses">💀 Losses</button>
+          <button type="button" class="db-pill ${debriefFilter==='heartbreaks'?'on':''}" data-dflt="heartbreaks">💔 Heartbreaks</button>
           <button type="button" class="db-pill ${debriefFilter==='all'?'on':''}" data-dflt="all">All</button>
-          <button type="button" class="db-pill ${debriefFilter==='losses'?'on':''}" data-dflt="losses">Losses Only</button>
-          <button type="button" class="db-pill ${debriefFilter==='heartbreaks'?'on':''}" data-dflt="heartbreaks">💔 Heartbreaks (≤3 / OT)</button>
-          <button type="button" class="db-pill ${debriefFilter==='collisions'?'on':''}" data-dflt="collisions">🥊 Collisions</button>
-        </div>
+        </div>` : `<span class="db-psub">Tap to inspect every single leg</span>`}
       </div>
-      <div class="tbl-scroll"><table class="db-tbl">
-        <thead><tr><th>Wk</th><th>Who</th><th>Pick</th><th>Odds</th><th>Final</th><th>Result</th><th>Margin / Note</th></tr></thead>
+      ${debriefAutopsyOpen ? `<div class="tbl-scroll"><table class="db-tbl">
+        <thead><tr><th>Wk</th><th>Who</th><th>Pick</th><th>Odds</th><th>Final</th><th>Result</th><th>Note</th></tr></thead>
         <tbody>${allRows.length ? allRows.map(({ who, x, isHB }) => {
           const g = x.game;
           const sc = g ? `${g.teams[0].ab} ${g.teams[0].score}–${g.teams[1].score} ${g.teams[1].ab}${Number(g.period)>4?' OT':''}` : '—';
-          const mg = x.note ? x.note
-            : (x.maxLead >= 17 ? `⚡ Blew ${x.maxLead}-pt lead (bet365 EP win!)`
-            : (x.cushion != null ? `${x.cushion > 0 ? '+' : '−'}${fmtNum(x.cushion)} pts${isHB ? ' 💔' : ''}` : '—'));
+          const mg = x.note ? x.note : (x.maxLead >= 17 ? `⚡ Blew ${x.maxLead}-pt lead` : (x.cushion != null ? `${x.cushion > 0 ? '+' : '−'}${fmtNum(x.cushion)}${isHB ? ' 💔' : ''}` : '—'));
           return `<tr>
             <td class="mono" style="color:var(--dim)">${esc(x.weekLabel)}</td>
             <td><span class="db-tag ${who}">${who==='stu'?'Scotchi':'Boet'}</span></td>
@@ -4730,22 +4676,16 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
             <td><span class="db-tag ${x.settled}">${x.settled==='win'?'WON':x.settled==='lose'?'LOST':'PUSH'}</span></td>
             <td style="color:${isHB?'var(--lose)':'var(--mut)'};font-size:11.5px">${esc(mg)}</td>
           </tr>`;
-        }).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:18px">No legs match that filter.</td></tr>`}</tbody>
-      </table></div>
+        }).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--dim);padding:16px">No legs in this filter.</td></tr>`}</tbody>
+      </table></div>` : ''}
     </section>`;
 
     return `
       ${scopeBar}
       <section class="db-verdict">
-        <div class="db-vkick"><span>🎙 MONDAY MORNING DEBRIEF</span><span>·</span><span>${esc(v.scopeTitle)}</span></div>
+        <div class="db-vkick"><span>🔥 MONDAY ROAST</span><span>·</span><span>${esc(v.scopeTitle)}</span></div>
         <h2 class="db-vhead">${esc(v.headline)}</h2>
-        <div class="db-vcopy">${v.copy}</div>
-        <div class="db-vchips">
-          <span class="db-chip warn">Scotchi: ${an.stu.won}/${an.stu.won+an.stu.lost} (${(an.stu.won+an.stu.lost)?Math.round(100*an.stu.won/(an.stu.won+an.stu.lost)):0}%)</span>
-          <span class="db-chip bru">Boet: ${an.bruce.won}/${an.bruce.won+an.bruce.lost} (${(an.bruce.won+an.bruce.lost)?Math.round(100*an.bruce.won/(an.bruce.won+an.bruce.lost)):0}%)</span>
-          <span class="db-chip">🥊 Accidental Fades: Scotchi ${an.colStu} – ${an.colBru} Boet</span>
-          ${epSaves.length ? `<span class="db-chip win">⚡ bet365 17-pt EP Save: ${esc(epSaves[0].leg.team)}</span>` : ''}
-        </div>
+        <div class="db-vcopy" style="display:flex;flex-direction:column;gap:6px">${v.bullets.map(b => `<div>• ${b}</div>`).join('')}</div>
       </section>
       <section class="db-grid2">${playerCard(an.stu)}${playerCard(an.bruce)}</section>
       <section class="db-trophies">${trophies.map(t => `<article class="db-tr">
@@ -4757,19 +4697,17 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       ${paradoxHtml}
       <section class="db-panel">
         <div class="db-ph">
-          <div class="db-pt">📊 Market DNA — Where Your Slip Prints vs Where It Bleeds</div>
-          <span class="db-psub">Remember: at 1.20 odds you must win 83.3% just to break even!</span>
+          <div class="db-pt">📊 Where It Prints vs Where It Bleeds</div>
+          <span class="db-psub">1.20 odds needs 83.3% just to break even</span>
         </div>
         ${dnaRows}
-        ${bandHtml}
       </section>
-      ${patStrip}
       ${colHtml}
       ${autopsyHtml}
     `;
   }
 
-  /* ---------- Render Acca Lab & Playbook Sub-Tab ---------- */
+  /* ---------- Render Acca Lab & Playbook (Short & Punchy!) ---------- */
   function bet365BoostPct(n){
     if (n < 2) return 0;
     const tbl = { 2:0.05, 3:0.05, 4:0.10, 5:0.12, 6:0.15, 7:0.20, 8:0.25, 9:0.30, 10:0.35, 11:0.40, 12:0.50, 13:0.60, 14:0.70 };
@@ -4782,37 +4720,33 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     const fullDec = coreDec * chalkDec;
     const boost = labState.book === 'bet365' ? bet365BoostPct(L) : 0;
     const effFull = 1 + (fullDec - 1) * (1 + boost);
-    const boostCore = labState.book === 'bet365' ? bet365BoostPct(M) : 0;
-    const effCore = 1 + (coreDec - 1) * (1 + boostCore);
-    // Vig-adjusted true win prob (~4.5% bookie margin per leg)
     const pCore = Math.pow(Math.min(0.95, 0.955 / labState.coreOdds), M);
     const pChalk = Math.pow(Math.min(0.95, 0.955 / labState.chalkOdds), C);
     const pFull = pCore * pChalk;
     const chalkKillPct = Math.round((1 - pChalk) * 100);
     const chalkLiftPct = Math.round((chalkDec - 1) * 100);
-    // Split ticket: 25% straight 12-fold + 55% Core 5-fold + 20% Science Lab 8-fold
-    const s12 = labState.stake * 0.25, s5 = labState.stake * 0.55, s8 = labState.stake * 0.20;
+    const s12 = labState.stake * 0.25, s5 = labState.stake * 0.55;
     const core5Dec = Math.pow(labState.coreOdds, 5) * (1 + (labState.book === 'bet365' ? 0.12 : 0));
     const core5Prob = Math.pow(Math.min(0.95, 0.955 / labState.coreOdds), 5) * 100;
-    return { L, C, M, fullDec, effFull, effCore, boost, pFull: pFull*100, pCore: pCore*100, chalkKillPct, chalkLiftPct, s12, s5, s8, core5Pay: s5 * core5Dec, core5Prob, mainPay: labState.stake * effFull, splitMainPay: s12 * effFull };
+    return { L, C, M, effFull, boost, pFull: pFull*100, chalkKillPct, chalkLiftPct, s12, s5, core5Pay: s5 * core5Dec, core5Prob, mainPay: labState.stake * effFull, splitMainPay: s12 * effFull };
   }
 
   function renderLabOutputsHtml(lm){
     return `<div class="lab-outs">
       <div class="lab-out">
-        <div class="k">${lm.L}-Fold Payout ${lm.boost ? `(+${Math.round(lm.boost*100)}% 365 Boost)` : ''}</div>
+        <div class="k">${lm.L}-Fold ${lm.boost ? `(+${Math.round(lm.boost*100)}% 365)` : ''}</div>
         <div class="v" style="color:var(--win)">${gbpShort(lm.mainPay)}</div>
-        <div class="s">Combined <strong>${lm.effFull.toFixed(1)}x</strong> · True hit chance ~<strong>${lm.pFull < 0.1 ? lm.pFull.toFixed(3) : lm.pFull.toFixed(2)}%</strong> (1 in ${Math.round(100/Math.max(0.0001,lm.pFull)).toLocaleString('en-GB')})</div>
+        <div class="s"><strong>${lm.effFull.toFixed(0)}x</strong> · ~1 in ${Math.round(100/Math.max(0.0001,lm.pFull)).toLocaleString('en-GB')}</div>
       </div>
       <div class="lab-out">
-        <div class="k">☠ Chalk Poison Tax (${lm.C} bankers)</div>
-        <div class="v" style="color:${lm.C>0?'var(--lose)':'var(--win)'}">${lm.C>0 ? `Kills ${lm.chalkKillPct}%` : 'CLEAN!'}</div>
-        <div class="s">${lm.C>0 ? `Those ${lm.C} short legs at ${labState.chalkOdds.toFixed(2)} only lift payout by <strong>+${lm.chalkLiftPct}%</strong>, yet murder <strong>${lm.chalkKillPct}%</strong> of your otherwise-winning slips!` : 'Zero <1.35 ML traps — every leg pulls its weight!'}</div>
+        <div class="k">☠ Chalk Tax (${lm.C} bankers)</div>
+        <div class="v" style="color:${lm.C>0?'var(--lose)':'var(--win)'}">${lm.C>0 ? `Kills ${lm.chalkKillPct}%` : 'CLEAN ✓'}</div>
+        <div class="s">${lm.C>0 ? `+${lm.chalkLiftPct}% payout, kills ${lm.chalkKillPct}% of winners.` : 'No <1.35 traps!'}</div>
       </div>
       <div class="lab-out">
-        <div class="k">Split-Ticket Rescue (£${lm.s5.toFixed(0)} Core 5-Fold)</div>
+        <div class="k">£${lm.s5.toFixed(0)} Core 5-Fold</div>
         <div class="v" style="color:var(--stu)">${gbpShort(lm.core5Pay)}</div>
-        <div class="s">Hits ~<strong>1 in ${Math.round(100/Math.max(0.1,lm.core5Prob))}</strong> weeks (${lm.core5Prob.toFixed(1)}%) — funds the whole season while £${lm.s12.toFixed(0)} still chases <strong>${gbpShort(lm.splitMainPay)}</strong>!</div>
+        <div class="s">~1 in ${Math.round(100/Math.max(0.1,lm.core5Prob))} wks · £${lm.s12.toFixed(0)} still chases ${gbpShort(lm.splitMainPay)}</div>
       </div>
     </div>`;
   }
@@ -4822,66 +4756,57 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     return `
       <section class="db-panel">
         <div class="db-ph">
-          <div>
-            <div class="db-pt">🧪 The 12-Fold Chalk Poison &amp; Slip Makeover Calculator</div>
-            <div class="db-psub">You’re always doing ~12-leg Sunday accas — see what short "bankers" &amp; bookie promos actually do to your odds</div>
-          </div>
+          <div class="db-pt">🧪 Chalk Poison Calculator</div>
           <div class="db-pills">
-            <button type="button" class="db-pill ${labState.book==='bet365'?'on':''}" data-lbook="bet365">bet365 (Boost + 17-pt EP)</button>
-            <button type="button" class="db-pill ${labState.book==='betfair'?'on':''}" data-lbook="betfair">Betfair Standard</button>
+            <button type="button" class="db-pill ${labState.book==='bet365'?'on':''}" data-lbook="bet365">bet365 (+Boost &amp; 17-pt EP)</button>
+            <button type="button" class="db-pill ${labState.book==='betfair'?'on':''}" data-lbook="betfair">Betfair</button>
           </div>
         </div>
         <div class="lab-calc">
           <div class="lab-ctrls">
-            <div class="lab-field"><label><span>Total Acca Legs</span><strong id="labLegsVal">${labState.legs} legs</strong></label><input type="range" id="labLegs" min="6" max="16" step="1" value="${labState.legs}"></div>
-            <div class="lab-field"><label><span>Core Value Legs Avg Odds</span><strong id="labCoreVal">${labState.coreOdds.toFixed(2)}</strong></label><input type="range" id="labCore" min="1.55" max="2.40" step="0.05" value="${labState.coreOdds}"></div>
-            <div class="lab-field"><label><span>Short "Banker" ML Legs Added</span><strong id="labChalkNVal">${labState.chalkCount} legs</strong></label><input type="range" id="labChalkN" min="0" max="6" step="1" value="${labState.chalkCount}"></div>
-            <div class="lab-field"><label><span>Avg Odds of Short Bankers</span><strong id="labChalkOVal">${labState.chalkOdds.toFixed(2)}</strong></label><input type="range" id="labChalkO" min="1.05" max="1.35" step="0.02" value="${labState.chalkOdds}"></div>
-            <div class="lab-field"><label><span>Weekly Budget</span><strong id="labStakeVal">£${labState.stake}</strong></label><input type="range" id="labStake" min="10" max="200" step="5" value="${labState.stake}"></div>
+            <div class="lab-field"><label><span>Legs</span><strong id="labLegsVal">${labState.legs} legs</strong></label><input type="range" id="labLegs" min="6" max="16" step="1" value="${labState.legs}"></div>
+            <div class="lab-field"><label><span>Core Avg Odds</span><strong id="labCoreVal">${labState.coreOdds.toFixed(2)}</strong></label><input type="range" id="labCore" min="1.55" max="2.40" step="0.05" value="${labState.coreOdds}"></div>
+            <div class="lab-field"><label><span>Short Bankers Added</span><strong id="labChalkNVal">${labState.chalkCount} legs</strong></label><input type="range" id="labChalkN" min="0" max="6" step="1" value="${labState.chalkCount}"></div>
+            <div class="lab-field"><label><span>Banker Odds</span><strong id="labChalkOVal">${labState.chalkOdds.toFixed(2)}</strong></label><input type="range" id="labChalkO" min="1.05" max="1.35" step="0.02" value="${labState.chalkOdds}"></div>
+            <div class="lab-field"><label><span>Budget</span><strong id="labStakeVal">£${labState.stake}</strong></label><input type="range" id="labStake" min="10" max="200" step="5" value="${labState.stake}"></div>
           </div>
           <div>
             <div id="labOutBox">${renderLabOutputsHtml(lm)}</div>
             <div class="db-roast" style="border-left-color:var(--win)">
-              <strong>Why bet365 changes the game for you two:</strong> On <strong>bet365</strong>, a 12-fold gets up to a <strong>+50% Parlay Boost</strong> (70% on 14-folds) AND every straight Moneyline leg triggers <strong>17-Point Early Payout</strong>. Remember Week 12? Dallas led 21–3 and 31–10 before losing 39–38 — on bet365, that leg settled <strong>WON in Q2</strong>! Put your straight ML/spread 12-fold on bet365, and keep crazy Bet Builders or Exchange trades separate.
+              <strong>bet365 Cheat Code:</strong> Up to <strong>+70% Parlay Boost</strong> + <strong>17-pt Early Payout</strong> on MLs. Dallas 31–10 settled <strong>WON in Q2</strong> on 365!
             </div>
           </div>
         </div>
       </section>
 
       <section class="db-panel">
-        <div class="db-ph">
-          <div class="db-pt">🛠 3 Smarter ~12-Leg Blueprints (Same Sunday Sweat, Less Bleed)</div>
-          <span class="db-psub">Built specifically around Scotchi’s &amp; Boet’s actual habits</span>
-        </div>
+        <div class="db-ph"><div class="db-pt">🛠 3 Fixes For Your 12-Folds</div></div>
         <div class="bp-grid">
           <div class="bp-card">
-            <div class="bp-meta">FOR SCOTCHI · FIXES THE £150 PERM BLEED</div>
-            <h4>1. The 25 / 55 / 20 Split Ticket</h4>
-            <p>Stop burning £130+ on 1,297 x 10p perm lines that still lose £50 when 12/14 games win. Split a <strong>£40–£60</strong> Sunday budget into:</p>
+            <div class="bp-meta">SCOTCHI · KILL THE £150 PERM BLEED</div>
+            <h4>1. The 25 / 55 / 20 Split</h4>
             <ul>
-              <li><strong>25% (£10–£15)</strong> on a clean <strong>bet365 12-Fold</strong> (no legs under 1.35, unlock the +50% Parlay Boost &amp; 17-pt Early Payout).</li>
-              <li><strong>55% (£25–£30)</strong> on your <strong>Best 5 Spreads</strong> (remember: you’re <strong>6–0 on spreads!</strong> Pays ~£500–£700 when your top reads hit).</li>
-              <li><strong>20% (£10)</strong> on a <strong>Science Lab</strong> acca built purely from Next Week Scout signals.</li>
+              <li><strong>£10–15:</strong> Clean bet365 12-Fold (nothing under 1.35).</li>
+              <li><strong>£25–30:</strong> Best 5 Spreads (you’re <strong>6–0</strong> on spreads!).</li>
+              <li><strong>£10:</strong> Scout-driven Science Lab acca.</li>
             </ul>
           </div>
           <div class="bp-card">
-            <div class="bp-meta">FOR BOTH · FIXES HALF-POINT HEARTBREAKS</div>
-            <h4>2. Key-Number Alt-Line 12-Fold</h4>
-            <p>Nearly <strong>25% of NFL games</strong> land on a margin of <strong>3 or 7 points</strong> (hello Boet’s CAR -2.5 winning by 2 &amp; DAL +4.5 losing by 6). Instead of standard spreads or 1.15 ML bankers:</p>
+            <div class="bp-meta">BOTH · KILL 0.5-PT HEARTBREAKS</div>
+            <h4>2. Buy Across 3 &amp; 7</h4>
             <ul>
-              <li>Swap <strong>-3.5 → -2.5</strong> (buy off the dead 3) or <strong>+2.5 → +3.5</strong> (grab the hook!).</li>
-              <li>Swap <strong>1.18 ML traps → Alt Spread -2.5 / -3.5</strong> at ~1.50–1.65 (real payout for similar risk) OR <strong>Team Total Over</strong>.</li>
-              <li>Skip divisional rematches with heavy chalk — divisional dogs cover &amp; pull upsets way more often.</li>
+              <li>Swap <strong>-3.5 → -2.5</strong> or <strong>+2.5 → +3.5</strong> (25% of games end on 3 or 7).</li>
+              <li>Swap <strong>1.18 ML traps → Alt -2.5 / Team Total</strong>.</li>
+              <li>Fade heavy ML chalk in <strong>Divisional</strong> games.</li>
             </ul>
           </div>
           <div class="bp-card">
-            <div class="bp-meta">FOR BOET · KEEP THE £8 DREAM, SHARPEN THE EDGE</div>
-            <h4>3. Correlated Builders + Early-Payout MLs</h4>
-            <p>Boet’s £7.80 straight 13-fold is actually super disciplined bankroll-wise! Two sharp upgrades:</p>
+            <div class="bp-meta">BOET · SHARPEN THE £8 DREAM</div>
+            <h4>3. Unchain the Moonshot</h4>
             <ul>
-              <li><strong>Don’t trap a 15.0 Bet Builder inside a 13-fold:</strong> Put the SF/SEA builder on its own <strong>£2–£3 side ticket</strong> so 12 solid spreads don’t die on a 15.0 moonshot (and swap binary "both 25+" for alt total + receiving yards!).</li>
-              <li><strong>Target bet365 Early Payout MLs:</strong> Explosive fast-starting teams (who jump up 20–3 before fading) carry huge hidden equity on bet365 ML.</li>
-              <li><strong>Ban list:</strong> Put Tennessee on a 3-week cooling-off period!</li>
+              <li>Keep 15.0 Bet Builders on a separate <strong>£2 side ticket</strong>.</li>
+              <li>Target fast-starting MLs for <strong>bet365 17-pt Early Payout</strong>.</li>
+              <li>Ban Tennessee until further notice.</li>
             </ul>
           </div>
         </div>
@@ -4889,43 +4814,16 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
 
       <section class="db-panel">
         <div class="db-ph">
-          <div>
-            <div class="db-pt">📡 Beyond the Obvious 5 — What Actually Moves NFL Lines</div>
-            <div class="db-psub">You already check QB, Weather, Home/Away, Form &amp; Injuries. Here’s the sharper layer (most of it is LIVE in the Next Week Scout tab!)</div>
-          </div>
-          <button type="button" class="db-pill on" id="goScoutBtn">Open Next Week Scout →</button>
+          <div class="db-pt">📡 Beyond Your Usual 5 Checks</div>
+          <button type="button" class="db-pill on" id="goScoutBtn">Open Week ${scoutState.week} Scout →</button>
         </div>
         <div class="drv-grid">
-          <div class="drv-card">
-            <div class="drv-old">Old Check: Recent W–L Form</div>
-            <div class="drv-new">Upgrade → Point Differential &amp; Pythagorean Luck</div>
-            <div class="drv-body">W–L records lie. A team that’s <strong>8–3 with a +4 point diff</strong> (hello 2026 Denver!) is living on one-score flukes and turnover luck — prime candidate to get smoked 27–5. Always check <strong>PF − PA</strong> and <strong>Pythagorean Expected Wins</strong> (auto-flagged as <strong>⚠ Paper Tiger</strong> in Scout).</div>
-          </div>
-          <div class="drv-card">
-            <div class="drv-old">Old Check: Star Skill-Player Injuries</div>
-            <div class="drv-new">Upgrade → Offensive Line &amp; Pass-Rush Trenches</div>
-            <div class="drv-body">Everyone panics when a WR2 is out, yet ignores when <strong>2 starting Offensive Linemen (C/G/OT)</strong> or an elite edge rusher are out. Losing interior OL collapses both run game &amp; QB pocket — it’s why KC @ LAR flipped 6 points in Week 13! Our Scout flags <strong>🛡 Trench Injuries</strong> automatically.</div>
-          </div>
-          <div class="drv-card">
-            <div class="drv-old">Old Check: Home vs Away</div>
-            <div class="drv-new">Upgrade → Rest Edge, Short Weeks &amp; Divisional Rematches</div>
-            <div class="drv-body">NFL home-field advantage shrunk from ~3 pts to just <strong>~1.5–1.8 pts</strong>. What moves needles now: <strong>Rest Differential</strong> (Bye / Thursday mini-bye vs Short Week), back-to-back road trips, and <strong>Divisional Games</strong> (familiarity breeds ugly, tight games — fade heavy ML chalk in DIV matchups!).</div>
-          </div>
-          <div class="drv-card">
-            <div class="drv-old">Old Check: Rain / Cold Weather</div>
-            <div class="drv-new">Upgrade → Sustained Wind (≥15 mph) &amp; Dome-to-Cold</div>
-            <div class="drv-body">Light rain or cold barely dents NFL scoring. <strong>Sustained wind ≥15 mph</strong> kills deep passes and 45+ yd field goals (massive Under + RB rush angle!). Also watch <strong>Dome teams</strong> flying outdoors into December wind/snow — huge passing efficiency drop.</div>
-          </div>
-          <div class="drv-card">
-            <div class="drv-old">Old Check: Starting QB Name / Passing Yards</div>
-            <div class="drv-new">Upgrade → Red-Zone Regression &amp; Pressure-to-Sack</div>
-            <div class="drv-body">Yards don’t score touchdowns (Amon-Ra had <strong>146 yds &amp; 0 TD</strong>!). Teams converting &gt;70% or &lt;40% in the red zone regress hard week-to-week. Look for QBs with low sack rates facing weak pass rushes rather than chasing last week’s box-score fireworks.</div>
-          </div>
-          <div class="drv-card">
-            <div class="drv-old">Brand New Driver #1 &amp; #2</div>
-            <div class="drv-new">Upgrade → Opening-to-Current Steam + Key Numbers (3 &amp; 7)</div>
-            <div class="drv-body">Watch where the line <strong>opened on Monday vs Sunday morning</strong>. A ≥1.5 pt spread move or ≥2 pt total move signals sharp syndicate money or hidden injury intel (<strong>🔥 STEAM</strong> in Scout). And never blindly lay <strong>-3.5</strong> or take <strong>+2.5</strong> without checking the alt line across <strong>3</strong> and <strong>7</strong>!</div>
-          </div>
+          <div class="drv-card"><div class="drv-old">W–L Form</div><div class="drv-new">→ Point Diff &amp; Fraud Luck</div><div class="drv-body">8–3 with +4 diff (Denver!) = fluke waiting to get smoked 27–5. Watch <strong>⚠ Paper Tiger</strong> in Scout.</div></div>
+          <div class="drv-card"><div class="drv-old">WR / RB Injuries</div><div class="drv-new">→ OL &amp; Edge Trenches</div><div class="drv-body">2 starting O-linemen out kills an offense faster than a WR2. Watch <strong>🛡 OL OUT</strong> in Scout.</div></div>
+          <div class="drv-card"><div class="drv-old">Home vs Away</div><div class="drv-new">→ Rest Days &amp; Divisional</div><div class="drv-body">Home field is barely 1.5 pts now. Bye/mini-bye rest edges &amp; tight DIV rematches hit way harder.</div></div>
+          <div class="drv-card"><div class="drv-old">Rain / Cold</div><div class="drv-new">→ Wind ≥15 mph &amp; Dome-to-Cold</div><div class="drv-body">Rain does nothing. <strong>15+ mph wind</strong> murders deep balls &amp; FGs → smash Unders &amp; RBs.</div></div>
+          <div class="drv-card"><div class="drv-old">QB Passing Yards</div><div class="drv-new">→ Red-Zone Regression</div><div class="drv-body">Yards lie (Amon-Ra: 146 yds, 0 TD). Fade teams riding unsustainable 75%+ red-zone TD streaks.</div></div>
+          <div class="drv-card"><div class="drv-old">Blind Spreads</div><div class="drv-new">→ Line Moves + Key 3 &amp; 7</div><div class="drv-body">Follow <strong>🔥 3+ pt line moves</strong> and never lay -3.5 or take +2.5 without checking the alt line.</div></div>
         </div>
       </section>
     `;
@@ -5157,66 +5055,60 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     if (Math.abs(sg.spMove) >= 3.0) {
       hasSteam = true;
       const dir = sg.spMove < 0 ? sg.away.ab : sg.home.ab;
-      sigs.push({ cls:'steam', txt:`🔥 BIG MOVE: ${dir} shifted ${Math.abs(sg.spMove).toFixed(1)} pts since open` });
+      sigs.push({ cls:'steam', txt:`🔥 ${dir} ${Math.abs(sg.spMove).toFixed(1)}pt MOVE` });
     }
     if (Math.abs(sg.totMove) >= 3.0) {
       hasSteam = true;
-      sigs.push({ cls:'steam', txt:`🔥 TOTAL ${sg.totMove > 0 ? 'UP' : 'DOWN'} ${Math.abs(sg.totMove).toFixed(1)} (${sg.openTot}→${sg.curTot})` });
+      sigs.push({ cls:'steam', txt:`🔥 O/U ${sg.totMove > 0 ? '↑' : '↓'}${Math.abs(sg.totMove).toFixed(1)}` });
     }
-    // Chalk trap detector
-    if (sg.awayDec && sg.awayDec < 1.28) { hasTrap = true; sigs.push({ cls:'trap', txt:`⚠ CHALK TRAP: ${sg.away.ab} ML ${sg.awayDec.toFixed(2)} — use alt spread` }); }
-    if (sg.homeDec && sg.homeDec < 1.28) { hasTrap = true; sigs.push({ cls:'trap', txt:`⚠ CHALK TRAP: ${sg.home.ab} ML ${sg.homeDec.toFixed(2)} — use alt spread` }); }
+    if (sg.awayDec && sg.awayDec < 1.28) { hasTrap = true; sigs.push({ cls:'trap', txt:`⚠ CHALK ${sg.away.ab} ${sg.awayDec.toFixed(2)}` }); }
+    if (sg.homeDec && sg.homeDec < 1.28) { hasTrap = true; sigs.push({ cls:'trap', txt:`⚠ CHALK ${sg.home.ab} ${sg.homeDec.toFixed(2)}` }); }
 
-    // Pythagorean Paper Tiger / Undervalued Dog (guarded by point diff so 10-1 +110 juggernauts & 1-10 -110 bottom-feeders don't false-trigger!)
     for (const [ab, d] of [[sg.away.ab, sa], [sg.home.ab, sh]]) {
       if (!d || d.gp < 5) continue;
-      if (d.luck >= 1.4 && d.diff <= 35 && d.w >= d.l) { hasTrap = true; sigs.push({ cls:'trap', txt:`⚠ PAPER TIGER: ${ab} (${d.w}-${d.l}, diff ${d.diff>=0?'+':''}${d.diff}, +${d.luck.toFixed(1)} lucky W)` }); }
-      else if (d.luck <= -1.4 && d.diff >= -25) { sigs.push({ cls:'edge', txt:`💎 UNDERVALUED: ${ab} (${d.w}-${d.l}, diff ${d.diff>=0?'+':''}${d.diff}, ${Math.abs(d.luck).toFixed(1)} unlucky L)` }); }
+      if (d.luck >= 1.4 && d.diff <= 35 && d.w >= d.l) { hasTrap = true; sigs.push({ cls:'trap', txt:`⚠ FRAUD: ${ab} (+${d.luck.toFixed(1)}W luck)` }); }
+      else if (d.luck <= -1.4 && d.diff >= -25) { sigs.push({ cls:'edge', txt:`💎 LIVE DOG: ${ab} (${d.diff>=0?'+':''}${d.diff} diff)` }); }
     }
 
-    // Key number check
     const absSp = sg.curHomeSp != null ? Math.abs(sg.curHomeSp) : null;
     if (absSp != null && [2.5, 3, 3.5, 6.5, 7, 7.5].includes(absSp)) {
       hasKey = true;
       const fav = sg.curHomeSp < 0 ? sg.home.ab : sg.away.ab;
       const dog = sg.curHomeSp < 0 ? sg.away.ab : sg.home.ab;
-      const tip = absSp === 3.5 ? `buy ${fav} -2.5 or take ${dog} +3.5`
-        : absSp === 2.5 ? `${fav} -2.5 sits under key 3!`
-        : absSp === 7.5 ? `buy ${fav} -6.5 or take ${dog} +7.5`
-        : absSp === 6.5 ? `${fav} -6.5 sits under key 7!`
-        : `line sits right on key ${absSp}`;
-      sigs.push({ cls:'info', txt:`🎯 KEY # (${absSp}): ${tip}` });
+      const tip = absSp === 3.5 ? `buy ${fav} -2.5 / ${dog} +3.5`
+        : absSp === 2.5 ? `${fav} -2.5 under 3`
+        : absSp === 7.5 ? `buy ${fav} -6.5 / ${dog} +7.5`
+        : absSp === 6.5 ? `${fav} -6.5 under 7`
+        : `on key ${absSp}`;
+      sigs.push({ cls:'info', txt:`🎯 KEY ${absSp}: ${tip}` });
     }
 
-    // FPI Model vs Market Edge
     if (sg.fpiHome != null && sg.homeDec && sg.awayDec) {
       const pH = (1 / sg.homeDec) / ((1 / sg.homeDec) + (1 / sg.awayDec)) * 100;
       const diff = sg.fpiHome - pH;
       if (Math.abs(diff) >= 6) {
         const edgeTm = diff > 0 ? sg.home.ab : sg.away.ab;
-        sigs.push({ cls:'edge', txt:`🤖 FPI EDGE: ${edgeTm} +${Math.abs(diff).toFixed(0)}% vs Vegas` });
+        sigs.push({ cls:'edge', txt:`🤖 FPI ${edgeTm} +${Math.abs(diff).toFixed(0)}%` });
       }
     }
 
-    // Rest & Short Week
     if (sg.restHome != null && sg.restAway != null) {
       const rd = sg.restHome - sg.restAway;
       if (Math.abs(rd) >= 3) {
-        const rested = rd > 0 ? `${sg.home.ab} (${sg.restHome}d vs ${sg.restAway}d)` : `${sg.away.ab} (${sg.restAway}d vs ${sg.restHome}d)`;
-        sigs.push({ cls:'edge', txt:`🔋 REST EDGE: ${rested}` });
+        const rested = rd > 0 ? `${sg.home.ab} +${rd}d REST` : `${sg.away.ab} +${-rd}d REST`;
+        sigs.push({ cls:'edge', txt:`🔋 ${rested}` });
       } else if (sg.restHome <= 5 || sg.restAway <= 5) {
-        sigs.push({ cls:'info', txt:`🪫 SHORT WEEK (${sg.away.ab} ${sg.restAway}d / ${sg.home.ab} ${sg.restHome}d)` });
+        sigs.push({ cls:'info', txt:`🪫 SHORT WK` });
       }
     }
 
-    // Trench & QB Injuries
     if (sg.injuries) {
       for (const ab of [sg.away.ab, sg.home.ab]) {
         const list = sg.injuries[ab] || [];
         const qbOut = list.find(x => x.isQB && x.sev >= 2);
-        if (qbOut) sigs.push({ cls:'trap', txt:`🚨 QB ALERT: ${ab} ${qbOut.name} (${qbOut.status})` });
+        if (qbOut) sigs.push({ cls:'trap', txt:`🚨 ${ab} QB OUT (${qbOut.name.split(' ').slice(-1)[0]})` });
         const olOut = list.filter(x => x.isTrench && x.sev >= 2);
-        if (olOut.length >= 2) sigs.push({ cls:'steam', txt:`🛡 TRENCH ALERT: ${ab} ${olOut.length} OL/DL Out (${olOut.map(x=>x.pos).join(',')})` });
+        if (olOut.length >= 2) sigs.push({ cls:'steam', txt:`🛡 ${ab} ${olOut.length} OL/DL OUT` });
       }
     }
     return { sigs, hasSteam, hasTrap, hasKey };
@@ -5394,6 +5286,7 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     document.querySelectorAll('[data-dsub]').forEach(btn => btn.onclick = () => { debriefSub = btn.dataset.dsub; render(activeGames); });
     document.querySelectorAll('[data-dflt]').forEach(btn => btn.onclick = () => { debriefFilter = btn.dataset.dflt; render(activeGames); });
     const fb = document.getElementById('freezeBtn'); if (fb) fb.onclick = () => openFreezeModal(m);
+    const ab = document.getElementById('toggleAutopsyBtn'); if (ab) ab.onclick = () => { debriefAutopsyOpen = !debriefAutopsyOpen; render(activeGames); };
     const gs = document.getElementById('goScoutBtn'); if (gs) gs.onclick = () => setView('scout');
 
     // Acca Lab interactive controls (smooth live DOM updates without losing slider drag)
