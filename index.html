@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261201-0240">
+<meta name="st-build" content="20261201-0315">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -4411,7 +4411,8 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
   }
 
   /* ---------- Hardcore Roast Copy Generator ---------- */
-  let roastShuffle = 0;
+  let roastDrawGen = 0;
+  const roastMemo = {};
 
   function roastHash(s){
     let h = 2166136261;
@@ -4421,22 +4422,142 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     }
     return h >>> 0;
   }
-  function pickRoasts(key, lines, n){
-    const uniq = [];
-    const seen = new Set();
+  function uniqueRoasts(lines){
+    const uniq = [], seen = new Set();
     for (const x of (lines || [])) {
       if (x && !seen.has(x)) { seen.add(x); uniq.push(x); }
     }
-    if (!uniq.length) return [];
-    const order = uniq.slice();
-    let h = roastHash(key + '|' + roastShuffle);
-    for (let i = order.length - 1; i > 0; i--) {
-      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
-      const j = h % (i + 1);
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-    return order.slice(0, Math.min(n || 1, order.length));
+    return uniq;
   }
+  function pickRoasts(key, lines, n, bagSlot){
+    const uniq = uniqueRoasts(lines);
+    if (!uniq.length) return [];
+    const want = Math.min(n || 1, uniq.length);
+    const memo = roastMemo[key];
+    if (memo && memo.gen === roastDrawGen && memo.picks && memo.picks.length === want && memo.picks.every(p => uniq.includes(p))) {
+      return memo.picks.slice();
+    }
+    const bagKey = 'roastDeck:' + (bagSlot || key);
+    const picks = [];
+    let guard = 0;
+    while (picks.length < want && guard++ < Math.max(24, want * 10)) {
+      const line = drawFromBag(bagKey, uniq);
+      if (line && uniq.includes(line) && !picks.includes(line)) picks.push(line);
+    }
+    roastMemo[key] = { gen: roastDrawGen, picks: picks.slice() };
+    return picks.slice();
+  }
+
+  /* Always-on roasts: these fire every week so Shuffle has a deep deck, not just the data-gated lines. */
+  const ROAST_ALWAYS = {
+    stu: [
+      "You support the Raiders, the Bears, and Manchester United. That is not loyalty, Scotchi. That is a coordinated assault on your own weekend.",
+      "Springboks on Saturday, Sharks in Super Rugby, Proteas when the lights are on, Raiders on Sunday. One of those actually wins. It is never the one you put a pound on.",
+      "A Scottish man who backs the Springboks, the Sharks, the Proteas, the Raiders and the Bears. You don't pick teams, Scotchi. You pick long, expensive lessons.",
+      "Manchester United would look at your acca construction and say that's a bit chaotic, even for them.",
+      "You talk like an expert and bet like a man who heard one podcast and saw a price starting with a 1.",
+      "The Raiders are a lifestyle brand for people who enjoy suffering and still call it faith. You fitted the jersey before you fitted the slip, Scotchi.",
+      "Chicago is not a football team. It is a personality test, and you keep sitting it in public and failing it in writing.",
+      "Manchester United, the Raiders and the Bears. That's not a portfolio. That's three different collapses and a man who calls it character.",
+      "The Springboks win World Cups. The Sharks have days. The Proteas occasionally remember how to bat. You take all that winning energy and back Las Vegas anyway.",
+      "You announce \"spots\" and \"numbers\" like a thesis defence. Then you staple a 1.10 favourite to a 14-fold and call it a process.",
+      "10p a line is not discipline, Scotchi. It's a way to lose serious money in a font small enough that you can pretend it was a joke.",
+      "If overconfidence was a market you'd lay it at 1.01 and still find a way to blow the lead.",
+      "You don't have a betting strategy. You have a mood, a screen, and a long list of bankers that weren't.",
+      "Every Sunday you present the card like a lecture. Every Monday the bookie marks it like a teacher with a red pen and no patience.",
+      "The only thing more loyal than you to the Raiders is the bookie to your account.",
+      "You treat Las Vegas like a personality and Chicago like a birthright. Neither team asked for this. Both are trying to end it.",
+      "Man Utd midweek, NFL Sunday, and a P&amp;L that looks like a crime scene. You don't support clubs. You collect open wounds.",
+      "Proteas collapse, Sharks leak tries, Raiders donate a lead, and you sit there nodding as if this is research.",
+      "\"Value\" is not a personality, Scotchi. Stop pinning it on 1.20 shots as if the word itself will cover the spread.",
+      "Short prices in a huge acca are not clever. They're compost. The bookie grows tomatoes in them.",
+      "Scotland produces plenty of sensible people. You looked at the Raiders, the Bears and United and said I'll have all three, plus a perm.",
+      "You don't lose like a punter. You lose like a man personally offended that football refused to honour the spreadsheet.",
+      "The bookie doesn't fear your analysis, Scotchi. He fears you might stop. That thought has never once troubled you.",
+      "For a man who loves winners \u2014 Springboks, now and then \u2014 you have a gift for selecting the opposite energy on a Sunday.",
+      "You built a tracker to watch your tickets die in high definition. That's not accountability. That's a documentary series with one plot.",
+      "A 14-fold of \"certainties\" is just a 13-fold waiting for the first kick-off, Scotchi, and you know it, and you still press the button.",
+      "You'd fade the field and still sneak the Raiders on at the bottom like a confession.",
+      "If your acca was a national side it would qualify on paper and get wrecked in the first knockout game. You've seen this movie. You bought the sequel.",
+      "Stop talking about edges. An edge does not require a prayer, a perm, and a favourite at 1.15 to behave like a government bond.",
+      "You could back a Springboks pack against a pub team and still find a Raiders moneyline to keep you humble.",
+      "The Bears will break your heart, the Raiders will break your ticket, and United will fill the midweek gap. You designed this life.",
+      "Experts have a take, a hedge and an exit. You have a screenshot and a feeling, Scotchi. One of those groups gets paid."
+    ],
+    bruce: [
+      "\u00a37.80 to retirement, Boet? At this rate you're working till the sun burns out. Keep the stake, buy a boerewors roll, and pretend that was the plan.",
+      "A 13-fold on a Sunday is not \"having a stab,\" Boet. It's sending a postcard to the bookie with your address and a kiss.",
+      "Lekker vibes, terrible tickets. You bet like the braai is already lit and the football is just background noise.",
+      "Half-point losses are your signature, Boet. If the line is +14.5 you will lose by 17. If it's Under 47.5 the game will find 48 in overtime. You're not unlucky. You're predictable.",
+      "You fade Scotchi, Scotchi fades you, and somehow the bookie is the only brother who cashes. Beautiful family tradition.",
+      "\u00a37.80 and a 13-fold. That's not a bet, Boet. That's a lottery ticket with a kick-off time and a speech ready for when it \"nearly\" comes in.",
+      "You keep inviting Tennessee to Sunday as if they're going to be different. They will not. JAX already has the appointment.",
+      "The Titans are a walking injury report and you are still out here with the plus points, boet. That is not backing a dog. That is feeding one.",
+      "You don't need more legs, Boet. You need fewer funerals on one slip.",
+      "Lekker confidence, zero maths. You looked at 13 outcomes and decided the universe was due to be nice to you. The universe has read the form.",
+      "If the line has a half in it, you will lose by the other half. It's not a curse. It's a trademark.",
+      "You put a small stake on a number that would buy a house if it landed, then act like that's a sober way to spend a Sunday.",
+      "Eish is not a strategy, Boet, but it is the most honest thing on your ticket after the whistle.",
+      "You fade Scotchi for sport and still lose the games he got wrong too. That's not a rivalry. That's a duet.",
+      "A 13-fold is what you write when you want the feeling of being in a bet without the burden of ever being paid.",
+      "The braai can be perfect and the ticket can still be a crime. One of those is in your control, and it isn't the football.",
+      "You talk about covering the number like the number has ever done you a favour. The number has your photograph behind the bar.",
+      "South Africa produces world-class sides. You took that energy and gave it to the Tennessee Titans. International incident.",
+      "Keep putting the same acca on every week and you are not stubborn, boet. You are a standing order for the bookmaker.",
+      "You don't have a bad-beat story. You have a subscription.",
+      "You bet spreads like a man who trusts the line, then watch the last two minutes delete you like a typo.",
+      "The only thing bigger than your acca is the silence after the first leg dies.",
+      "You'd cash a 13-fold once and we'd never hear the end of it. The bookie knows this. That's why he sleeps.",
+      "You are one responsible 5-fold away from being a serious punter, Boet, and you will never, ever take that deal.",
+      "Tennessee is not a sleeper pick. Tennessee is a habit, and habits like this are why bookmakers buy nicer cars.",
+      "You don't build an acca, boet. You build a Jenga tower and then look shocked when somebody breathes.",
+      "\"It's a lot of legs but the prices are fair\" is the last thing plenty of tickets have said before they were identified.",
+      "You treat plus-fourteen like a duvet. The other team treats it like a running track.",
+      "The 13-fold is not unlucky when it dies on leg three, Boet. That is the product working as designed.",
+      "You could be fading Scotchi and beating him, or fading him and joining him. You keep choosing the group photo.",
+      "Stop telling the slip it just needs one more crazy leg to be worth it. It needed fewer crazy legs to be a bet.",
+      "Castle in the fridge, Titans on the card, bookie in the next room counting. Only one of those is having a good Sunday."
+    ],
+    both: [
+      "Two brothers, two slips, one industry very fond of you both.",
+      "You don't even have to be in the same room to lose in harmony. It's almost sweet. Almost.",
+      "The NFL is a billion-dollar product and you two are out here trying to beat it with vibes and a screenshot of odds.",
+      "If the bookie ever sends a Christmas card it will be addressed to both of you, and it will be sincere.",
+      "Rivalry is supposed to produce a winner. You two produce content for this tab.",
+      "Scotland versus South Africa, every Sunday, and the only flag going up is the bookmaker's.",
+      "You'd both rather be right about the other one than be paid. Congratulations. You're both right, and you're both light.",
+      "The fade war continues. The only undefeated side is the house.",
+      "Somewhere a bookmaker just whispered \"God bless brothers.\"",
+      "This page exists because neither of you will stop, and the NFL will not start being kind."
+    ]
+  };
+  const ROAST_HEADLINES_ALWAYS = [
+    "TWO BROTHERS ENTERED. THE BOOKIE LEFT WITH THE TAB.",
+    "EXPERTS OF THE WEEK: NEITHER OF YOU. PARTICIPANTS: BOTH.",
+    "ANOTHER SUNDAY, ANOTHER MASTERCLASS IN TURNING OPINIONS INTO DONATIONS.",
+    "THE ACCAS WERE AMBITIOUS. THE FOOTBALL WAS INDIFFERENT. THE BOOKIE WAS DELIGHTED.",
+    "LOYALTY IS ADMIRABLE. YOUR TEAMS ARE NOT. STOP CONFUSING THE TWO.",
+    "13 LEGS, 0 MERCY, 1 VERY RELAXED BOOKMAKER.",
+    "SUNDAY TICKET, MONDAY INQUEST, FOREVER THE SAME SUSPECTS.",
+    "CONFIDENCE WAS HIGH. COVER WAS NOT. THE RECEIPT IS IN THE TAB.",
+    "A RIVALRY SO FIERCE THAT ONLY THE HOUSE IS STILL UNBEATEN.",
+    "PICKS WERE LOUD. TICKETS WERE QUIET. THE BOOKIE HEARD EVERYTHING."
+  ];
+  const ROAST_KICKERS_ALWAYS = [
+    "Head-to-head: the only consistent winner in this family is the bookie.",
+    "Scotland vs South Africa, every Sunday, and Betfair hosting the braai with other people's money.",
+    "If confidence cashed tickets, you'd both be retired. It doesn't. That's why this page exists.",
+    "The \"expert\" take going into Sunday was noted. The \"expert\" take leaving Sunday is in the bin with the stubs.",
+    "No winner in the house. Just two slips, one bookie, and a silence you could spread on toast.",
+    "You'd both rather win the argument than the ticket. This week you may have managed neither.",
+    "The fade war continues. The only undefeated side is the house.",
+    "Somewhere a bookmaker just whispered \"God bless brothers.\"",
+    "This tab is not a roast. It's minutes from a meeting you both refuse to adjourn.",
+    "Two continents, two slips, one man in a betting shop having a lovely morning.",
+    "If either of you printed these tickets on paper, the recycling bin would file a complaint.",
+    "Next week you'll both \"tidy the card.\" Next week you will not tidy the card."
+  ];
+
   function scoreLine(x){
     const g = x && x.game;
     if (!g || !g.teams || !g.teams[0] || g.teams[0].score == null || g.teams[1].score == null) return '';
@@ -4629,24 +4750,16 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
       if (chi && (chi.w + chi.l)) {
         L.push(`Bears this scope: <strong>${chi.w}\u2013${chi.l}</strong>. Chicago is not a football team, Scotchi. It's a personality test, and you keep failing it in public.`);
       }
-      L.push(`You support the Raiders, the Bears, and Manchester United. That is not loyalty, Scotchi. That is a coordinated assault on your own weekend.`);
-      L.push(`Springboks on Saturday, Sharks in Super Rugby, Proteas when the lights are on, Raiders on Sunday. One of those actually wins. It is never the one you put a pound on.`);
-      L.push(`A Scottish man who backs the Springboks, the Sharks, the Proteas, the Raiders and the Bears. You don't pick teams, Scotchi. You pick long, expensive lessons.`);
-      L.push(`Manchester United would look at your acca construction and say that's a bit chaotic, even for them.`);
-      L.push(`You talk like an expert and bet like a man who heard one podcast and saw a price starting with a 1.`);
       if (f.staked >= 100 && f.net < 0) {
         L.push(`You put serious money on 10p perms and short-priced "bankers" and then act surprised when the return is a rounding error. This is not unfortunate. This is architecture.`);
       }
     } else {
-      L.push(`£7.80 to retirement, Boet? At ${f.pct || 0}% you're working till the sun burns out. Keep the stake, buy a boerewors roll, and pretend that was the plan.`);
-      L.push(`A 13-fold on a Sunday is not "having a stab," Boet. It's sending a postcard to the bookie with your address and a kiss.`);
-      L.push(`Lekker vibes, terrible tickets. You bet like the braai is already lit and the football is just background noise.`);
       if (f.loyal.TEN && f.loyal.TEN.l) {
         L.push(`Tennessee ${f.loyal.TEN.w}\u2013${f.loyal.TEN.l}. You are not backing the Titans, Boet. You are in a legally binding relationship with disappointment and JAX keeps turning up as the best man.`);
       }
-      L.push(`Half-point losses are your signature, Boet. If the line is +14.5 you will lose by 17. If it's Under 47.5 the game will find 48 in overtime. You're not unlucky. You're predictable.`);
-      L.push(`You fade Scotchi, Scotchi fades you, and somehow the bookie is the only brother who cashes. Beautiful family tradition.`);
     }
+    const always = (isStu ? ROAST_ALWAYS.stu : ROAST_ALWAYS.bruce).concat(ROAST_ALWAYS.both);
+    for (const s of always) L.push(s);
     const wi = isStu ? an.whatIfStu : an.whatIfBru;
     if (wi && wi.legItem && wi.delta > 0) {
       const ls = esc(legShort(wi.legItem.leg));
@@ -4677,6 +4790,7 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     if (sf.busted.length && sf.busted[0].potential) L.push(`SCOTCHI'S ${String(sf.busted[0].name).toUpperCase()} TO WIN ${gbpShort(sf.busted[0].potential).toUpperCase()} RETURNED ZERO. START THE TICKER-TAPE PARADE FOR BETFAIR.`);
     if (bf.busted.length && bf.busted[0].potential) L.push(`BOET'S ${String(bf.busted[0].name).toUpperCase()} TO ${gbpShort(bf.busted[0].potential).toUpperCase()} IS A FAIRY TALE THE BOOKIE TELLS AT CHRISTMAS.`);
     L.push(`BOOKIE SCOREBOARD: PAID. BROTHERS: ${loser === 'both' ? 'BOTH LIGHT' : (loser === 'stu' ? 'SCOTCHI LIGHTER' : 'BOET LIGHTER')}. EXPERTS: SOMEWHERE ELSE.`);
+    for (const s of ROAST_HEADLINES_ALWAYS) L.push(s);
     return L;
   }
   function bulletPoolFor(f, an, loser){
@@ -4701,6 +4815,7 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     if (loser === 'both') L.push(`No winner in the house. Just two slips, one bookie, and a silence you could spread on toast.`);
     L.push(`If confidence cashed tickets, you'd both be retired. It doesn't. That's why this page exists.`);
     L.push(`The "expert" take going into Sunday was noted. The "expert" take leaving Sunday is in the bin with the stubs.`);
+    for (const s of ROAST_KICKERS_ALWAYS) L.push(s);
     return L;
   }
   function formatNamedBullet(name, raw){
@@ -4718,12 +4833,13 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     const bf = playerFacts(an.bruce, an);
     const loser = whoLostWeek(an);
     const scopeTitle = an.isSingle ? an.weeks[0].label : (an.weeks.length + ' Weeks');
-    const keyBase = 'v:' + (an.weeks || []).map(w => w.id).join('+') + ':' + sf.won + sf.lost + sf.staked + sf.returned + ':' + bf.won + bf.lost + bf.staked + bf.returned + ':' + loser;
-    const headline = pickRoasts(keyBase + ':h', headlinePool(an, sf, bf, loser), 1)[0]
+    const weekIds = (an.weeks || []).map(w => w.id).join('+');
+    const keyBase = 'v:' + weekIds + ':' + sf.won + sf.lost + sf.staked + sf.returned + ':' + bf.won + bf.lost + bf.staked + bf.returned + ':' + loser;
+    const headline = pickRoasts(keyBase + ':h', headlinePool(an, sf, bf, loser), 1, 'h:' + weekIds)[0]
       || ((an.weeks[0] && an.weeks[0].label || 'WEEK') + ' CARNAGE');
-    const sBullet = pickRoasts(keyBase + ':s', bulletPoolFor(sf, an, loser), 1)[0] || (`<strong>Scotchi:</strong> ${sf.won}\u2013${sf.lost}.`);
-    const bBullet = pickRoasts(keyBase + ':b', bulletPoolFor(bf, an, loser), 1)[0] || (`<strong>Boet:</strong> ${bf.won}\u2013${bf.lost}.`);
-    const kicker = pickRoasts(keyBase + ':k', kickerPool(an, sf, bf, loser), 1)[0];
+    const sBullet = pickRoasts(keyBase + ':s', bulletPoolFor(sf, an, loser), 1, 'stu:' + weekIds)[0] || (`<strong>Scotchi:</strong> ${sf.won}\u2013${sf.lost}.`);
+    const bBullet = pickRoasts(keyBase + ':b', bulletPoolFor(bf, an, loser), 1, 'bruce:' + weekIds)[0] || (`<strong>Boet:</strong> ${bf.won}\u2013${bf.lost}.`);
+    const kicker = pickRoasts(keyBase + ':k', kickerPool(an, sf, bf, loser), 1, 'k:' + weekIds)[0];
     const bullets = [
       formatNamedBullet('Scotchi', sBullet),
       formatNamedBullet('Boet', bBullet)
@@ -4733,9 +4849,10 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
   }
   function roastHtmlForPlayer(p, an, loser){
     const f = playerFacts(p, an);
-    const key = 'p:' + f.who + ':' + (an.weeks || []).map(w => w.id).join('+') + ':' + f.won + f.lost + f.staked + f.returned;
+    const weekIds = (an.weeks || []).map(w => w.id).join('+');
+    const key = 'p:' + f.who + ':' + weekIds + ':' + f.won + f.lost + f.staked + f.returned;
     const n = (loser === f.who) ? 3 : 2;
-    const lines = pickRoasts(key, playerRoastPool(f, an), n);
+    const lines = pickRoasts(key, playerRoastPool(f, an), n, f.who + ':' + weekIds);
     if (!lines.length) return `<strong>\uD83D\uDD25 Roast:</strong> Nothing settled, but the vibes are already broke.`;
     return `<strong>\uD83D\uDD25 Roast:</strong> ${lines[0]}${lines.slice(1).map(x => `<div style="margin-top:8px">${x}</div>`).join('')}`;
   }
@@ -5575,7 +5692,7 @@ const BAKED_SCOUT = {"key": "2026-reg-13", "standings": {"BUF": {"w": 10, "l": 1
     document.querySelectorAll('[data-dsub]').forEach(btn => btn.onclick = () => { debriefSub = btn.dataset.dsub; render(activeGames); });
     document.querySelectorAll('[data-dflt]').forEach(btn => btn.onclick = () => { debriefFilter = btn.dataset.dflt; render(activeGames); });
     const fb = document.getElementById('freezeBtn'); if (fb) fb.onclick = () => openFreezeModal(m);
-    const sh = document.getElementById('shuffleRoastBtn'); if (sh) sh.onclick = () => { roastShuffle++; render(activeGames); };
+    const sh = document.getElementById('shuffleRoastBtn'); if (sh) sh.onclick = () => { roastDrawGen++; render(activeGames); };
     const ab = document.getElementById('toggleAutopsyBtn'); if (ab) ab.onclick = () => { debriefAutopsyOpen = !debriefAutopsyOpen; render(activeGames); };
     const gs = document.getElementById('goScoutBtn'); if (gs) gs.onclick = () => setView('scout');
 
