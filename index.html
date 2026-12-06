@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261202-1235">
+<meta name="st-build" content="20261206-1538">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26,223 +26,126 @@
    ===================================================================== */
 const WEEK = /* ===== WEEK TICKET JSON START (same structure as week.json - swap this block each week) ===== */
 {
-  "week_of": "2026-11-26",
-  "espn_week": 12,
+  "week_of": "2026-12-06",
+  "espn_week": 13,
   "no_bet_games": [
-    "GB at LAR",
-    "CAR at TB"
+    "KC at LAR"
   ],
   "legs": [
     {
+      "team": "SF",
+      "opp": "NYG",
+      "line": "-7",
+      "odds": 1.90909091
+    },
+    {
       "team": "DET",
-      "opp": "CHI",
-      "line": "",
-      "label": "St. Brown anytime TD",
-      "odds": 1.73,
-      "props": [
-        {
-          "player": "Amon-Ra St. Brown",
-          "stat": "anytimeTouchdowns",
-          "op": ">=",
-          "line": 1
-        }
-      ]
+      "opp": "ATL",
+      "line": "-6.5",
+      "odds": 1.90909091
+    },
+    {
+      "team": "WSH",
+      "opp": "TEN",
+      "line": "-3.5",
+      "odds": 1.90909091
     },
     {
       "team": "CHI",
-      "opp": "DET",
-      "line": "ML",
-      "odds": 2.75,
-      "label": "Swift TD + CHI win",
-      "props": [
-        {
-          "player": "D'Andre Swift",
-          "stat": "anytimeTouchdowns",
-          "op": ">=",
-          "line": 1
-        }
-      ]
+      "opp": "JAX",
+      "line": "-3",
+      "odds": 1.90909091
     },
     {
-      "team": "CHI",
-      "opp": "DET",
-      "line": "ML",
-      "odds": 1.83
-    },
-    {
-      "team": "DAL",
-      "opp": "PHI",
-      "line": "ML",
-      "odds": 1.2
-    },
-    {
-      "team": "BUF",
-      "opp": "KC",
-      "line": "each team rush TD + pass TD",
-      "label": "Both teams 1+ rush TD & 1+ pass TD",
-      "odds": 3.25,
-      "result": "lose",
-      "note": "0 pass TDs in 13-10 slog"
-    },
-    {
-      "team": "BUF",
-      "opp": "KC",
-      "line": "Cook 10+ rush yds every qtr",
-      "label": "Cook 10+ rush yds every quarter",
-      "odds": 2.4,
-      "result": "win",
-      "note": "Q1 35 \u00b7 Q2 36 \u00b7 Q3 21 \u00b7 Q4 25"
-    },
-    {
-      "team": "BUF",
-      "opp": "KC",
-      "line": "ML",
-      "odds": 2.88,
-      "label": "Cook TD + BUF win",
-      "props": [
-        {
-          "player": "James Cook",
-          "stat": "anytimeTouchdowns",
-          "op": ">=",
-          "line": 1
-        }
-      ]
-    },
-    {
-      "team": "BUF",
-      "opp": "KC",
-      "line": "ML",
-      "odds": 2.8,
-      "label": "Allen TD + BUF win",
-      "props": [
-        {
-          "player": "Josh Allen",
-          "stat": "anytimeTouchdowns",
-          "op": ">=",
-          "line": 1
-        }
-      ]
-    },
-    {
-      "team": "BUF",
-      "opp": "KC",
-      "line": "",
-      "label": "Kincaid anytime TD",
-      "odds": 4.0,
-      "props": [
-        {
-          "player": "Dalton Kincaid",
-          "stat": "anytimeTouchdowns",
-          "op": ">=",
-          "line": 1
-        }
-      ]
-    },
-    {
-      "team": "BUF",
-      "opp": "KC",
-      "line": "ML",
-      "odds": 1.62
-    },
-    {
-      "team": "DEN",
-      "opp": "PIT",
-      "line": "ML",
-      "odds": 1.4
+      "team": "LAC",
+      "opp": "TB",
+      "line": "U 41.5",
+      "odds": 1.90909091
     },
     {
       "team": "CIN",
+      "opp": "CLE",
+      "line": "O 39.5",
+      "odds": 1.90909091
+    },
+    {
+      "team": "GB",
       "opp": "NO",
-      "line": "ML",
-      "odds": 1.2
+      "line": "U 44.5",
+      "odds": 1.90909091
     },
     {
-      "team": "HOU",
-      "opp": "BAL",
-      "line": "ML",
-      "odds": 1.33
+      "team": "PHI",
+      "opp": "ARI",
+      "line": "O 38.5",
+      "odds": 1.90909091
     },
     {
-      "team": "NYG",
-      "opp": "IND",
-      "line": "ML",
-      "odds": 1.33
-    },
-    {
-      "team": "NYJ",
-      "opp": "MIA",
-      "line": "ML",
-      "odds": 1.4
-    },
-    {
-      "team": "JAX",
-      "opp": "TEN",
-      "line": "ML",
-      "odds": 1.1
+      "team": "MIA",
+      "opp": "DEN",
+      "line": "U 36.5",
+      "odds": 1.90909091
     },
     {
       "team": "MIN",
-      "opp": "ATL",
+      "opp": "CAR",
       "line": "ML",
       "odds": 1.3
     },
     {
-      "team": "LAC",
+      "team": "BUF",
       "opp": "NE",
-      "line": "ML",
-      "odds": 1.91
+      "line": "U 44.5",
+      "odds": 1.90909091
     },
     {
-      "team": "SF",
-      "opp": "SEA",
-      "line": "ML",
-      "odds": 1.67
+      "team": "PIT",
+      "opp": "HOU",
+      "line": "+2.5",
+      "odds": 1.90909091
     },
     {
-      "team": "WSH",
-      "opp": "ARI",
+      "team": "SEA",
+      "opp": "DAL",
       "line": "ML",
-      "odds": 1.29
-    },
-    {
-      "team": "LV",
-      "opp": "CLE",
-      "line": "ML",
-      "odds": 2.75
+      "odds": 1.28571429
     }
   ],
   "bets": [
     {
-      "type": "Bet Builder double",
+      "type": "13-fold",
       "lines": 1,
       "stake_per_line": 20,
       "total_stake": 20,
-      "potential": 63.3,
-      "legs": [
-        0,
-        2
-      ]
-    },
-    {
-      "type": "doubles",
-      "lines": 192,
-      "stake_per_line": 0.1,
-      "total_stake": 19.2,
-      "potential": 60.02
+      "potential": 41040.3
     },
     {
       "type": "12-folds",
-      "lines": 1297,
-      "stake_per_line": 0.1,
-      "total_stake": 129.7,
-      "potential": 25399.1
+      "lines": 13,
+      "stake_per_line": 2,
+      "total_stake": 26,
+      "potential": 29996.0
     },
     {
-      "type": "14-folds",
-      "lines": 18,
-      "stake_per_line": 2,
-      "total_stake": 36,
-      "potential": 14406.12
+      "type": "11-folds",
+      "lines": 78,
+      "stake_per_line": 0.5,
+      "total_stake": 39,
+      "potential": 25242.56
+    },
+    {
+      "type": "10-folds",
+      "lines": 286,
+      "stake_per_line": 0.1,
+      "total_stake": 28.6,
+      "potential": 10364.05
+    },
+    {
+      "type": "5-folds",
+      "lines": 1287,
+      "stake_per_line": 0.1,
+      "total_stake": 128.7,
+      "potential": 2496.92
     }
   ],
   "final_result_sent": false,
@@ -251,330 +154,279 @@ const WEEK = /* ===== WEEK TICKET JSON START (same structure as week.json - swap
       "name": "Scotchi",
       "legs": [
         {
+          "team": "SF",
+          "opp": "NYG",
+          "line": "-7",
+          "odds": 1.90909091
+        },
+        {
           "team": "DET",
-          "opp": "CHI",
-          "line": "",
-          "label": "St. Brown anytime TD",
-          "odds": 1.73,
-          "props": [
-            {
-              "player": "Amon-Ra St. Brown",
-              "stat": "anytimeTouchdowns",
-              "op": ">=",
-              "line": 1
-            }
-          ]
+          "opp": "ATL",
+          "line": "-6.5",
+          "odds": 1.90909091
+        },
+        {
+          "team": "WSH",
+          "opp": "TEN",
+          "line": "-3.5",
+          "odds": 1.90909091
         },
         {
           "team": "CHI",
-          "opp": "DET",
-          "line": "ML",
-          "odds": 2.75,
-          "label": "Swift TD + CHI win",
-          "props": [
-            {
-              "player": "D'Andre Swift",
-              "stat": "anytimeTouchdowns",
-              "op": ">=",
-              "line": 1
-            }
-          ]
+          "opp": "JAX",
+          "line": "-3",
+          "odds": 1.90909091
         },
         {
-          "team": "CHI",
-          "opp": "DET",
-          "line": "ML",
-          "odds": 1.83
-        },
-        {
-          "team": "DAL",
-          "opp": "PHI",
-          "line": "ML",
-          "odds": 1.2
-        },
-        {
-          "team": "BUF",
-          "opp": "KC",
-          "line": "each team rush TD + pass TD",
-          "label": "Both teams 1+ rush TD & 1+ pass TD",
-          "odds": 3.25,
-          "result": "lose",
-          "note": "0 pass TDs in 13-10 slog"
-        },
-        {
-          "team": "BUF",
-          "opp": "KC",
-          "line": "Cook 10+ rush yds every qtr",
-          "label": "Cook 10+ rush yds every quarter",
-          "odds": 2.4,
-          "result": "win",
-          "note": "Q1 35 \u00b7 Q2 36 \u00b7 Q3 21 \u00b7 Q4 25"
-        },
-        {
-          "team": "BUF",
-          "opp": "KC",
-          "line": "ML",
-          "odds": 2.88,
-          "label": "Cook TD + BUF win",
-          "props": [
-            {
-              "player": "James Cook",
-              "stat": "anytimeTouchdowns",
-              "op": ">=",
-              "line": 1
-            }
-          ]
-        },
-        {
-          "team": "BUF",
-          "opp": "KC",
-          "line": "ML",
-          "odds": 2.8,
-          "label": "Allen TD + BUF win",
-          "props": [
-            {
-              "player": "Josh Allen",
-              "stat": "anytimeTouchdowns",
-              "op": ">=",
-              "line": 1
-            }
-          ]
-        },
-        {
-          "team": "BUF",
-          "opp": "KC",
-          "line": "",
-          "label": "Kincaid anytime TD",
-          "odds": 4.0,
-          "props": [
-            {
-              "player": "Dalton Kincaid",
-              "stat": "anytimeTouchdowns",
-              "op": ">=",
-              "line": 1
-            }
-          ]
-        },
-        {
-          "team": "BUF",
-          "opp": "KC",
-          "line": "ML",
-          "odds": 1.62
-        },
-        {
-          "team": "DEN",
-          "opp": "PIT",
-          "line": "ML",
-          "odds": 1.4
+          "team": "LAC",
+          "opp": "TB",
+          "line": "U 41.5",
+          "odds": 1.90909091
         },
         {
           "team": "CIN",
+          "opp": "CLE",
+          "line": "O 39.5",
+          "odds": 1.90909091
+        },
+        {
+          "team": "GB",
           "opp": "NO",
-          "line": "ML",
-          "odds": 1.2
+          "line": "U 44.5",
+          "odds": 1.90909091
         },
         {
-          "team": "HOU",
-          "opp": "BAL",
-          "line": "ML",
-          "odds": 1.33
+          "team": "PHI",
+          "opp": "ARI",
+          "line": "O 38.5",
+          "odds": 1.90909091
         },
         {
-          "team": "NYG",
-          "opp": "IND",
-          "line": "ML",
-          "odds": 1.33
-        },
-        {
-          "team": "NYJ",
-          "opp": "MIA",
-          "line": "ML",
-          "odds": 1.4
-        },
-        {
-          "team": "JAX",
-          "opp": "TEN",
-          "line": "ML",
-          "odds": 1.1
+          "team": "MIA",
+          "opp": "DEN",
+          "line": "U 36.5",
+          "odds": 1.90909091
         },
         {
           "team": "MIN",
-          "opp": "ATL",
+          "opp": "CAR",
           "line": "ML",
           "odds": 1.3
         },
         {
-          "team": "LAC",
-          "opp": "NE",
-          "line": "ML",
-          "odds": 1.91
-        },
-        {
-          "team": "SF",
-          "opp": "SEA",
-          "line": "ML",
-          "odds": 1.67
-        },
-        {
-          "team": "WSH",
-          "opp": "ARI",
-          "line": "ML",
-          "odds": 1.29
-        },
-        {
-          "team": "LV",
-          "opp": "CLE",
-          "line": "ML",
-          "odds": 2.75
-        }
-      ],
-      "bets": [
-        {
-          "type": "Bet Builder double",
-          "lines": 1,
-          "stake_per_line": 20,
-          "total_stake": 20,
-          "potential": 63.3,
-          "legs": [
-            0,
-            2
-          ]
-        },
-        {
-          "type": "doubles",
-          "lines": 192,
-          "stake_per_line": 0.1,
-          "total_stake": 19.2,
-          "potential": 60.02
-        },
-        {
-          "type": "12-folds",
-          "lines": 1297,
-          "stake_per_line": 0.1,
-          "total_stake": 129.7,
-          "potential": 25399.1
-        },
-        {
-          "type": "14-folds",
-          "lines": 18,
-          "stake_per_line": 2,
-          "total_stake": 36,
-          "potential": 14406.12
-        }
-      ],
-      "bookmaker": "Betfair",
-      "placed_at": "2026-11-26T17:25:00Z"
-    },
-    "bruce": {
-      "name": "Boet",
-      "legs": [
-        {
-          "team": "CHI",
-          "opp": "DET",
-          "line": "-1.5",
-          "odds": 1.926
-        },
-        {
-          "team": "PHI",
-          "opp": "DAL",
-          "line": "+8.5",
-          "odds": 1.917
-        },
-        {
           "team": "BUF",
-          "opp": "KC",
-          "line": "-2.5",
-          "odds": 1.781
+          "opp": "NE",
+          "line": "U 44.5",
+          "odds": 1.90909091
         },
         {
-          "team": "DEN",
-          "opp": "PIT",
-          "line": "O 36.5",
-          "odds": 1.855
+          "team": "PIT",
+          "opp": "HOU",
+          "line": "+2.5",
+          "odds": 1.90909091
         },
         {
-          "team": "MIN",
-          "opp": "ATL",
-          "line": "-6.5",
-          "odds": 1.84
-        },
-        {
-          "team": "HOU",
-          "opp": "BAL",
-          "line": "U 47.5",
-          "odds": 1.877
-        },
-        {
-          "team": "CIN",
-          "opp": "NO",
-          "line": "-9.5",
-          "odds": 1.833
-        },
-        {
-          "team": "NYG",
-          "opp": "IND",
-          "line": "-6.5",
-          "odds": 1.943
-        },
-        {
-          "team": "MIA",
-          "opp": "NYJ",
-          "line": "+5.5",
-          "odds": 1.909
-        },
-        {
-          "team": "TEN",
-          "opp": "JAX",
-          "line": "+14.5",
-          "odds": 1.885
-        },
-        {
-          "team": "NE",
-          "opp": "LAC",
-          "line": "-1.5",
-          "odds": 1.952
-        },
-        {
-          "team": "ARI",
-          "opp": "WSH",
-          "line": "+6.5",
-          "odds": 1.952
-        },
-        {
-          "team": "SF",
-          "opp": "SEA",
-          "line": "both 25+",
-          "odds": 15.0,
-          "label": "Bet Builder: both 25+ pts, JSN & CMC 5+ rec",
-          "props": [
-            {
-              "player": "Jaxon Smith-Njigba",
-              "stat": "receptions",
-              "op": ">=",
-              "line": 5
-            },
-            {
-              "player": "Christian McCaffrey",
-              "stat": "receptions",
-              "op": ">=",
-              "line": 5
-            }
-          ]
+          "team": "SEA",
+          "opp": "DAL",
+          "line": "ML",
+          "odds": 1.28571429
         }
       ],
       "bets": [
         {
           "type": "13-fold",
           "lines": 1,
-          "stake_per_line": 7.8,
-          "total_stake": 7.8,
-          "potential": 58516.69
+          "stake_per_line": 20,
+          "total_stake": 20,
+          "potential": 41040.3
+        },
+        {
+          "type": "12-folds",
+          "lines": 13,
+          "stake_per_line": 2,
+          "total_stake": 26,
+          "potential": 29996.0
+        },
+        {
+          "type": "11-folds",
+          "lines": 78,
+          "stake_per_line": 0.5,
+          "total_stake": 39,
+          "potential": 25242.56
+        },
+        {
+          "type": "10-folds",
+          "lines": 286,
+          "stake_per_line": 0.1,
+          "total_stake": 28.6,
+          "potential": 10364.05
+        },
+        {
+          "type": "5-folds",
+          "lines": 1287,
+          "stake_per_line": 0.1,
+          "total_stake": 128.7,
+          "potential": 2496.92
         }
       ],
-      "bookmaker": "bet365"
+      "bookmaker": "Betfair",
+      "placed_at": "2026-12-06T15:15:00Z"
+    },
+    "bruce": {
+      "name": "Boet",
+      "legs": [
+        {
+          "team": "SF",
+          "opp": "NYG",
+          "line": "",
+          "odds": 1.8,
+          "label": "BB: CMC TD · Purdy 225+ pass yds",
+          "props": [
+            {
+              "player": "Christian McCaffrey",
+              "team": "SF",
+              "stat": "anytimeTouchdowns",
+              "op": ">=",
+              "line": 1
+            },
+            {
+              "player": "Brock Purdy",
+              "team": "SF",
+              "stat": "passingYards",
+              "op": ">=",
+              "line": 225
+            }
+          ]
+        },
+        {
+          "team": "PHI",
+          "opp": "ARI",
+          "line": "",
+          "lines": [
+            "-3.5",
+            "O 37.5"
+          ],
+          "odds": 3.25,
+          "label": "BB: PHI -3.5 & O 37.5"
+        },
+        {
+          "team": "NE",
+          "opp": "BUF",
+          "line": "",
+          "lines": [
+            "+8.5",
+            "O 44.5"
+          ],
+          "odds": 3.75,
+          "label": "BB: NE +8.5 & O 44.5"
+        },
+        {
+          "team": "SEA",
+          "opp": "DAL",
+          "line": "ML",
+          "earlyPayout": true,
+          "odds": 4.0,
+          "label": "BB: SEA ML (EP) · JSN & Lamb TD",
+          "props": [
+            {
+              "player": "Jaxon Smith-Njigba",
+              "team": "SEA",
+              "stat": "anytimeTouchdowns",
+              "op": ">=",
+              "line": 1
+            },
+            {
+              "player": "CeeDee Lamb",
+              "team": "DAL",
+              "stat": "anytimeTouchdowns",
+              "op": ">=",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "team": "DET",
+          "opp": "ATL",
+          "line": "-6.5",
+          "odds": 1.9009009
+        },
+        {
+          "team": "CIN",
+          "opp": "CLE",
+          "line": "O 39.5",
+          "odds": 1.88495575
+        },
+        {
+          "team": "WSH",
+          "opp": "TEN",
+          "line": "-3.5",
+          "odds": 1.88495575
+        },
+        {
+          "team": "NO",
+          "opp": "GB",
+          "line": "+5.5",
+          "odds": 1.97087379
+        },
+        {
+          "team": "LAC",
+          "opp": "TB",
+          "line": "O 41.5",
+          "odds": 1.9009009
+        },
+        {
+          "team": "HOU",
+          "opp": "PIT",
+          "line": "O 36.5",
+          "odds": 1.89285714
+        },
+        {
+          "team": "CAR",
+          "opp": "MIN",
+          "line": "U 47.0",
+          "odds": 1.65789474
+        },
+        {
+          "team": "CHI",
+          "opp": "JAX",
+          "line": "-3.5",
+          "odds": 2.06
+        },
+        {
+          "team": "MIA",
+          "opp": "DEN",
+          "line": "O 36.5",
+          "odds": 1.88495575
+        }
+      ],
+      "bets": [
+        {
+          "type": "13-fold",
+          "lines": 1,
+          "stake_per_line": 5,
+          "total_stake": 5,
+          "potential": 135282.11
+        },
+        {
+          "type": "11-folds",
+          "lines": 78,
+          "stake_per_line": 0.1,
+          "total_stake": 7.8,
+          "potential": 46977.91
+        },
+        {
+          "type": "trebles",
+          "lines": 286,
+          "stake_per_line": 0.1,
+          "total_stake": 28.6,
+          "potential": 336.34
+        }
+      ],
+      "bookmaker": "bet365",
+      "placed_at": "2026-12-06T13:44:00Z"
     }
   },
-  "bookmaker": "Betfair",
+  "bookmaker": "Betfair · bet365",
   "season": 2026,
   "stage": "reg"
 }
@@ -1164,7 +1016,7 @@ const SEASON_ARCHIVE = /* ===== SEASON ARCHIVE START (past finished weeks - appe
             ],
             "result": "win",
             "cushion": 1.0,
-            "note": "Total 41 + Mahomes 3 pass TD \u2713"
+            "note": "Total 41 + Mahomes 3 pass TD ✓"
           },
           {
             "team": "BUF",
@@ -1193,7 +1045,7 @@ const SEASON_ARCHIVE = /* ===== SEASON ARCHIVE START (past finished weeks - appe
             ],
             "result": "lose",
             "cushion": 0.5,
-            "note": "BUF -16.5, Moore 91, Shakir 101 \u2713 \u00b7 Allen 1 pass TD \u2717"
+            "note": "BUF -16.5, Moore 91, Shakir 101 ✓ · Allen 1 pass TD ✗"
           },
           {
             "team": "MIA",
@@ -1217,6 +1069,511 @@ const SEASON_ARCHIVE = /* ===== SEASON ARCHIVE START (past finished weeks - appe
         ]
       }
     }
+  },
+  {
+    "id": "2026-reg-12",
+    "season": 2026,
+    "stage": "reg",
+    "week": 12,
+    "label": "Week 12",
+    "week_of": "2026-11-26",
+    "games": {
+      "ARI|WSH": {
+        "away": "WSH",
+        "home": "ARI",
+        "awayScore": 27,
+        "homeScore": 17,
+        "ot": false
+      },
+      "ATL|MIN": {
+        "away": "ATL",
+        "home": "MIN",
+        "awayScore": 14,
+        "homeScore": 28,
+        "ot": false
+      },
+      "BAL|HOU": {
+        "away": "BAL",
+        "home": "HOU",
+        "awayScore": 23,
+        "homeScore": 26,
+        "ot": true
+      },
+      "BUF|KC": {
+        "away": "KC",
+        "home": "BUF",
+        "awayScore": 10,
+        "homeScore": 13,
+        "ot": false
+      },
+      "CHI|DET": {
+        "away": "CHI",
+        "home": "DET",
+        "awayScore": 39,
+        "homeScore": 35,
+        "ot": false
+      },
+      "CIN|NO": {
+        "away": "NO",
+        "home": "CIN",
+        "awayScore": 9,
+        "homeScore": 19,
+        "ot": false
+      },
+      "CLE|LV": {
+        "away": "LV",
+        "home": "CLE",
+        "awayScore": 16,
+        "homeScore": 13,
+        "ot": false
+      },
+      "DAL|PHI": {
+        "away": "PHI",
+        "home": "DAL",
+        "awayScore": 39,
+        "homeScore": 38,
+        "ot": false,
+        "maxLeads": {
+          "PHI": 1,
+          "DAL": 21
+        }
+      },
+      "DEN|PIT": {
+        "away": "DEN",
+        "home": "PIT",
+        "awayScore": 5,
+        "homeScore": 27,
+        "ot": false
+      },
+      "IND|NYG": {
+        "away": "NYG",
+        "home": "IND",
+        "awayScore": 34,
+        "homeScore": 30,
+        "ot": false
+      },
+      "JAX|TEN": {
+        "away": "TEN",
+        "home": "JAX",
+        "awayScore": 20,
+        "homeScore": 37,
+        "ot": false
+      },
+      "LAC|NE": {
+        "away": "NE",
+        "home": "LAC",
+        "awayScore": 35,
+        "homeScore": 10,
+        "ot": false
+      },
+      "MIA|NYJ": {
+        "away": "NYJ",
+        "home": "MIA",
+        "awayScore": 23,
+        "homeScore": 12,
+        "ot": false
+      },
+      "SEA|SF": {
+        "away": "SEA",
+        "home": "SF",
+        "awayScore": 17,
+        "homeScore": 20,
+        "ot": false
+      }
+    },
+    "players": {
+      "stu": {
+        "name": "Scotchi",
+        "legs": [
+          {
+            "team": "DET",
+            "opp": "CHI",
+            "line": "",
+            "label": "St. Brown anytime TD",
+            "odds": 1.73,
+            "props": [
+              {
+                "player": "Amon-Ra St. Brown",
+                "stat": "anytimeTouchdowns",
+                "op": ">=",
+                "line": 1
+              }
+            ],
+            "result": "lose",
+            "note": "St. Brown 0 TD (146 yds) ✗"
+          },
+          {
+            "team": "CHI",
+            "opp": "DET",
+            "line": "ML",
+            "odds": 2.75,
+            "label": "Swift TD + CHI win",
+            "props": [
+              {
+                "player": "D'Andre Swift",
+                "stat": "anytimeTouchdowns",
+                "op": ">=",
+                "line": 1
+              }
+            ],
+            "result": "win",
+            "cushion": 4,
+            "note": "Swift 1 TD ✓"
+          },
+          {
+            "team": "CHI",
+            "opp": "DET",
+            "line": "ML",
+            "odds": 1.83,
+            "result": "win",
+            "cushion": 4
+          },
+          {
+            "team": "DAL",
+            "opp": "PHI",
+            "line": "ML",
+            "odds": 1.2,
+            "result": "lose",
+            "cushion": -1
+          },
+          {
+            "team": "BUF",
+            "opp": "KC",
+            "line": "each team rush TD + pass TD",
+            "label": "Both teams 1+ rush TD & 1+ pass TD",
+            "odds": 3.25,
+            "result": "lose",
+            "note": "0 pass TDs in 13-10 slog"
+          },
+          {
+            "team": "BUF",
+            "opp": "KC",
+            "line": "Cook 10+ rush yds every qtr",
+            "label": "Cook 10+ rush yds every quarter",
+            "odds": 2.4,
+            "result": "win",
+            "note": "Q1 35 · Q2 36 · Q3 21 · Q4 25"
+          },
+          {
+            "team": "BUF",
+            "opp": "KC",
+            "line": "ML",
+            "odds": 2.88,
+            "label": "Cook TD + BUF win",
+            "props": [
+              {
+                "player": "James Cook",
+                "stat": "anytimeTouchdowns",
+                "op": ">=",
+                "line": 1
+              }
+            ],
+            "result": "win",
+            "cushion": 3,
+            "note": "Cook 1 TD ✓"
+          },
+          {
+            "team": "BUF",
+            "opp": "KC",
+            "line": "ML",
+            "odds": 2.8,
+            "label": "Allen TD + BUF win",
+            "props": [
+              {
+                "player": "Josh Allen",
+                "stat": "anytimeTouchdowns",
+                "op": ">=",
+                "line": 1
+              }
+            ],
+            "result": "lose",
+            "cushion": 3,
+            "note": "Allen 0 TD ✗"
+          },
+          {
+            "team": "BUF",
+            "opp": "KC",
+            "line": "",
+            "label": "Kincaid anytime TD",
+            "odds": 4.0,
+            "props": [
+              {
+                "player": "Dalton Kincaid",
+                "stat": "anytimeTouchdowns",
+                "op": ">=",
+                "line": 1
+              }
+            ],
+            "result": "lose",
+            "note": "Kincaid 0 TD ✗"
+          },
+          {
+            "team": "BUF",
+            "opp": "KC",
+            "line": "ML",
+            "odds": 1.62,
+            "result": "win",
+            "cushion": 3
+          },
+          {
+            "team": "DEN",
+            "opp": "PIT",
+            "line": "ML",
+            "odds": 1.4,
+            "result": "lose",
+            "cushion": -22
+          },
+          {
+            "team": "CIN",
+            "opp": "NO",
+            "line": "ML",
+            "odds": 1.2,
+            "result": "win",
+            "cushion": 10
+          },
+          {
+            "team": "HOU",
+            "opp": "BAL",
+            "line": "ML",
+            "odds": 1.33,
+            "result": "win",
+            "cushion": 3
+          },
+          {
+            "team": "NYG",
+            "opp": "IND",
+            "line": "ML",
+            "odds": 1.33,
+            "result": "win",
+            "cushion": 4
+          },
+          {
+            "team": "NYJ",
+            "opp": "MIA",
+            "line": "ML",
+            "odds": 1.4,
+            "result": "win",
+            "cushion": 11
+          },
+          {
+            "team": "JAX",
+            "opp": "TEN",
+            "line": "ML",
+            "odds": 1.1,
+            "result": "win",
+            "cushion": 17
+          },
+          {
+            "team": "MIN",
+            "opp": "ATL",
+            "line": "ML",
+            "odds": 1.3,
+            "result": "win",
+            "cushion": 14
+          },
+          {
+            "team": "LAC",
+            "opp": "NE",
+            "line": "ML",
+            "odds": 1.91,
+            "result": "lose",
+            "cushion": -25
+          },
+          {
+            "team": "SF",
+            "opp": "SEA",
+            "line": "ML",
+            "odds": 1.67,
+            "result": "win",
+            "cushion": 3
+          },
+          {
+            "team": "WSH",
+            "opp": "ARI",
+            "line": "ML",
+            "odds": 1.29,
+            "result": "win",
+            "cushion": 10
+          },
+          {
+            "team": "LV",
+            "opp": "CLE",
+            "line": "ML",
+            "odds": 2.75,
+            "result": "win",
+            "cushion": 3
+          }
+        ],
+        "bets": [
+          {
+            "type": "Bet Builder double",
+            "lines": 1,
+            "stake_per_line": 20,
+            "total_stake": 20,
+            "potential": 63.3,
+            "legs": [
+              0,
+              2
+            ]
+          },
+          {
+            "type": "doubles",
+            "lines": 192,
+            "stake_per_line": 0.1,
+            "total_stake": 19.2,
+            "potential": 60.02
+          },
+          {
+            "type": "12-folds",
+            "lines": 1297,
+            "stake_per_line": 0.1,
+            "total_stake": 129.7,
+            "potential": 25399.1
+          },
+          {
+            "type": "14-folds",
+            "lines": 18,
+            "stake_per_line": 2,
+            "total_stake": 36,
+            "potential": 14406.12
+          }
+        ]
+      },
+      "bruce": {
+        "name": "Boet",
+        "legs": [
+          {
+            "team": "CHI",
+            "opp": "DET",
+            "line": "-1.5",
+            "odds": 1.926,
+            "result": "win",
+            "cushion": 2.5
+          },
+          {
+            "team": "PHI",
+            "opp": "DAL",
+            "line": "+8.5",
+            "odds": 1.917,
+            "result": "win",
+            "cushion": 9.5
+          },
+          {
+            "team": "BUF",
+            "opp": "KC",
+            "line": "-2.5",
+            "odds": 1.781,
+            "result": "win",
+            "cushion": 0.5
+          },
+          {
+            "team": "DEN",
+            "opp": "PIT",
+            "line": "O 36.5",
+            "odds": 1.855,
+            "result": "lose",
+            "cushion": -4.5
+          },
+          {
+            "team": "MIN",
+            "opp": "ATL",
+            "line": "-6.5",
+            "odds": 1.84,
+            "result": "win",
+            "cushion": 7.5
+          },
+          {
+            "team": "HOU",
+            "opp": "BAL",
+            "line": "U 47.5",
+            "odds": 1.877,
+            "result": "lose",
+            "cushion": -1.5
+          },
+          {
+            "team": "CIN",
+            "opp": "NO",
+            "line": "-9.5",
+            "odds": 1.833,
+            "result": "win",
+            "cushion": 0.5
+          },
+          {
+            "team": "NYG",
+            "opp": "IND",
+            "line": "-6.5",
+            "odds": 1.943,
+            "result": "lose",
+            "cushion": -2.5
+          },
+          {
+            "team": "MIA",
+            "opp": "NYJ",
+            "line": "+5.5",
+            "odds": 1.909,
+            "result": "lose",
+            "cushion": -5.5
+          },
+          {
+            "team": "TEN",
+            "opp": "JAX",
+            "line": "+14.5",
+            "odds": 1.885,
+            "result": "lose",
+            "cushion": -2.5
+          },
+          {
+            "team": "NE",
+            "opp": "LAC",
+            "line": "-1.5",
+            "odds": 1.952,
+            "result": "win",
+            "cushion": 23.5
+          },
+          {
+            "team": "ARI",
+            "opp": "WSH",
+            "line": "+6.5",
+            "odds": 1.952,
+            "result": "lose",
+            "cushion": -3.5
+          },
+          {
+            "team": "SF",
+            "opp": "SEA",
+            "line": "both 25+",
+            "odds": 15.0,
+            "label": "Bet Builder: both 25+ pts, JSN & CMC 5+ rec",
+            "props": [
+              {
+                "player": "Jaxon Smith-Njigba",
+                "stat": "receptions",
+                "op": ">=",
+                "line": 5
+              },
+              {
+                "player": "Christian McCaffrey",
+                "stat": "receptions",
+                "op": ">=",
+                "line": 5
+              }
+            ],
+            "result": "lose",
+            "cushion": -8,
+            "note": "SEA 17–20 SF ✗ · Smith-Njigba 7 rec ✓ · McCaffrey 5 rec ✓"
+          }
+        ],
+        "bets": [
+          {
+            "type": "13-fold",
+            "lines": 1,
+            "stake_per_line": 7.8,
+            "total_stake": 7.8,
+            "potential": 58516.69
+          }
+        ]
+      }
+    }
   }
 ]
 /* ===== SEASON ARCHIVE END ===== */;
@@ -1224,124 +1581,15 @@ const SEASON_ARCHIVE = /* ===== SEASON ARCHIVE START (past finished weeks - appe
 const POLL_SECONDS = 30;
 const SHOW_ALL = true;
 const ESPN_STAGE_TYPE = (WEEK && (WEEK.espn_seasontype || (WEEK.stage === 'playoffs' ? 3 : 2))) || 2;
-const ESPN_URL = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=12';
+const ESPN_URL = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=13';
 const LIVE_ESPN_URL = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=${ESPN_STAGE_TYPE}&week=${(WEEK && WEEK.espn_week) || 12}${WEEK && WEEK.season ? '&dates=' + WEEK.season : ''}`;
 const ESPN_SUMMARY_URL = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=';
 const ESPN_STANDINGS_URL = 'https://site.api.espn.com/apis/v2/sports/football/nfl/standings';
 const GAMES = /* ===== BAKED GAMES START ===== */
 [
   {
-    "id": "401873079",
-    "date": "2026-11-26T01:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "9",
-        "ab": "GB",
-        "name": "Packers",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/gb.png",
-        "score": 13,
-        "color": "204e32"
-      },
-      {
-        "id": "14",
-        "ab": "LAR",
-        "name": "Rams",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lar.png",
-        "score": 26,
-        "color": "003594"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873081",
-    "date": "2026-11-26T18:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "3",
-        "ab": "CHI",
-        "name": "Bears",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png",
-        "score": 39,
-        "color": "0b1c3a"
-      },
-      {
-        "id": "8",
-        "ab": "DET",
-        "name": "Lions",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png",
-        "score": 35,
-        "color": "0076b6"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": "",
-    "_players": [
-      {
-        "team": "CHI",
-        "name": "D'Andre Swift",
-        "rushingTouchdowns": 1,
-        "receivingTouchdowns": 0
-      },
-      {
-        "team": "DET",
-        "name": "Amon-Ra St. Brown",
-        "rushingTouchdowns": 0,
-        "receivingTouchdowns": 0,
-        "receptions": 7,
-        "receivingYards": 146
-      }
-    ]
-  },
-  {
-    "id": "401873080",
-    "date": "2026-11-26T21:30Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "21",
-        "ab": "PHI",
-        "name": "Eagles",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png",
-        "score": 39,
-        "color": "06424d"
-      },
-      {
-        "id": "6",
-        "ab": "DAL",
-        "name": "Cowboys",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png",
-        "score": 38,
-        "color": "002a5c"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873082",
-    "date": "2026-11-27T01:20Z",
+    "id": "401873096",
+    "date": "2026-12-04T01:15Z",
     "state": "post",
     "completed": true,
     "detail": "Final",
@@ -1354,69 +1602,16 @@ const GAMES = /* ===== BAKED GAMES START ===== */
         "ab": "KC",
         "name": "Chiefs",
         "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/kc.png",
-        "score": 10,
+        "score": 17,
         "color": "e31837"
       },
       {
-        "id": "2",
-        "ab": "BUF",
-        "name": "Bills",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png",
-        "score": 13,
-        "color": "00338d"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": "",
-    "_players": [
-      {
-        "team": "BUF",
-        "name": "James Cook III",
-        "rushingTouchdowns": 1,
-        "receivingTouchdowns": 0,
-        "rushingYards": 117
-      },
-      {
-        "team": "BUF",
-        "name": "Josh Allen",
-        "rushingTouchdowns": 0,
-        "receivingTouchdowns": 0
-      },
-      {
-        "team": "BUF",
-        "name": "Dalton Kincaid",
-        "rushingTouchdowns": 0,
-        "receivingTouchdowns": 0,
-        "receptions": 2
-      }
-    ]
-  },
-  {
-    "id": "401873083",
-    "date": "2026-11-27T20:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "7",
-        "ab": "DEN",
-        "name": "Broncos",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/den.png",
-        "score": 5,
-        "color": "0a2343"
-      },
-      {
-        "id": "23",
-        "ab": "PIT",
-        "name": "Steelers",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png",
-        "score": 27,
-        "color": "000000"
+        "id": "14",
+        "ab": "LAR",
+        "name": "Rams",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lar.png",
+        "score": 10,
+        "color": "003594"
       }
     ],
     "possessionText": "",
@@ -1424,185 +1619,30 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     "dd": ""
   },
   {
-    "id": "401873087",
-    "date": "2026-11-29T18:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
+    "id": "401873098",
+    "date": "2026-12-06T18:00Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 1:00 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
     "clock": "0:00",
     "teams": [
       {
-        "id": "18",
-        "ab": "NO",
-        "name": "Saints",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png",
-        "score": 9,
-        "color": "d3bc8d"
+        "id": "8",
+        "ab": "DET",
+        "name": "Lions",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png",
+        "score": 0,
+        "color": "0076b6"
       },
-      {
-        "id": "4",
-        "ab": "CIN",
-        "name": "Bengals",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png",
-        "score": 19,
-        "color": "fb4f14"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873085",
-    "date": "2026-11-29T18:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final/OT",
-    "name": "STATUS_FINAL",
-    "period": 5,
-    "clock": "4:30",
-    "teams": [
-      {
-        "id": "33",
-        "ab": "BAL",
-        "name": "Ravens",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/bal.png",
-        "score": 23,
-        "color": "29126f"
-      },
-      {
-        "id": "34",
-        "ab": "HOU",
-        "name": "Texans",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png",
-        "score": 26,
-        "color": "021018"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873088",
-    "date": "2026-11-29T18:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "19",
-        "ab": "NYG",
-        "name": "Giants",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyg.png",
-        "score": 34,
-        "color": "003c7f"
-      },
-      {
-        "id": "11",
-        "ab": "IND",
-        "name": "Colts",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ind.png",
-        "score": 30,
-        "color": "003b75"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873090",
-    "date": "2026-11-29T18:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "10",
-        "ab": "TEN",
-        "name": "Titans",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ten.png",
-        "score": 20,
-        "color": "4495d2"
-      },
-      {
-        "id": "30",
-        "ab": "JAX",
-        "name": "Jaguars",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/jax.png",
-        "score": 37,
-        "color": "007487"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873089",
-    "date": "2026-11-29T18:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "20",
-        "ab": "NYJ",
-        "name": "Jets",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyj.png",
-        "score": 23,
-        "color": "115740"
-      },
-      {
-        "id": "15",
-        "ab": "MIA",
-        "name": "Dolphins",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/mia.png",
-        "score": 12,
-        "color": "008e97"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873084",
-    "date": "2026-11-29T18:00Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
       {
         "id": "1",
         "ab": "ATL",
         "name": "Falcons",
         "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/atl.png",
-        "score": 14,
+        "score": 0,
         "color": "a71930"
-      },
-      {
-        "id": "16",
-        "ab": "MIN",
-        "name": "Vikings",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png",
-        "score": 28,
-        "color": "4f2683"
       }
     ],
     "possessionText": "",
@@ -1610,30 +1650,30 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     "dd": ""
   },
   {
-    "id": "401873093",
-    "date": "2026-11-29T21:05Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
+    "id": "401873100",
+    "date": "2026-12-06T18:00Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 1:00 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
     "clock": "0:00",
     "teams": [
       {
-        "id": "17",
-        "ab": "NE",
-        "name": "Patriots",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ne.png",
-        "score": 35,
-        "color": "002a5c"
+        "id": "30",
+        "ab": "JAX",
+        "name": "Jaguars",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/jax.png",
+        "score": 0,
+        "color": "007487"
       },
       {
-        "id": "24",
-        "ab": "LAC",
-        "name": "Chargers",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lac.png",
-        "score": 10,
-        "color": "0080c6"
+        "id": "3",
+        "ab": "CHI",
+        "name": "Bears",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png",
+        "score": 0,
+        "color": "0b1c3a"
       }
     ],
     "possessionText": "",
@@ -1641,107 +1681,29 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     "dd": ""
   },
   {
-    "id": "401873092",
-    "date": "2026-11-29T21:25Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
+    "id": "401873097",
+    "date": "2026-12-06T18:00Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 1:00 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
     "clock": "0:00",
     "teams": [
       {
-        "id": "28",
-        "ab": "WSH",
-        "name": "Commanders",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/wsh.png",
-        "score": 27,
-        "color": "5a1414"
-      },
-      {
-        "id": "22",
-        "ab": "ARI",
-        "name": "Cardinals",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png",
-        "score": 17,
-        "color": "a40227"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": ""
-  },
-  {
-    "id": "401873091",
-    "date": "2026-11-29T21:25Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "26",
-        "ab": "SEA",
-        "name": "Seahawks",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sea.png",
-        "score": 17,
-        "color": "002a5c"
-      },
-      {
-        "id": "25",
-        "ab": "SF",
-        "name": "49ers",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sf.png",
-        "score": 20,
-        "color": "aa0000"
-      }
-    ],
-    "possessionText": "",
-    "redZone": false,
-    "dd": "",
-    "_players": [
-      {
-        "team": "SEA",
-        "name": "Jaxon Smith-Njigba",
-        "receptions": 7,
-        "receivingYards": 138,
-        "receivingTouchdowns": 1
-      },
-      {
-        "team": "SF",
-        "name": "Christian McCaffrey",
-        "receptions": 5,
-        "receivingYards": 26,
-        "receivingTouchdowns": 1
-      }
-    ]
-  },
-  {
-    "id": "401873086",
-    "date": "2026-11-30T01:20Z",
-    "state": "post",
-    "completed": true,
-    "detail": "Final",
-    "name": "STATUS_FINAL",
-    "period": 4,
-    "clock": "0:00",
-    "teams": [
-      {
-        "id": "13",
-        "ab": "LV",
-        "name": "Raiders",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lv.png",
-        "score": 16,
-        "color": "000000"
+        "id": "4",
+        "ab": "CIN",
+        "name": "Bengals",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png",
+        "score": 0,
+        "color": "fb4f14"
       },
       {
         "id": "5",
         "ab": "CLE",
         "name": "Browns",
         "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cle.png",
-        "score": 13,
+        "score": 0,
         "color": "472a08"
       }
     ],
@@ -1750,11 +1712,197 @@ const GAMES = /* ===== BAKED GAMES START ===== */
     "dd": ""
   },
   {
-    "id": "401873094",
-    "date": "2026-12-01T01:15Z",
+    "id": "401873099",
+    "date": "2026-12-06T18:00Z",
     "state": "pre",
     "completed": false,
-    "detail": "11/30 - 8:15 PM EST",
+    "detail": "12/6 - 1:00 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "9",
+        "ab": "GB",
+        "name": "Packers",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/gb.png",
+        "score": 0,
+        "color": "204e32"
+      },
+      {
+        "id": "18",
+        "ab": "NO",
+        "name": "Saints",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png",
+        "score": 0,
+        "color": "d3bc8d"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873095",
+    "date": "2026-12-06T18:00Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 1:00 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "25",
+        "ab": "SF",
+        "name": "49ers",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sf.png",
+        "score": 0,
+        "color": "aa0000"
+      },
+      {
+        "id": "19",
+        "ab": "NYG",
+        "name": "Giants",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyg.png",
+        "score": 0,
+        "color": "003c7f"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873101",
+    "date": "2026-12-06T18:00Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 1:00 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "24",
+        "ab": "LAC",
+        "name": "Chargers",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lac.png",
+        "score": 0,
+        "color": "0080c6"
+      },
+      {
+        "id": "27",
+        "ab": "TB",
+        "name": "Buccaneers",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/tb.png",
+        "score": 0,
+        "color": "bd1c36"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873102",
+    "date": "2026-12-06T18:00Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 1:00 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "28",
+        "ab": "WSH",
+        "name": "Commanders",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/wsh.png",
+        "score": 0,
+        "color": "5a1414"
+      },
+      {
+        "id": "10",
+        "ab": "TEN",
+        "name": "Titans",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ten.png",
+        "score": 0,
+        "color": "4495d2"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873104",
+    "date": "2026-12-06T21:05Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 4:05 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "21",
+        "ab": "PHI",
+        "name": "Eagles",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png",
+        "score": 0,
+        "color": "06424d"
+      },
+      {
+        "id": "22",
+        "ab": "ARI",
+        "name": "Cardinals",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png",
+        "score": 0,
+        "color": "a40227"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873103",
+    "date": "2026-12-06T21:05Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 4:05 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "15",
+        "ab": "MIA",
+        "name": "Dolphins",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/mia.png",
+        "score": 0,
+        "color": "008e97"
+      },
+      {
+        "id": "7",
+        "ab": "DEN",
+        "name": "Broncos",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/den.png",
+        "score": 0,
+        "color": "0a2343"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873106",
+    "date": "2026-12-06T21:25Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 4:25 PM EST",
     "name": "STATUS_SCHEDULED",
     "period": 0,
     "clock": "0:00",
@@ -1768,12 +1916,105 @@ const GAMES = /* ===== BAKED GAMES START ===== */
         "color": "0085ca"
       },
       {
-        "id": "27",
-        "ab": "TB",
-        "name": "Buccaneers",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/tb.png",
+        "id": "16",
+        "ab": "MIN",
+        "name": "Vikings",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png",
         "score": 0,
-        "color": "bd1c36"
+        "color": "4f2683"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873105",
+    "date": "2026-12-06T21:25Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 4:25 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "2",
+        "ab": "BUF",
+        "name": "Bills",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png",
+        "score": 0,
+        "color": "00338d"
+      },
+      {
+        "id": "17",
+        "ab": "NE",
+        "name": "Patriots",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ne.png",
+        "score": 0,
+        "color": "002a5c"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873107",
+    "date": "2026-12-07T01:20Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/6 - 8:20 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "34",
+        "ab": "HOU",
+        "name": "Texans",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png",
+        "score": 0,
+        "color": "021018"
+      },
+      {
+        "id": "23",
+        "ab": "PIT",
+        "name": "Steelers",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png",
+        "score": 0,
+        "color": "000000"
+      }
+    ],
+    "possessionText": "",
+    "redZone": false,
+    "dd": ""
+  },
+  {
+    "id": "401873108",
+    "date": "2026-12-08T01:15Z",
+    "state": "pre",
+    "completed": false,
+    "detail": "12/7 - 8:15 PM EST",
+    "name": "STATUS_SCHEDULED",
+    "period": 0,
+    "clock": "0:00",
+    "teams": [
+      {
+        "id": "6",
+        "ab": "DAL",
+        "name": "Cowboys",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png",
+        "score": 0,
+        "color": "002a5c"
+      },
+      {
+        "id": "26",
+        "ab": "SEA",
+        "name": "Seahawks",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sea.png",
+        "score": 0,
+        "color": "002a5c"
       }
     ],
     "possessionText": "",
@@ -2737,23 +2978,41 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     if (['=','==','exactly'].includes(o)) return '=';
     return null;
   }
+  function parseSingleLine(lineStr, team, opp, odds, earlyPayout){
+    const raw = normLine(lineStr, team);
+    const rush = raw.match(/^(rush att|rushing att(?:empts?)?)\s+(O|U|Over|Under)\s*([0-9]+(?:\.[0-9]+)?)$/i);
+    const ou = raw.match(/^(O|U|Over|Under)\s*([0-9]+(?:\.[0-9]+)?)$/i);
+    const sp = raw.match(/^([+-]?[0-9]+(?:\.[0-9]+)?)$/);
+    let part;
+    if (rush) part = { team, opp, type:'team_stat', stat:'rushingAttempts', side:rush[2][0].toUpperCase()==='O'?'over':'under', line:Number(rush[3]), odds };
+    else if (/^both\s+(\d+)\+$/i.test(raw)) part = { team, opp, type:'both_min', line:Number(raw.match(/(\d+)/)[1]), odds };
+    else if (/^(ml|moneyline|money line|to win|win)$/i.test(raw)) part = { team, opp, type:'ml', odds };
+    else if (ou) part = { team, opp, type:'total', side:ou[1][0].toUpperCase()==='O'?'over':'under', line:Number(ou[2]), odds };
+    else if (/^(pk|pick|pick'?em|pickem|ev|even)$/i.test(raw)) part = { team, opp, type:'spread', line:0, odds };
+    else if (sp) part = { team, opp, type:'spread', line:Number(sp[1]), odds };
+    else part = { team, opp, type:'manual', raw:String(lineStr||''), odds };
+    if (earlyPayout && part.type === 'ml') part.earlyPayout = true;
+    return part;
+  }
   function mapLeg(l, idx, who){
     const raw = normLine(l.line, l.team);
     const odds = (l.odds == null || l.odds === '') ? null : Number(l.odds);
     const props = Array.isArray(l.props) ? l.props.map(p => ({ player:String(p.player||'').trim(), stat:String(p.stat||'').trim(), op:propOp(p.op), line:Number(p.line), team:p.team||null })) : [];
-    const rush = raw.match(/^(rush att|rushing att(?:empts?)?)\s+(O|U|Over|Under)\s*([0-9]+(?:\.[0-9]+)?)$/i);
-    const ou = raw.match(/^(O|U|Over|Under)\s*([0-9]+(?:\.[0-9]+)?)$/i);
-    const sp = raw.match(/^([+-]?[0-9]+(?:\.[0-9]+)?)$/);
+    const subLines = Array.isArray(l.lines) ? l.lines.filter(x => x != null && String(x).trim() !== '') : [];
     let leg;
-    if (rush) leg = { team:l.team, opp:l.opp, type:'team_stat', stat:'rushingAttempts', side:rush[2][0].toUpperCase()==='O'?'over':'under', line:Number(rush[3]), odds };
-    else if (/^both\s+(\d+)\+$/i.test(raw)) leg = { team:l.team, opp:l.opp, type:'both_min', line:Number(raw.match(/(\d+)/)[1]), odds };
-    else if (!raw && props.length) leg = { team:l.team, opp:l.opp, type:'prop', odds };
-    else if (/^(ml|moneyline|money line|to win|win)$/i.test(raw)) leg = { team:l.team, opp:l.opp, type:'ml', odds };
-    else if (ou) leg = { team:l.team, opp:l.opp, type:'total', side:ou[1][0].toUpperCase()==='O'?'over':'under', line:Number(ou[2]), odds };
-    else if (/^(pk|pick|pick'?em|pickem|ev|even)$/i.test(raw)) leg = { team:l.team, opp:l.opp, type:'spread', line:0, odds };
-    else if (sp) leg = { team:l.team, opp:l.opp, type:'spread', line:Number(sp[1]), odds };
-    else leg = { team:l.team, opp:l.opp, type:'manual', raw:String(l.line||''), odds };
+    if (subLines.length) {
+      const parts = subLines.map(sl => {
+        if (typeof sl === 'object') return parseSingleLine(sl.line, sl.team || l.team, sl.opp || l.opp, odds, !!(sl.earlyPayout ?? l.earlyPayout));
+        return parseSingleLine(sl, l.team, l.opp, odds, !!l.earlyPayout);
+      });
+      leg = { team:l.team, opp:l.opp, type:'combo', parts, odds };
+    } else if (!raw && props.length) {
+      leg = { team:l.team, opp:l.opp, type:'prop', odds };
+    } else {
+      leg = parseSingleLine(l.line, l.team, l.opp, odds, !!l.earlyPayout);
+    }
     leg.id = who + ':' + idx; leg.idx = idx; leg.who = who; leg.gameKey = [leg.team, leg.opp].sort().join('|');
+    if (l.earlyPayout) leg.earlyPayout = true;
     if (props.length) leg.props = props;
     if (l.label) leg.label = l.label;
     if (l.result) leg.result = l.result;
@@ -2832,15 +3091,32 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   }
 
   /* ---------- Grading & Exact Grouped Combinatorics ---------- */
+  const liveMaxLeads = {};
+  function recordLiveLead(g){
+    if (!g || g.state === 'pre' || !g.teams || g.teams.length < 2) return;
+    const id = String(g.id || (g.teams[0].ab + '@' + g.teams[1].ab));
+    const rec = liveMaxLeads[id] || (liveMaxLeads[id] = {});
+    const a = g.teams[0], h = g.teams[1];
+    rec[a.ab] = Math.max(rec[a.ab] || 0, (Number(a.score)||0) - (Number(h.score)||0));
+    rec[h.ab] = Math.max(rec[h.ab] || 0, (Number(h.score)||0) - (Number(a.score)||0));
+  }
+  function partCushion(g, p){
+    if (!g || !p || g.state === 'pre') return null;
+    const me = g.teams.find(t => t.ab === p.team), op = g.teams.find(t => t.ab !== p.team);
+    const tot = g.teams[0].score + g.teams[1].score, line = Number(p.line);
+    if (p.type === 'ml' && me && op) return me.score - op.score;
+    if (p.type === 'spread' && me && op && Number.isFinite(line)) return me.score + line - op.score;
+    if (p.type === 'total' && Number.isFinite(line)) return p.side === 'over' ? tot - line : line - tot;
+    if (p.type === 'both_min' && Number.isFinite(line)) return Math.min(g.teams[0].score, g.teams[1].score) - line;
+    return null;
+  }
   function legCushion(g, leg){
     if (!g || !leg || g.state === 'pre') return null;
-    const me = g.teams.find(t => t.ab === leg.team), op = g.teams.find(t => t.ab !== leg.team);
-    const tot = g.teams[0].score + g.teams[1].score, line = Number(leg.line);
-    if (leg.type === 'ml' && me && op) return me.score - op.score;
-    if (leg.type === 'spread' && me && op && Number.isFinite(line)) return me.score + line - op.score;
-    if (leg.type === 'total' && Number.isFinite(line)) return leg.side === 'over' ? tot - line : line - tot;
-    if (leg.type === 'both_min' && Number.isFinite(line)) return Math.min(g.teams[0].score, g.teams[1].score) - line;
-    return null;
+    if (leg.type === 'combo' && leg.parts && leg.parts.length) {
+      const cs = leg.parts.map(p => partCushion(g, p)).filter(v => v != null);
+      return cs.length ? Math.min(...cs) : null;
+    }
+    return partCushion(g, leg);
   }
   function cmpOp(v, op, line){ return op==='>='?v>=line : op==='>'?v>line : op==='<='?v<=line : op==='<'?v<line : v===line; }
   function gradeProp(g, prop, box){
@@ -2856,7 +3132,13 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     }
     let val = 0;
     if (prop.stat === 'anytimeTouchdowns') {
-      val = hits.reduce((s, h) => s + (Number(h.rushingTouchdowns)||0) + (Number(h.receivingTouchdowns)||0), 0);
+      val = hits.reduce((s, h) => s
+        + (Number(h.rushingTouchdowns)||0)
+        + (Number(h.receivingTouchdowns)||0)
+        + (Number(h.kickReturnTouchdowns)||0)
+        + (Number(h.puntReturnTouchdowns)||0)
+        + (Number(h.defensiveTouchdowns)||0)
+        + (Number(h.interceptionTouchdowns)||0), 0);
     } else {
       const row = hits.find(h => h[prop.stat] != null);
       val = row ? Number(row[prop.stat]) : 0;
@@ -2864,38 +3146,84 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     prop._live = val;
     const met = cmpOp(val, prop.op, prop.line);
     if (g.state === 'post') return (prop._st = met ? 'win' : 'lose');
-    if (prop.op==='>='||prop.op==='>') { if (met) { prop._lock='win'; return (prop._st='win'); } return (prop._st='open'); }
-    if (prop.op==='<'||prop.op==='<=') { if (met) return (prop._st='win'); prop._lock='lose'; return (prop._st='lose'); }
+    const canDecrease = /yards/i.test(prop.stat);
+    if (prop.op==='>='||prop.op==='>') {
+      if (met) { if (!canDecrease) prop._lock='win'; return (prop._st='win'); }
+      return (prop._st='open');
+    }
+    if (prop.op==='<'||prop.op==='<=') {
+      if (met) return (prop._st='win');
+      if (!canDecrease) prop._lock='lose';
+      return (prop._st='lose');
+    }
     return (prop._st = met ? 'win' : 'open');
   }
-  function gradeLeg(g, leg){
-    leg._mainLock = null; leg._lock = null;
-    if (!g || g.state === 'pre') { (leg.props||[]).forEach(p => { p._st='pre'; p._live=0; }); return { status:'pre', settled:null }; }
-    const fin = g.state === 'post';
-    let main = 'pre';
-    if (leg.type === 'team_stat') main = gradeTeamStat(g, leg);
-    else if (leg.type === 'prop') { main = 'win'; leg._mainLock = 'win'; }
-    else if (leg.type === 'manual') { main = (g._manual && g._manual[leg.id]) || leg.result || 'manual'; if (fin && main !== 'manual') leg._mainLock = main; }
-    else if (leg.type === 'both_min') { if (g.teams.every(t => t.score >= leg.line)) { main='win'; leg._mainLock='win'; } else main = fin ? 'lose' : 'open'; }
-    else if (leg.type === 'total') {
-      const tot = g.teams[0].score + g.teams[1].score, ln = Number(leg.line);
-      if (leg.side === 'over') { if (tot > ln) { main='win'; leg._mainLock='win'; } else if (tot===ln) main = fin?'level':'open'; else main = fin?'lose':'open'; }
-      else { if (tot < ln) main='win'; else if (tot===ln) main='level'; else { main='lose'; leg._mainLock='lose'; } }
+  function gradeScorePart(g, part, fin, manualId){
+    part._lock = null; part._earlyPaid = false; part._capPush = false;
+    part._cushion = partCushion(g, part);
+    let st = 'pre';
+    if (part.type === 'team_stat') {
+      part._mainLock = null;
+      st = gradeTeamStat(g, part);
+      part._lock = part._mainLock || null;
+      if (part.side === 'under' && st === 'level' && !fin) part._capPush = true;
+    } else if (part.type === 'prop') {
+      st = 'win'; part._lock = 'win';
+    } else if (part.type === 'manual') {
+      st = (g._manual && g._manual[manualId || part.id]) || part.result || 'manual';
+      if (fin && st !== 'manual') part._lock = st;
+    } else if (part.type === 'both_min') {
+      if (g.teams.every(t => t.score >= part.line)) { st = 'win'; part._lock = 'win'; }
+      else st = fin ? 'lose' : 'open';
+    } else if (part.type === 'total') {
+      const tot = g.teams[0].score + g.teams[1].score, ln = Number(part.line);
+      if (part.side === 'over') {
+        if (tot > ln) { st = 'win'; part._lock = 'win'; }
+        else if (tot === ln) st = fin ? 'level' : 'open';
+        else st = fin ? 'lose' : 'open';
+      } else {
+        if (tot < ln) st = 'win';
+        else if (tot === ln) { st = 'level'; part._capPush = true; }
+        else { st = 'lose'; part._lock = 'lose'; }
+      }
     } else {
-      const me = g.teams.find(t => t.ab === leg.team), op = g.teams.find(t => t.ab !== leg.team);
-      if (!me || !op) return { status:'pre', settled:null };
-      const adj = me.score + (leg.type==='spread' ? Number(leg.line||0) : 0);
-      main = adj > op.score ? 'win' : (adj===op.score && (!fin || leg.type==='spread')) ? 'level' : 'lose';
+      const me = g.teams.find(t => t.ab === part.team), op = g.teams.find(t => t.ab !== part.team);
+      if (!me || !op) return (part._st = 'pre');
+      if (part.type === 'ml' && part.earlyPayout && maxLeadForTeam(g, part.team) >= 17) {
+        st = 'win'; part._lock = 'win'; part._earlyPaid = true;
+      } else {
+        const adj = me.score + (part.type === 'spread' ? Number(part.line || 0) : 0);
+        st = adj > op.score ? 'win' : adj === op.score ? 'level' : 'lose';
+      }
     }
+    return (part._st = st);
+  }
+  function gradeLeg(g, leg){
+    leg._mainLock = null; leg._lock = null; leg._earlyPaid = false; leg._capPush = false;
+    if (!g || g.state === 'pre') {
+      (leg.parts||[]).forEach(p => { p._st='pre'; p._lock=null; p._earlyPaid=false; p._capPush=false; p._cushion=null; });
+      (leg.props||[]).forEach(p => { p._st='pre'; p._live=0; p._lock=null; });
+      return { status:'pre', settled:null };
+    }
+    recordLiveLead(g);
+    const fin = g.state === 'post';
+    const scoreParts = (leg.type === 'combo' && leg.parts && leg.parts.length) ? leg.parts : [leg];
+    const mainRes = scoreParts.map(p => gradeScorePart(g, p, fin, leg.id));
+    if (scoreParts.some(p => p._earlyPaid)) leg._earlyPaid = true;
+    if (scoreParts.some(p => p._lock === 'lose')) leg._mainLock = 'lose';
+    else if (scoreParts.every(p => p._lock === 'win')) leg._mainLock = 'win';
+    if (scoreParts.some(p => p._capPush)) leg._capPush = true;
+
     const box = (leg.props && leg.props.length) ? extractPlayerRows(g) : { hasBox:true, rows:[] };
-    const parts = [main].concat((leg.props||[]).map(p => gradeProp(g, p, box)));
-    if (leg._mainLock === 'lose' || (leg.props||[]).some(p => p._lock==='lose')) leg._lock = 'lose';
+    const propRes = (leg.props||[]).map(p => gradeProp(g, p, box));
+    const parts = mainRes.concat(propRes);
+    if (leg._mainLock === 'lose' || (leg.props||[]).some(p => p._lock === 'lose')) leg._lock = 'lose';
     let st = parts.includes('lose') ? 'lose' : parts.includes('manual') ? 'manual' : parts.includes('open') ? 'open' : parts.includes('pre') ? 'pre' : parts.includes('level') ? 'level' : 'win';
     if (fin && st === 'open') st = 'lose';
     let settled = null;
     if (st === 'lose' && (fin || leg._lock === 'lose')) settled = 'lose';
     else if (st === 'level' && fin) settled = 'level';
-    else if (st === 'win' && (fin || (leg._mainLock==='win' && (leg.props||[]).every(p => p._lock==='win')))) settled = 'win';
+    else if (st === 'win' && (fin || (leg._mainLock === 'win' && (leg.props||[]).every(p => p._lock === 'win')))) settled = 'win';
     return { status:st, settled };
   }
 
@@ -2908,13 +3236,18 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     for (const x of m.values()) for (let j = n; j > 0; j--) dp[j] += dp[j-1]*x;
     return dp[n];
   }
-  function calcBet(bet, sub, pool, keyFn){
+  function calcBet(bet, sub, pool, keyFn, mode){
     const n = bet.folds || (bet.lines === 1 ? sub.length : 0);
     if (!n) return { lines:0, money:0 };
     const lines = Math.round(groupedSum(pool, n, () => 1, keyFn)); if (!lines) return { lines:0, money:0 };
     if (bet.stakeUnknown) return { lines, money:0 };
     const allRaw = groupedSum(sub, n, l => Number(l.odds)||1, keyFn);
-    const pRaw = groupedSum(pool, n, l => l._st==='level' ? 1 : (Number(l.odds)||1), keyFn);
+    const weightOf = l => {
+      if (l._settled === 'level') return 1;
+      if (mode === 'alive') return l._capPush ? 1 : (Number(l.odds)||1);
+      return l._st === 'level' ? 1 : (Number(l.odds)||1);
+    };
+    const pRaw = groupedSum(pool, n, weightOf, keyFn);
     const boostMult = 1 + (bet.boost || 0);
     const money = (bet.potential && allRaw > 0) ? bet.potential * (pRaw / allRaw) : pRaw * (bet.stake_per_line || 0) * boostMult;
     return { lines, money };
@@ -2933,7 +3266,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     const sims = [3, 7, 8].map(pts => ({ ...g, teams: g.teams.map(t => t === poss ? { ...t, score: t.score + pts } : t) }));
     for (const x of stuLegs.concat(bruLegs)) {
       const l = x.leg;
-      if (l.type === 'prop' || l.type === 'manual' || l.type === 'team_stat' || x.settled) continue;
+      if (l.type === 'prop' || l.type === 'manual' || l.type === 'team_stat' || x.settled || l._earlyPaid) continue;
       const cur = outcomeSign(g, l);
       if (cur != null && sims.some(sg => { const nx = outcomeSign(sg, l); return nx != null && nx !== cur; })) {
         res.active = true;
@@ -2946,10 +3279,19 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   /* ---------- Labels & Main Bet vs Prop Icon Split ---------- */
   function mainCode(leg){
     if (!leg) return '';
+    if (leg.type === 'combo' && leg.parts && leg.parts.length) return leg.parts.map(mainCode).join(' & ');
     if (leg.type === 'ml') return `${leg.team} ML`;
     if (leg.type === 'spread') { const l = Number(leg.line); return `${leg.team} ${l===0?'PK':(l>0?'+':'−')+fmtNum(l)}`; }
     if (leg.type === 'total') return `${leg.side==='over'?'O':'U'} ${fmtNum(leg.line)}`;
     return leg.team;
+  }
+  function tetherCode(leg){
+    if (!leg) return '';
+    if (leg.type === 'combo' && leg.parts && leg.parts.length) {
+      const dir = leg.parts.find(p => p.type === 'spread' || p.type === 'ml') || leg.parts[0];
+      return mainCode(dir) + '+';
+    }
+    return mainCode(leg);
   }
   function legShort(leg){ return leg.label || mainCode(leg); }
   function propShort(p){
@@ -2972,14 +3314,17 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   }
   function splitLegs(items){
     if (!items || !items.length) return { main:null, propCount:0, propTone:'none' };
-    const isM = x => x.leg.type==='ml' || x.leg.type==='spread' || x.leg.type==='total';
-    const main = items.find(x => isM(x) && !(x.leg.props && x.leg.props.length)) || items.find(isM) || null;
+    const isM = x => x.leg.type==='ml' || x.leg.type==='spread' || x.leg.type==='total' || x.leg.type==='combo';
+    const main = items.find(x => isM(x) && x.leg.type!=='combo' && !(x.leg.props && x.leg.props.length)) || items.find(isM) || null;
     const extras = items.filter(x => x !== main);
-    const propCount = extras.length + ((main && main.leg.props && main.leg.props.length) ? 1 : 0);
+    const mainExtraCount = main ? ((main.leg.props ? main.leg.props.length : 0) + (main.leg.type === 'combo' && main.leg.parts ? main.leg.parts.length : 0)) : 0;
+    const extrasCount = extras.reduce((s, x) => s + ((x.leg.props && x.leg.props.length) ? x.leg.props.length : 1), 0);
+    const propCount = extrasCount + mainExtraCount;
     let propTone = 'none';
     if (propCount) {
       const pool = extras.length ? extras : [main];
-      if (pool.every(x => x.status==='win')) propTone = 'win';
+      if (pool.every(x => x.status==='pre')) propTone = 'pre';
+      else if (pool.every(x => x.status==='win')) propTone = 'win';
       else if (pool.every(x => x.status==='lose')) propTone = 'lose';
       else if (pool.some(x => x.status==='open'||x.status==='level'||x.status==='pre')) propTone = 'open';
       else propTone = 'mix';
@@ -2990,6 +3335,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     if (!x) return { text:'—', tone:'none' };
     if (!x.game || x.game.state === 'pre') return { text:'·', tone:'pre' };
     const c = x.cushion;
+    if (x.leg._earlyPaid && x.status === 'win' && (c == null || c <= 0)) return { text:'EP ✓', tone:'win' };
     if (c != null) {
       if (c === 0) return { text:'LVL', tone:'level' };
       return { text:(c>0?'+':'−')+fmtNum(c), tone:x.status==='win'?'win':(x.status==='lose'?'lose':'open') };
@@ -3026,12 +3372,19 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         const g = byKey.get(leg.gameKey) || null;
         const gr = gradeLeg(g, leg);
         leg._st = gr.status;
+        leg._settled = gr.settled;
         const c = legCushion(g, leg);
         const showBy = c != null && c !== 0 && ((gr.status==='win' && c>0) || (gr.status==='lose' && c<0));
+        const livePropTxt = (leg.props && leg.props.length && c == null)
+          ? (gr.status==='win' ? 'HIT' : `${leg.props.filter(p => p._st==='win').length}/${leg.props.length}`)
+          : (gr.status==='win' ? 'HIT' : 'Live');
         const note = !g || g.state === 'pre' ? clockMini(g||{state:'pre',date:new Date()})
           : gr.status==='manual' ? 'Check'
-          : g.state==='post' ? (gr.status==='win'?'WON':gr.status==='lose'?(c>0&&(leg.props&&leg.props.length)?'PROP LOST':'LOST'):'PUSH') + (showBy?' '+fmtNum(c):'')
-          : (c!=null ? (c>0?'Up +'+fmtNum(c):c<0?'Down −'+fmtNum(c):'Level') : (gr.status==='win'?'HIT':'Live'));
+          : g.state==='post'
+            ? (gr.status==='win' ? (leg._earlyPaid && (c == null || c <= 0) ? 'WON (EP)' : 'WON') : gr.status==='lose' ? (((c>0 || leg._earlyPaid)&&(leg.props&&leg.props.length)) ? 'PROP LOST' : 'LOST') : 'PUSH') + (showBy && !(leg._earlyPaid && c<=0) ? ' '+fmtNum(c) : '')
+          : (leg._earlyPaid && gr.status==='win' ? 'EP ✓'
+            : leg._earlyPaid && (c == null || c <= 0) ? 'EP · Props'
+            : c!=null ? (c>0?'Up +'+fmtNum(c):c<0?'Down −'+fmtNum(c):'Level') : livePropTxt);
         return { leg, game:g, status:gr.status, settled:gr.settled, cushion:c, note, riding:0 };
       });
       const winPool = legItems.filter(x => x.settled==='win'||x.settled==='level').map(x => x.leg);
@@ -3043,9 +3396,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         const set = new Set(sub), K = bet.only ? (l => l.id) : (l => l.gameKey);
         const effFolds = bet.folds || (bet.lines === 1 ? sub.length : 0);
         const totalLines = bet.lines || Math.round(groupedSum(sub, effFolds, () => 1, K));
-        const bk = calcBet(bet, sub, winPool.filter(l => set.has(l)), K);
-        const st = calcBet(bet, sub, standPool.filter(l => set.has(l)), K);
-        const al = calcBet(bet, sub, alivePool.filter(l => set.has(l)), K);
+        const bk = calcBet(bet, sub, winPool.filter(l => set.has(l)), K, 'banked');
+        const st = calcBet(bet, sub, standPool.filter(l => set.has(l)), K, 'standing');
+        const al = calcBet(bet, sub, alivePool.filter(l => set.has(l)), K, 'alive');
         const allSet = legItems.filter(x => set.has(x.leg)).every(x => !!x.settled);
         // Count distinct games won / still alive for survival math ("Needs X more · Y spare")
         const dMap = new Map();
@@ -3064,7 +3417,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         else if (bk.money >= bet.total_stake && bet.total_stake > 0) state = 'PROFIT';
         else if (st.lines <= 0 && al.lines > 0) state = 'SWEAT';
         else if (bk.lines > 0) state = 'CASHING';
-        return { bet, totalLines, staked:bet.total_stake||0, banked:bk.money, standing:st.money, aliveMax:al.money, standingLines:st.lines, needMore:Math.max(0, effFolds - dWon), canDrop:Math.max(0, dAlive - effFolds), state };
+        return { bet, totalLines, staked:bet.total_stake||0, banked:bk.money, bankedLines:bk.lines, standing:st.money, aliveMax:al.money, standingLines:st.lines, needMore:Math.max(0, effFolds - dWon), canDrop:Math.max(0, dAlive - effFolds), state };
       });
 
       for (const x of legItems) {
@@ -3075,7 +3428,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
           const sub = bi.bet.only ? bi.bet.only.map(i => pl.legs[i]).filter(Boolean) : pl.legs;
           const set = new Set(sub); if (!set.has(x.leg)) continue;
           const K = bi.bet.only ? (l => l.id) : (l => l.gameKey);
-          const wo = calcBet(bi.bet, sub, alivePool.filter(l => set.has(l) && l !== x.leg), K).money;
+          const wo = calcBet(bi.bet, sub, alivePool.filter(l => set.has(l) && l !== x.leg), K, 'alive').money;
           loss += Math.max(0, bi.aliveMax - wo);
         }
         x.riding = loss;
@@ -3430,8 +3783,18 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         const bFlippedWin = bSt === 'win' && pv.bruSt !== 'win';
         // Avoid standalone +1 XP double-spam 30s after a TD unless it literally flipped a leg!
         const meaningful = delta >= 2;
-        const stuHelped = spS.main && (sFlippedWin || (meaningful && scorer && spS.main.leg.team === scorer.ab && spS.main.leg.type !== 'total'));
-        const bruHelped = spB.main && (bFlippedWin || (meaningful && scorer && spB.main.leg.team === scorer.ab && spB.main.leg.type !== 'total'));
+        const scoreHelpsLeg = (item, sc) => {
+          if (!item || !sc) return false;
+          const lg = item.leg;
+          if (lg.type === 'total' || lg.type === 'prop' || lg.type === 'team_stat' || lg.type === 'manual') return false;
+          if (lg.type === 'combo' && lg.parts) {
+            if (lg.parts.some(p => p.type === 'total' && p.side === 'under')) return false;
+            return lg.parts.some(p => (p.type === 'ml' || p.type === 'spread') && p.team === sc.ab);
+          }
+          return lg.team === sc.ab;
+        };
+        const stuHelped = spS.main && (sFlippedWin || (meaningful && scoreHelpsLeg(spS.main, scorer)));
+        const bruHelped = spB.main && (bFlippedWin || (meaningful && scoreHelpsLeg(spB.main, scorer)));
 
         if (scorer && (stuHelped || bruHelped)) {
           const who = (stuHelped && bruHelped) ? 'both' : (stuHelped ? 'stu' : 'bruce');
@@ -3499,7 +3862,8 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     x.fillStyle = '#10b981'; x.beginPath(); x.arc(70, 86, 10, 0, Math.PI*2); x.fill();
     x.fillStyle = '#f8fafc'; x.font = `800 58px ${NUM}`; x.fillText('SUNDAY TICKET', 96, 104);
     x.fillStyle = '#64748b'; x.font = `700 24px ${MONO}`; x.textAlign = 'right';
-    x.fillText(`WEEK ${WEEK.espn_week || 12} · BETFAIR`, W-60, 98); x.textAlign = 'left';
+    const bkLbl = String((WEEK && WEEK.bookmaker) || 'BET365').toUpperCase();
+    x.fillText(`WEEK ${WEEK.espn_week || 13} · ${bkLbl}`, W-60, 98); x.textAlign = 'left';
 
     rr(x, 56, 144, W-112, 236, 26); x.fillStyle = '#10161e'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.1)'; x.lineWidth = 2; x.stroke();
     const drawWing = (p, bx, col) => {
@@ -3956,6 +4320,24 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
             <span class="pm-pill ${x.status}">${esc(x.note)}</span>
           </div>
           ${x.riding>=25 && !x.settled ? `<div class="mono" style="font-size:11px;color:var(--warn)">${gbp(x.riding)} acca return riding</div>` : ''}
+          ${x.leg.earlyPayout ? (()=>{ const ep = !!x.leg._earlyPaid, c = ep ? 'var(--win)' : 'var(--dim)'; return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600;color:${c}">⚡ 17-pt Early Payout</span><div class="pm-pbar"><i style="width:${ep?100:0}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${ep?'PAID EARLY ✓':(g.state==='pre'?'Armed':'17+ lead')}</span></div>`; })() : ''}
+          ${x.leg.type==='combo' && x.leg.parts ? x.leg.parts.map(p => {
+            const c = p._st==='win'?'var(--win)':p._st==='lose'?'var(--lose)':p._st==='level'?'var(--warn)':p._st==='pre'?'var(--dim)':'var(--warn)';
+            const tot = aw.score + ho.score;
+            let pct = 0, valTxt = 'Pre';
+            if (g.state !== 'pre') {
+              if (p.type === 'total') {
+                const ln = Number(p.line);
+                pct = ln > 0 ? Math.min(100, Math.round(tot / ln * 100)) : 0;
+                valTxt = `${tot} / ${fmtNum(ln)}${p._st==='win'?' ✓':p._st==='lose'?' ✗':''}`;
+              } else {
+                const cu = p._cushion;
+                pct = p._st==='win' ? 100 : (p._st==='lose' ? 15 : 50);
+                valTxt = p._earlyPaid ? 'EP ✓' : (cu != null ? `${cu>0?'+':cu<0?'−':''}${cu===0?'LVL':fmtNum(cu)}${p._st==='win'?' ✓':''}` : (p._st||''));
+              }
+            }
+            return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600">${esc(mainCode(p))}</span><div class="pm-pbar"><i style="width:${pct}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${esc(valTxt)}</span></div>`;
+          }).join('') : ''}
           ${x.leg.type==='team_stat' && x.leg._live != null ? (()=>{ const v=x.leg._live, ln=Number(x.leg.line), pct=ln>0?Math.min(100,Math.round(v/ln*100)):0, c=x.status==='win'?'var(--win)':x.status==='lose'?'var(--lose)':'var(--warn)'; return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600">${esc(x.leg.team+' rush att '+(x.leg.side==='over'?'>':'<')+ln)}</span><div class="pm-pbar"><i style="width:${pct}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${v} / ${ln}</span></div>`; })() : ''}
           ${x.leg.type==='both_min' && g.state!=='pre' ? (()=>{ const mn=Math.min(aw.score,ho.score), ln=Number(x.leg.line), pct=ln>0?Math.min(100,Math.round(mn/ln*100)):0, hit=mn>=ln, c=hit?'var(--win)':g.state==='post'?'var(--lose)':'var(--warn)'; return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600">Both ${ln}+ pts</span><div class="pm-pbar"><i style="width:${pct}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${aw.score} &amp; ${ho.score}${hit?' ✓':''}</span></div>`; })() : ''}
           ${(x.leg.props||[]).map(p => {
@@ -4127,6 +4509,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     openModalState = { kind:'player', key:who };
     modal.classList.remove('wide');
     const p = m[who], col = who === 'stu' ? 'var(--stu)' : 'var(--bru)';
+    const allUnk = p.bets.length > 0 && p.bets.every(b => b.bet.stakeUnknown);
     modal.innerHTML = `
       <div class="mh">
         <h3><span style="width:12px;height:12px;border-radius:3px;background:${col};display:inline-block"></span> ${esc(p.name)}'s Slips <span class="hpill ${p.pill.tone}">${esc(p.pill.text)}</span></h3>
@@ -4134,25 +4517,28 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       </div>
       <div class="mb">
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-          <div class="pm-card"><div class="pm-lbl">Staked</div><strong class="mono">${gbp(p.staked)}</strong></div>
-          <div class="pm-card"><div class="pm-lbl">Banked</div><strong class="mono" style="color:${p.banked>0?'var(--win)':'inherit'}">${gbp(p.banked)}</strong></div>
-          <div class="pm-card"><div class="pm-lbl">On Pace</div><strong class="mono">${gbpShort(p.standing)}</strong></div>
-          <div class="pm-card"><div class="pm-lbl">Max Alive</div><strong class="mono" style="color:${col}">${gbpShort(p.aliveMax)}</strong></div>
+          <div class="pm-card"><div class="pm-lbl">Staked</div><strong class="mono">${allUnk ? '—' : gbp(p.staked)}</strong></div>
+          <div class="pm-card"><div class="pm-lbl">Banked</div><strong class="mono" style="color:${p.banked>0?'var(--win)':'inherit'}">${allUnk ? '—' : gbp(p.banked)}</strong></div>
+          <div class="pm-card"><div class="pm-lbl">On Pace</div><strong class="mono">${allUnk ? '—' : gbpShort(p.standing)}</strong></div>
+          <div class="pm-card"><div class="pm-lbl">Max Alive</div><strong class="mono" style="color:${col}">${allUnk ? '—' : gbpShort(p.aliveMax)}</strong></div>
         </div>
         <div class="pm-lbl">Accumulators (${p.bets.length})</div>
-        <div style="display:flex;flex-direction:column;gap:8px">${p.bets.map(b => `
+        <div style="display:flex;flex-direction:column;gap:8px">${p.bets.map(b => {
+          const unk = !!b.bet.stakeUnknown;
+          return `
           <div class="pm-leg ${who}">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>${esc(b.bet.type)} <span class="mono" style="font-size:11px;color:var(--dim)">(${b.totalLines.toLocaleString()}l · ${gbp(b.staked)})</span></strong>
+              <strong>${esc(b.bet.type)} <span class="mono" style="font-size:11px;color:var(--dim)">(${b.totalLines.toLocaleString()}l${unk ? '' : ' · ' + gbp(b.staked)})</span></strong>
               <span class="pm-pill ${b.state}">${b.state}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font:700 12px/1.2 'JetBrains Mono',monospace">
-              <div><div style="font-size:9px;color:var(--dim)">BANKED</div><div style="color:${b.banked>0?'var(--win)':'inherit'}">${gbp(b.banked)}</div></div>
-              <div><div style="font-size:9px;color:var(--dim)">ON PACE</div><div>${gbpShort(b.standing)}</div></div>
-              <div><div style="font-size:9px;color:var(--dim)">MAX ALIVE</div><div style="color:${b.aliveMax>b.staked?col:'inherit'}">${gbpShort(b.aliveMax)}</div></div>
+              <div><div style="font-size:9px;color:var(--dim)">BANKED</div><div style="color:${b.banked>0?'var(--win)':'inherit'}">${unk ? '—' : gbp(b.banked)}</div></div>
+              <div><div style="font-size:9px;color:var(--dim)">ON PACE</div><div>${unk ? '—' : gbpShort(b.standing)}</div></div>
+              <div><div style="font-size:9px;color:var(--dim)">MAX ALIVE</div><div style="color:${!unk && b.aliveMax>b.staked?col:'inherit'}">${unk ? '—' : gbpShort(b.aliveMax)}</div></div>
             </div>
             <div class="mono" style="font-size:10px;color:var(--mut)">${b.standingLines.toLocaleString()}/${b.totalLines.toLocaleString()} lines on · ${b.state==='DEAD'?'Eliminated':(b.state==='WON'?'Settled winner':(b.needMore===0?'Already paying':`Needs ${b.needMore} more · ${b.canDrop} spare`))}</div>
-          </div>`).join('')}</div>
+          </div>`;
+        }).join('')}</div>
         ${p.tally.manual ? `<div style="font-size:11px;color:#c084fc;padding:8px 10px;border-radius:8px;background:rgba(168,85,247,.12)">${p.tally.manual} custom special leg${p.tally.manual>1?'s':''} marked Check (excluded from Banked until confirmed, still included in Max Alive).</div>` : ''}
         <div class="pm-lbl">All ${p.legs.length} Legs (${p.tally.landing}/${p.tally.started||p.tally.total} landing)</div>
         <div style="display:flex;flex-direction:column;gap:5px">${p.legs.map(x => `
@@ -4273,9 +4659,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 
   /* ---------- Market Classifier & Lead/Early-Payout Detector ---------- */
   function marketBucket(leg){
+    if (leg.type === 'combo' || leg.type === 'prop' || leg.type === 'both_min' || leg.type === 'team_stat' || leg.type === 'manual' || (leg.props && leg.props.length)) return 'prop';
     if (leg.type === 'spread') return 'spread';
     if (leg.type === 'total') return 'total';
-    if (leg.type === 'prop' || leg.type === 'both_min' || leg.type === 'team_stat' || leg.type === 'manual' || (leg.props && leg.props.length)) return 'prop';
     if (leg.type === 'ml') {
       if (leg.odds != null && leg.odds < 1.35) return 'chalk_ml';
       if (leg.odds != null && leg.odds >= 2.0) return 'dog_ml';
@@ -4292,14 +4678,24 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   }
   function maxLeadForTeam(g, teamAb){
     if (!g) return 0;
-    if (g._maxLeads && g._maxLeads[teamAb] != null) return g._maxLeads[teamAb];
-    const plays = getScoringPlays(g);
-    if (!plays || !plays.length) return 0;
-    const isHome = g.teams[1].ab === teamAb;
     let best = 0;
-    for (const p of plays) {
-      const lead = isHome ? (p.h - p.a) : (p.a - p.h);
-      if (lead > best) best = lead;
+    if (g._maxLeads && g._maxLeads[teamAb] != null) best = Math.max(best, Number(g._maxLeads[teamAb]) || 0);
+    const gid = String(g.id || (g.teams && g.teams.length >= 2 ? (g.teams[0].ab + '@' + g.teams[1].ab) : ''));
+    if (liveMaxLeads[gid] && liveMaxLeads[gid][teamAb] != null) best = Math.max(best, liveMaxLeads[gid][teamAb]);
+    if (g.teams && g.teams.length >= 2 && g.state !== 'pre') {
+      const me = g.teams.find(t => t.ab === teamAb), op = g.teams.find(t => t.ab !== teamAb);
+      if (me && op) best = Math.max(best, (Number(me.score)||0) - (Number(op.score)||0));
+    }
+    const plays = getScoringPlays(g);
+    if (plays && plays.length && g.teams && g.teams.length >= 2) {
+      const isHome = g.teams[1].ab === teamAb;
+      for (const p of plays) {
+        const a = p.away != null ? p.away : p.a;
+        const h = p.home != null ? p.home : p.h;
+        if (a == null || h == null) continue;
+        const lead = isHome ? (h - a) : (a - h);
+        if (lead > best) best = lead;
+      }
     }
     return best;
   }
@@ -4331,15 +4727,17 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
           const gr = gradeLeg(g, leg);
           status = gr.status; settled = gr.settled;
         }
+        leg._st = status;
+        leg._settled = settled;
         if (cushion == null) cushion = legCushion(g, leg);
-        const maxLead = (leg.type === 'ml' && status === 'lose') ? maxLeadForTeam(g, leg.team) : 0;
+        const maxLead = (leg.type === 'ml' && status === 'lose' && !leg.earlyPayout) ? maxLeadForTeam(g, leg.team) : 0;
         return { leg, game: g, status, settled, cushion, maxLead, weekId: wkObj.id, weekLabel: wkObj.label, note: leg.note || '' };
       });
       const winPool = legItems.filter(x => x.settled === 'win' || x.settled === 'level').map(x => x.leg);
       const betItems = bets.map(bet => {
         const sub = bet.only ? bet.only.map(i => legs[i]).filter(Boolean) : legs;
         const set = new Set(sub), K = bet.only ? (l => l.id) : (l => l.gameKey);
-        const bk = calcBet(bet, sub, winPool.filter(l => set.has(l)), K);
+        const bk = calcBet(bet, sub, winPool.filter(l => set.has(l)), K, 'banked');
         return { bet, staked: bet.total_stake || 0, banked: bk.money, wonLines: bk.lines, stakeUnknown: !!bet.stakeUnknown };
       });
       const staked = betItems.reduce((a, b) => a + b.staked, 0);
@@ -4357,7 +4755,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   function buildCurrentWeekRecord(m){
     const season = Number((WEEK && WEEK.season) || 2026);
     const stage = (WEEK && WEEK.stage) || 'reg';
-    const wk = Number((WEEK && WEEK.espn_week) || 12);
+    const wk = Number((WEEK && WEEK.espn_week) || 13);
     const label = stage === 'playoffs' ? (PLAYOFF_LABELS[wk] || ('Playoffs R' + wk)) : ('Week ' + wk);
     const id = `${season}-${stage}-${wk}`;
     const byKey = new Map(m.games.map(r => [r.key, r.game]));
@@ -4369,7 +4767,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       const legItems = pm.legs.map(x => {
         const g = x.game;
         // Detect known Dallas 21-pt lead fallback if scoringPlays haven't synced yet
-        let mlLead = (x.leg.type === 'ml' && x.settled === 'lose') ? maxLeadForTeam(g, x.leg.team) : 0;
+        let mlLead = (x.leg.type === 'ml' && x.settled === 'lose' && !x.leg.earlyPayout) ? maxLeadForTeam(g, x.leg.team) : 0;
         if (!mlLead && wk === 12 && season === 2026 && x.leg.team === 'DAL' && x.leg.opp === 'PHI' && x.settled === 'lose') mlLead = 21;
         return {
           leg: x.leg, game: g, status: x.status, settled: x.settled,
@@ -4379,7 +4777,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       });
       const betItems = pm.bets.map(bi => ({
         bet: bi.bet, staked: bi.staked, banked: bi.banked,
-        wonLines: bi.bet.stake_per_line > 0 ? Math.round(bi.banked > 0 ? calcBet(bi.bet, bi.bet.only ? bi.bet.only.map(i=>rawLegs[i]).filter(Boolean) : rawLegs, pm.legs.filter(x => (x.settled==='win'||x.settled==='level') && (!bi.bet.only || bi.bet.only.includes(x.leg.idx))).map(x=>x.leg), bi.bet.only ? (l=>l.id) : (l=>l.gameKey)).lines : 0) : 0,
+        wonLines: bi.bankedLines || 0,
         stakeUnknown: !!bi.bet.stakeUnknown
       }));
       players[who] = {
@@ -4419,15 +4817,15 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     const baseWins = pl.legItems.filter(x => x.settled === 'win' || x.settled === 'level').map(x => x.leg);
     let best = null;
     for (const [gk, lostLegs] of losingGames.entries()) {
-      // Pick the main leg for this game (ML/spread/total first)
-      const mainLost = lostLegs.find(x => x.leg.type === 'ml' || x.leg.type === 'spread' || x.leg.type === 'total') || lostLegs[0];
+      // Pick the main leg for this game (ML/spread/total/combo first)
+      const mainLost = lostLegs.find(x => x.leg.type === 'ml' || x.leg.type === 'spread' || x.leg.type === 'total' || x.leg.type === 'combo') || lostLegs[0];
       const hypWins = baseWins.concat([mainLost.leg]);
       let hypTotal = 0, bigBet = null;
       for (const bi of pl.betItems) {
         const bet = bi.bet;
         const sub = bet.only ? bet.only.map(i => pl.legs[i]).filter(Boolean) : pl.legs;
         const set = new Set(sub), K = bet.only ? (l => l.id) : (l => l.gameKey);
-        const res = calcBet(bet, sub, hypWins.filter(l => set.has(l)), K);
+        const res = calcBet(bet, sub, hypWins.filter(l => set.has(l)), K, 'banked');
         hypTotal += res.money;
         if (bet.folds >= 6 && res.money > bi.banked) {
           bigBet = { name: bet.name, staked: bet.total_stake, wonLines: res.lines, money: res.money, net: res.money - bet.total_stake };
@@ -4507,7 +4905,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
               if (!acc.bestHit || x.leg.odds > acc.bestHit.leg.odds) acc.bestHit = x;
             }
             if (x.settled === 'lose') {
-              if (x.leg.odds != null && (x.leg.type === 'ml' || x.leg.odds < 1.5)) {
+              if (x.leg.odds != null && (x.leg.odds < 1.5 || (x.leg.type === 'ml' && !(x.leg.props && x.leg.props.length) && x.leg.odds < 1.85))) {
                 if (!acc.worstChalk || x.leg.odds < acc.worstChalk.leg.odds) acc.worstChalk = x;
               }
               if (x.maxLead >= 17) acc.earlyPayoutSaves.push(x);
@@ -4529,7 +4927,14 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 
       // Detect Accidental Head-to-Head Collisions (same game, opposing directional sides!)
       const stuByG = new Map(), bruByG = new Map();
-      const dirSide = x => (x.leg.type === 'ml' || x.leg.type === 'spread') ? x.leg.team : null;
+      const dirSide = x => {
+        if (x.leg.type === 'ml' || x.leg.type === 'spread') return x.leg.team;
+        if (x.leg.type === 'combo' && x.leg.parts) {
+          const d = x.leg.parts.find(p => p.type === 'ml' || p.type === 'spread');
+          if (d) return d.team;
+        }
+        return null;
+      };
       for (const x of wk.players.stu.legItems) {
         if (!dirSide(x) || !x.settled) continue;
         if (!stuByG.has(x.leg.gameKey)) stuByG.set(x.leg.gameKey, x);
@@ -5442,6 +5847,8 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         legs: pl.legItems.map(x => {
           const orig = ((WEEK.players && WEEK.players[who] && WEEK.players[who].legs) || WEEK.legs || [])[x.leg.idx] || {};
           const o = { team: x.leg.team, opp: x.leg.opp, line: orig.line != null ? orig.line : '', odds: x.leg.odds };
+          if (orig.lines) o.lines = orig.lines;
+          if (orig.earlyPayout) o.earlyPayout = true;
           if (x.leg.label) o.label = x.leg.label;
           if (orig.props) o.props = orig.props;
           if (x.settled) o.result = x.settled;
@@ -6635,6 +7042,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         </div>`;
       }
       const col = p.who === 'stu' ? 'var(--stu)' : 'var(--bru)';
+      const allUnk = p.bets.length > 0 && p.bets.every(b => b.bet.stakeUnknown);
       const bar = p.legs.map(x => `<i class="${x.status==='win'?'win':x.status==='lose'?'lose':x.status==='open'?'open':x.status==='level'?'level':x.status==='manual'?'manual':''}"></i>`).join('');
       return `<div class="r-side ${p.who}" data-p="${p.who}">
         <div class="r-top">
@@ -6644,9 +7052,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
             <span class="hpill ${p.pill.tone}">${esc(p.pill.text)}</span>
           </div>
           <div class="r-flow">
-            <span><small>STAKE</small>${gbp(p.staked)}</span>
-            <span style="color:${p.banked>0?'var(--win)':'var(--mut)'}"><small>BANKED</small>${gbp(p.banked)}</span>
-            <span style="color:${p.aliveMax>p.staked?col:'var(--dim)'}"><small>MAX</small>${gbpShort(p.aliveMax)}</span>
+            <span><small>STAKE</small>${allUnk ? '—' : gbp(p.staked)}</span>
+            <span style="color:${p.banked>0?'var(--win)':'var(--mut)'}"><small>BANKED</small>${allUnk ? '—' : gbp(p.banked)}</span>
+            <span style="color:${!allUnk && p.aliveMax>p.staked?col:'var(--dim)'}"><small>MAX</small>${allUnk ? '—' : gbpShort(p.aliveMax)}</span>
           </div>
         </div>
         <div class="legbar">${bar}</div>
@@ -6665,8 +7073,10 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       const beam = c != null && c !== 0 ? `<span class="l-beam ${c>0?'pos':'neg'}" style="width:${w.toFixed(1)}%"></span>` : '';
       const bead = c != null ? `<span class="l-bead ${who} ${isRisk?'flip-risk':''}" style="left:${x.toFixed(1)}%"></span>` : '';
       const prop = sp.propCount ? `<button type="button" class="prop-ico ${sp.propTone}" data-prop="${esc(r.key)}">★${sp.propCount}</button>` : '';
+      const pickLbl = sp.main ? tetherCode(sp.main.leg) : 'Props';
+      const pickTip = sp.main ? legShort(sp.main.leg) : (legs.length ? legShort(legs[0].leg) : 'Props');
       return `<div class="lane">
-        <div class="l-pick"><span class="l-tag ${who}">${ini}</span><span class="l-code">${esc(sp.main ? mainCode(sp.main.leg) : 'Props')}</span></div>
+        <div class="l-pick" title="${esc(pickTip)}"><span class="l-tag ${who}">${ini}</span><span class="l-code">${esc(pickLbl)}</span></div>
         <div class="l-track"><div class="l-rail"></div>${beam}${bead}</div>
         <div class="l-end">${prop}<span class="l-val ${mb.tone}">${esc(mb.text)}</span></div>
       </div>`;
@@ -6737,11 +7147,11 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
             ? `★1 ${wN ? '✓' : lN ? '✗' : '?'}`
             : `★${extras.length} ${wN}✓${lN ? ' ' + lN + '✗' : ''}`;
           extraChip = `<button type="button" class="prop-ico ${tone}" data-prop="${esc(r.key)}" title="View all legs &amp; props">${txt}</button>`;
-        } else if (primary && primary.leg.props && primary.leg.props.length) {
-          const ps = primary.leg.props;
-          const wN = ps.filter(p => p._st === 'win').length;
-          const tone = wN === ps.length ? 'win' : (wN === 0 ? 'lose' : 'mix');
-          extraChip = `<button type="button" class="prop-ico ${tone}" data-prop="${esc(r.key)}" title="View props">★${wN}/${ps.length}</button>`;
+        } else if (primary && ((primary.leg.props && primary.leg.props.length) || (primary.leg.type === 'combo' && primary.leg.parts && primary.leg.parts.length))) {
+          const itemsAll = (primary.leg.type === 'combo' && primary.leg.parts ? primary.leg.parts : []).concat(primary.leg.props || []);
+          const wN = itemsAll.filter(p => p._st === 'win').length;
+          const tone = wN === itemsAll.length ? 'win' : (wN === 0 ? 'lose' : 'mix');
+          extraChip = `<button type="button" class="prop-ico ${tone}" data-prop="${esc(r.key)}" title="View builder legs &amp; props">★${wN}/${itemsAll.length}</button>`;
         }
 
         return `<div class="ft-cell ${who} ${st}">
@@ -6801,7 +7211,8 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         const val = sp.main ? (g.state==='pre'?'':mb.text) : (g.state==='pre'?'':(tone==='win'?'✓':tone==='lose'?'✗':'○'));
         const c = tone==='win'?'var(--win)':tone==='lose'?'var(--lose)':tone==='open'?'var(--warn)':'var(--mut)';
         const dot = who === 'stu' ? 'var(--stu)' : 'var(--bru)';
-        return `<span style="color:${c}"><i style="display:inline-block;width:6px;height:6px;border-radius:2px;background:${dot};margin-right:4px"></i>${esc(sp.main?mainCode(sp.main.leg):'Props')} ${val}${sp.propCount?` ★${sp.propCount}`:''}</span>`;
+        const showStar = sp.propCount && !(sp.main && sp.main.leg.type === 'combo' && !(sp.main.leg.props && sp.main.leg.props.length));
+        return `<span style="color:${c}"><i style="display:inline-block;width:6px;height:6px;border-radius:2px;background:${dot};margin-right:4px"></i>${esc(sp.main?mainCode(sp.main.leg):'Props')} ${val}${showStar?` ★${sp.propCount}`:''}</span>`;
       };
       return `<article class="mcard ${nb?'nobet':''}" data-g="${esc(r.key)}">
         <div class="mc-h">
@@ -7025,8 +7436,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       const needIds = new Set(activeGames
         .filter(g => {
           const rec = summaryCache[String(g.id)];
-          if (g.state === 'post') return !(rec && rec.final) && allLegs.some(l => g.teams.some(t => t.ab === l.team));
-          return g.state === 'in' && allLegs.some(l => (l.type === 'team_stat' || (l.props && l.props.length)) && g.teams.some(t => t.ab === l.team));
+          const gk = [g.teams[0].ab, g.teams[1].ab].sort().join('|');
+          if (g.state === 'post') return !(rec && rec.final) && allLegs.some(l => l.gameKey === gk);
+          return g.state === 'in' && allLegs.some(l => (l.type === 'team_stat' || l.earlyPayout || (l.props && l.props.length)) && l.gameKey === gk);
         })
         .map(g => String(g.id)));
       if (openModalState && openModalState.kind === 'game' && lastModel) {
