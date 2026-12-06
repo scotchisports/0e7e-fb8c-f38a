@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261206-1538">
+<meta name="st-build" content="20261206-1600">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2415,6 +2415,62 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   .ft-chev{color:var(--dim);font:700 14px/1 'Inter',sans-serif;transition:transform .12s,color .12s}
   .ft-row:hover .ft-chev{color:var(--txt);transform:translateX(2px)}
 
+  /* ================= PRE-GAME MATCHDAY SLATE TABLE ================= */
+  .pre-bar{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .pre-cd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pre-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px var(--warn)}
+  .pre-kicker{font:800 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--txt)}
+  .pre-sub{font:600 12px/1.2 'Inter',sans-serif;color:var(--mut)}
+  .pre-flts{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .pre-flt{appearance:none;border:1px solid var(--bd);background:var(--card2);color:var(--mut);
+    font:700 11px/1 'JetBrains Mono',monospace;padding:6px 10px;border-radius:999px;cursor:pointer;transition:.14s;white-space:nowrap}
+  .pre-flt:hover{color:var(--txt);border-color:var(--bd-hi)}
+  .pre-flt.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+  .pre-flt.fade.on{background:var(--lose);color:#fff;border-color:var(--lose)}
+  .pre-flt.same.on{background:var(--win);color:#04120c;border-color:var(--win)}
+  .pre-flt.sweat.on{background:var(--warn);color:#090d11;border-color:var(--warn)}
+
+  .pre-tbl{background:var(--card);border:1px solid var(--bd);border-radius:15px;overflow:hidden}
+  .pt-head,.pt-row{display:grid;grid-template-columns:minmax(188px,1.02fr) minmax(195px,1.08fr) minmax(245px,1.38fr) minmax(134px,.72fr);align-items:center;gap:12px;padding:0 16px}
+  .pt-head{padding-top:9px;padding-bottom:9px;background:var(--card2);border-bottom:1px solid var(--bd);
+    font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .pt-wave{padding:7px 16px;background:rgba(148,163,184,.06);border-bottom:1px solid var(--bd);
+    display:flex;align-items:center;justify-content:space-between;
+    font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  .pt-row{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s}
+  .pt-row:last-child{border-bottom:none}
+  .pt-row:hover{background:var(--card2)}
+  .pt-row.nobet{opacity:.42}
+  .pt-row.rel-fade{box-shadow:inset 3px 0 0 var(--lose)}
+  .pt-row.rel-same{box-shadow:inset 3px 0 0 var(--win)}
+  .pt-row.rel-sweat{box-shadow:inset 3px 0 0 var(--warn)}
+  .pt-game{display:flex;align-items:center;gap:8px;min-width:0}
+  .pt-time{font:700 10px/1 'JetBrains Mono',monospace;color:var(--dim);background:var(--card2);border:1px solid var(--bd);
+    padding:4px 6px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+  .pt-match{display:flex;align-items:center;gap:5px;min-width:0}
+  .pt-match .t-logo{width:19px;height:19px;flex-shrink:0}
+  .pt-ab{font:800 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:var(--txt)}
+  .pt-at{font:700 11px/1 'JetBrains Mono',monospace;color:var(--dim)}
+  .pt-cell{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+  .pt-cell.none{opacity:.38}
+  .pt-pick{font:700 13px/1.2 'Inter',sans-serif;color:var(--txt);min-width:0}
+  .pt-odds{font:700 10.5px/1 'JetBrains Mono',monospace;color:var(--dim);padding:3px 5px;border-radius:5px;
+    background:var(--card2);border:1px solid var(--bd);white-space:nowrap;flex-shrink:0}
+  .pt-chip{font:800 9px/1 'JetBrains Mono',monospace;padding:3px 5px;border-radius:5px;letter-spacing:.03em;white-space:nowrap;flex-shrink:0}
+  .pt-chip.bb{background:var(--bru-soft);color:var(--bru);border:1px solid rgba(6,182,212,.28)}
+  .pt-chip.bb.stu{background:var(--stu-soft);color:var(--stu);border-color:rgba(245,158,11,.28)}
+  .pt-chip.ep{background:var(--win-soft);color:var(--win);border:1px solid rgba(16,185,129,.3)}
+  .pt-chip.push{background:var(--warn-soft);color:var(--warn);border:1px solid rgba(245,158,11,.3)}
+  .pt-rel{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  .pt-badge{font:800 9.5px/1 'JetBrains Mono',monospace;padding:4px 8px;border-radius:999px;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase}
+  .pt-badge.fade{background:var(--lose-soft);color:var(--lose);border:1px solid rgba(244,63,94,.38)}
+  .pt-badge.same{background:var(--win-soft);color:var(--win);border:1px solid rgba(16,185,129,.35)}
+  .pt-badge.sweat{background:var(--warn-soft);color:var(--warn);border:1px solid rgba(245,158,11,.38)}
+  .pt-badge.align{background:rgba(16,185,129,.09);color:var(--win);border:1px solid rgba(16,185,129,.22)}
+  .pt-badge.split{background:var(--card2);color:var(--dim);border:1px solid var(--bd)}
+  .pt-row:hover .ft-chev{color:var(--txt);transform:translateX(2px)}
+
   /* Compact Upcoming Mini-Strip (No-bet games dimmed) */
   .mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
   .mcard{background:var(--card);border:1px solid var(--bd);border-radius:11px;padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .14s}
@@ -2536,12 +2592,12 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     .r-mid{border-left:none;border-right:none;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:8px 0}
   }
   @media (max-width:820px){
-    .ft-head{display:none}
-    .ft-row{grid-template-columns:1fr auto;gap:8px 10px;padding:10px 12px}
-    .ft-game{grid-column:1;grid-row:1}
-    .ft-fin{grid-column:2;grid-row:1}
-    .ft-cell.stu{grid-column:1 / -1;grid-row:2}
-    .ft-cell.bruce{grid-column:1 / -1;grid-row:3}
+    .ft-head,.pt-head{display:none}
+    .ft-row,.pt-row{grid-template-columns:1fr auto;gap:8px 10px;padding:10px 12px}
+    .ft-game,.pt-game{grid-column:1;grid-row:1}
+    .ft-fin,.pt-rel{grid-column:2;grid-row:1}
+    .ft-cell.stu,.pt-cell.stu{grid-column:1 / -1;grid-row:2}
+    .ft-cell.bruce,.pt-cell.bruce{grid-column:1 / -1;grid-row:3}
     .ft-who-m{display:inline-grid}
   }
   @media (max-width:720px){
@@ -7022,7 +7078,111 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   }
 
 
-  let lastModel = null, espnOk = null, lastUpdStr = '', sndPopOpen = false;
+  let lastModel = null, espnOk = null, lastUpdStr = '', sndPopOpen = false, preFilter = 'all';
+
+  function isPushLineLeg(leg){
+    if (!leg) return false;
+    if (leg.type === 'combo' && leg.parts) return leg.parts.some(isPushLineLeg);
+    if (leg.type === 'spread' || leg.type === 'total') {
+      const ln = Number(leg.line);
+      return Number.isFinite(ln) && Number.isInteger(ln);
+    }
+    return false;
+  }
+  function isBuilderLeg(leg){
+    if (!leg) return false;
+    return leg.type === 'combo' || leg.type === 'prop' || leg.type === 'both_min' || !!(leg.props && leg.props.length);
+  }
+  function extractScoreConds(items){
+    const out = [];
+    for (const x of (items || [])) {
+      const l = x.leg;
+      if (l.type === 'combo' && l.parts) {
+        for (const p of l.parts) {
+          if (p.type === 'ml' || p.type === 'spread' || p.type === 'total') out.push(p);
+        }
+      } else if (l.type === 'ml' || l.type === 'spread' || l.type === 'total') {
+        out.push(l);
+      }
+    }
+    return out;
+  }
+  function classifyMatchup(stuLegs, bruLegs){
+    const hs = stuLegs && stuLegs.length > 0, hb = bruLegs && bruLegs.length > 0;
+    if (!hs && !hb) return { kind:'none', label:'No bet' };
+    if (hs && !hb) return { kind:'split', label:'Scotchi only' };
+    if (!hs && hb) return { kind:'split', label:'Boet only' };
+    const sc = extractScoreConds(stuLegs), bc = extractScoreConds(bruLegs);
+    // 1. Direct Total Fade (Over vs Under on same game)
+    const sTot = sc.find(c => c.type === 'total'), bTot = bc.find(c => c.type === 'total');
+    if (sTot && bTot && sTot.side !== bTot.side) {
+      const exact = Number(sTot.line) === Number(bTot.line) && stuLegs.length === 1 && bruLegs.length === 1 && stuLegs[0].leg.type === 'total' && bruLegs[0].leg.type === 'total';
+      return { kind:'fade', label: exact ? '⚡ Exact Fade' : '⚡ Total Fade' };
+    }
+    // 2. Direct Directional Fade (opposite teams on ML / Spread)
+    const sDir = sc.find(c => c.type === 'ml' || c.type === 'spread');
+    const bDir = bc.find(c => c.type === 'ml' || c.type === 'spread');
+    if (sDir && bDir && sDir.team !== bDir.team) {
+      return { kind:'fade', label:'⚡ Head-to-Head' };
+    }
+    // 3. Exact Same Pick
+    if (stuLegs.length === 1 && bruLegs.length === 1 && !isBuilderLeg(stuLegs[0].leg) && !isBuilderLeg(bruLegs[0].leg)) {
+      const sl = stuLegs[0].leg, bl = bruLegs[0].leg;
+      if (sl.type === bl.type) {
+        if (sl.type === 'ml' && sl.team === bl.team) return { kind:'same', label:'🤝 Same Pick' };
+        if (sl.type === 'spread' && sl.team === bl.team) {
+          const diff = Math.abs(Number(sl.line) - Number(bl.line));
+          if (diff < 0.001) return { kind:'same', label:'🤝 Same Pick' };
+          return { kind:'sweat', label:`🎯 ${fmtNum(diff)}-pt Gap` };
+        }
+        if (sl.type === 'total' && sl.side === bl.side) {
+          const diff = Math.abs(Number(sl.line) - Number(bl.line));
+          if (diff < 0.001) return { kind:'same', label:'🤝 Same Pick' };
+          return { kind:'sweat', label:`🎯 ${fmtNum(diff)}-pt Gap` };
+        }
+      }
+    }
+    // 4. Same total side or same team spread with line gap (incl. Bet Builders)
+    if (sTot && bTot && sTot.side === bTot.side) {
+      const diff = Math.abs(Number(sTot.line) - Number(bTot.line));
+      return diff < 0.001 ? { kind:'align', label:'✓ Same Total' } : { kind:'sweat', label:`🎯 ${fmtNum(diff)}-pt Gap` };
+    }
+    if (sDir && bDir && sDir.team === bDir.team) {
+      if (sDir.type === 'spread' && bDir.type === 'spread') {
+        const diff = Math.abs(Number(sDir.line) - Number(bDir.line));
+        if (diff >= 0.001) return { kind:'sweat', label:`🎯 ${fmtNum(diff)}-pt Gap` };
+      }
+      return { kind:'align', label:'✓ Same Side' };
+    }
+    return { kind:'split', label:'Split Markets' };
+  }
+  function kickoffCountdown(iso){
+    const ms = new Date(iso) - Date.now();
+    if (!Number.isFinite(ms) || ms <= 60000) return 'Kick-off imminent';
+    const mins = Math.round(ms / 60000);
+    const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    if (d > 0) return `Kick-off in ${d}d ${h}h`;
+    if (h > 0) return `Kick-off in ${h}h ${String(m).padStart(2,'0')}m`;
+    return `Kick-off in ${m}m`;
+  }
+  function kickoffWave(iso){
+    const d = new Date(iso);
+    const wd = d.toLocaleDateString('en-GB', { weekday:'short', timeZone:'Europe/London' });
+    const hr = Number(d.toLocaleTimeString('en-GB', { hour:'2-digit', hour12:false, timeZone:'Europe/London' }));
+    if (wd === 'Sun' && hr < 20) return { key:'sun-early', title:'Sunday Early Slate · 18:00 UK' };
+    if (wd === 'Sun' && hr >= 20) return { key:'sun-late', title:'Sunday Late Slate · 21:05 / 21:25 UK' };
+    if (wd === 'Mon' && hr < 6) return { key:'snf', title:'Sunday Night Football · Mon 01:20 UK' };
+    if (wd === 'Tue' && hr < 6) return { key:'mnf', title:'Monday Night Football · Tue 01:15 UK' };
+    if (wd === 'Fri' && hr < 6) return { key:'tnf', title:'Thursday Night Football' };
+    const tm = d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Europe/London' });
+    return { key:wd + '-' + hr, title:`${wd} ${tm} UK` };
+  }
+  function shortUkTime(iso){
+    const d = new Date(iso);
+    const wd = d.toLocaleDateString('en-GB', { weekday:'short', timeZone:'Europe/London' });
+    const tm = d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Europe/London' });
+    return wd === 'Sun' ? tm : `${wd} ${tm}`;
+  }
 
   function render(games){
     const m = evaluate(games);
@@ -7234,6 +7394,123 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     const allBetFinal = betGames.length > 0 && betGames.every(r => r.game.state === 'post');
     const scoutBadge = scoutState.stage === 'playoffs' ? (PLAYOFF_LABELS[scoutState.week] || 'PO') : ('W' + scoutState.week);
 
+    const renderPreGameSlate = () => {
+      const up = m.upcomingGames;
+      const rows = up.map(r => {
+        const rel = classifyMatchup(r.stuLegs, r.bruLegs);
+        const hasBB = r.stuLegs.some(x => isBuilderLeg(x.leg)) || r.bruLegs.some(x => isBuilderLeg(x.leg));
+        const hasPush = r.stuLegs.some(x => isPushLineLeg(x.leg)) || r.bruLegs.some(x => isPushLineLeg(x.leg));
+        return { r, rel, hasBB, hasPush };
+      });
+      const nFade = rows.filter(x => x.rel.kind === 'fade').length;
+      const nSame = rows.filter(x => x.rel.kind === 'same' || x.rel.kind === 'align').length;
+      const nSweat = rows.filter(x => x.rel.kind === 'sweat').length;
+      const nBB = rows.filter(x => x.hasBB).length;
+      const nPush = rows.filter(x => x.hasPush).length;
+
+      const vis = rows.filter(x => {
+        if (preFilter === 'fade') return x.rel.kind === 'fade';
+        if (preFilter === 'same') return x.rel.kind === 'same' || x.rel.kind === 'align';
+        if (preFilter === 'sweat') return x.rel.kind === 'sweat';
+        if (preFilter === 'bb') return x.hasBB;
+        if (preFilter === 'push') return x.hasPush;
+        return true;
+      });
+
+      const fmtPickText = leg => {
+        if (leg.label) return leg.label.replace(/^BB:\s*/i, '').replace(/\s*\(EP\)/i, '');
+        if (leg.type === 'total') return `${leg.side==='over'?'Over':'Under'} ${fmtNum(leg.line)}`;
+        return mainCode(leg);
+      };
+      const preCell = (who, legs) => {
+        const ini = who === 'stu' ? 'S' : 'B';
+        if (!legs || !legs.length) {
+          return `<div class="pt-cell ${who} none"><span class="ft-who-m ${who}">${ini}</span><span class="pt-pick" style="color:var(--dim);font-weight:600">No bet</span></div>`;
+        }
+        const sp = splitLegs(legs);
+        const primary = sp.main || legs[0];
+        const lg = primary.leg;
+        const extras = legs.length - 1;
+        const bbTag = isBuilderLeg(lg) ? `<span class="pt-chip bb ${who}">BB</span>` : '';
+        const epTag = lg.earlyPayout ? `<span class="pt-chip ep" title="bet365 17-pt Early Payout">⚡EP</span>` : '';
+        const pushTag = isPushLineLeg(lg) ? `<span class="pt-chip push" title="Integer line — exact score pushes">PUSH</span>` : '';
+        const oddsTag = lg.odds != null ? `<span class="pt-odds">@${lg.odds.toFixed(2)}</span>` : '';
+        const moreTag = extras > 0 ? `<span class="pt-chip bb ${who}">+${extras}</span>` : '';
+        return `<div class="pt-cell ${who}">
+          <span class="ft-who-m ${who}">${ini}</span>
+          ${bbTag}<span class="pt-pick">${esc(fmtPickText(lg))}</span>${oddsTag}${epTag}${pushTag}${moreTag}
+        </div>`;
+      };
+
+      // Group visible games by kick-off wave
+      const groups = [];
+      for (const item of vis) {
+        const wv = kickoffWave(item.r.game.date);
+        let grp = groups.find(g => g.key === wv.key);
+        if (!grp) { grp = { key: wv.key, title: wv.title, items: [] }; groups.push(grp); }
+        grp.items.push(item);
+      }
+
+      const bodyHtml = groups.length ? groups.map(grp => `
+        <div class="pt-wave"><span>${esc(grp.title)}</span><span>${grp.items.length} ${grp.items.length===1?'game':'games'}</span></div>
+        ${grp.items.map(({ r, rel }) => {
+          const g = r.game, aw = g.teams[0], ho = g.teams[1], nb = !r.hasStu && !r.hasBru;
+          const relCls = rel.kind === 'fade' ? 'rel-fade' : (rel.kind === 'same' ? 'rel-same' : (rel.kind === 'sweat' ? 'rel-sweat' : ''));
+          return `<div class="pt-row ${nb?'nobet':''} ${relCls}" data-g="${esc(r.key)}">
+            <div class="pt-game">
+              <span class="pt-time">${esc(shortUkTime(g.date))}</span>
+              <div class="pt-match">
+                ${logoImg(aw)}<span class="pt-ab">${esc(aw.ab)}</span>
+                <span class="pt-at">@</span>
+                <span class="pt-ab">${esc(ho.ab)}</span>${logoImg(ho)}
+              </div>
+            </div>
+            ${preCell('stu', r.stuLegs)}
+            ${preCell('bruce', r.bruLegs)}
+            <div class="pt-rel"><span class="pt-badge ${rel.kind}">${esc(rel.label)}</span><span class="ft-chev">›</span></div>
+          </div>`;
+        }).join('')}
+      `).join('') : `<div style="padding:20px;text-align:center;color:var(--dim);font-size:13px">No games match this filter.</div>`;
+
+      const firstG = up[0].game;
+      const sameTimeCount = up.filter(x => x.game.date === firstG.date).length;
+      const cdTxt = kickoffCountdown(firstG.date);
+      const nextTxt = sameTimeCount > 1
+        ? `${sameTimeCount} games at ${clockMini(firstG)} UK`
+        : `${firstG.teams[0].ab} @ ${firstG.teams[1].ab} (${clockMini(firstG)} UK)`;
+      return `
+        <div class="sec-h" style="justify-content:space-between">
+          <span style="display:inline-flex;align-items:center;gap:8px"><span class="dot" style="background:var(--warn)"></span>Pre-Game Slate · ${up.length}</span>
+          <span style="font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.75">Tap any game for props &amp; money on the line</span>
+        </div>
+        <section class="pre-bar">
+          <div class="pre-cd">
+            <span class="pre-dot"></span>
+            <span class="pre-kicker">${esc(cdTxt)}</span>
+            <span class="pre-sub">${esc(nextTxt)}</span>
+          </div>
+          <div class="pre-flts">
+            <button type="button" class="pre-flt ${preFilter==='all'?'on':''}" data-preflt="all">All (${rows.length})</button>
+            ${nFade ? `<button type="button" class="pre-flt fade ${preFilter==='fade'?'on':''}" data-preflt="fade">⚡ Fades (${nFade})</button>` : ''}
+            ${nSame ? `<button type="button" class="pre-flt same ${preFilter==='same'?'on':''}" data-preflt="same">🤝 Same (${nSame})</button>` : ''}
+            ${nSweat ? `<button type="button" class="pre-flt sweat ${preFilter==='sweat'?'on':''}" data-preflt="sweat">🎯 Line Gaps (${nSweat})</button>` : ''}
+            ${nBB ? `<button type="button" class="pre-flt ${preFilter==='bb'?'on':''}" data-preflt="bb">★ Builders (${nBB})</button>` : ''}
+            ${nPush ? `<button type="button" class="pre-flt sweat ${preFilter==='push'?'on':''}" data-preflt="push">Push Lines (${nPush})</button>` : ''}
+          </div>
+        </section>
+        <section class="pre-tbl">
+          <div class="pt-head">
+            <span>Game</span>
+            <span class="ft-h-pl"><i style="background:var(--stu)"></i>${esc(s.name)}</span>
+            <span class="ft-h-pl"><i style="background:var(--bru)"></i>${esc(b.name)}</span>
+            <span style="text-align:right">Matchup</span>
+          </div>
+          ${bodyHtml}
+        </section>
+      `;
+    };
+
+    const showPreTable = m.liveGames.length === 0 && m.upcomingGames.length > 0;
     const liveBodyHtml = `
       <section class="ribbon">
         ${wing(s)}
@@ -7244,13 +7521,17 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         ${wing(b)}
       </section>
 
-      <div class="sec-h"><span class="dot" style="${m.liveGames.length?'':'background:var(--dim)'}"></span>Live · ${m.liveGames.length}${whCount ? `<span class="wh-pill">WITCHING HOUR · ${whCount}</span>` : ''}</div>
-      ${m.liveGames.length
-        ? `<section class="live-grid">${m.liveGames.map(liveCard).join('')}</section>`
-        : `<div class="empty-live"><span><strong>No games live right now</strong>${m.upcomingGames[0] ? ` · Next kick-off ${esc(clockMini(m.upcomingGames[0].game))}: ${esc(m.upcomingGames[0].game.teams[0].ab)} @ ${esc(m.upcomingGames[0].game.teams[1].ab)}` : ''}</span></div>`}
+      ${showPreTable
+        ? renderPreGameSlate()
+        : `
+          <div class="sec-h"><span class="dot" style="${m.liveGames.length?'':'background:var(--dim)'}"></span>Live · ${m.liveGames.length}${whCount ? `<span class="wh-pill">WITCHING HOUR · ${whCount}</span>` : ''}</div>
+          ${m.liveGames.length
+            ? `<section class="live-grid">${m.liveGames.map(liveCard).join('')}</section>`
+            : `<div class="empty-live"><span><strong>All Week ${WEEK.espn_week||13} games are final</strong> · Open <strong>Debrief</strong> above for full post-mortem &amp; roasts.</span></div>`}
+        `}
 
       ${m.finalGames.length ? `<div class="sec-h" style="justify-content:space-between"><span>Finished · ${m.finalGames.length}</span><span style="font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.75">Click any game for swing recap</span></div><section class="fin-tbl"><div class="ft-head"><span>Game</span><span class="ft-h-pl"><i style="background:var(--stu)"></i>${esc(s.name)}</span><span class="ft-h-pl"><i style="background:var(--bru)"></i>${esc(b.name)}</span><span style="text-align:right">Finish</span></div>${m.finalGames.map(finishedRow).join('')}</section>` : ''}
-      ${m.upcomingGames.length ? `<div class="sec-h">Upcoming · ${m.upcomingGames.length}</div><section class="mini-grid">${m.upcomingGames.map(miniCard).join('')}</section>` : ''}
+      ${!showPreTable && m.upcomingGames.length ? `<div class="sec-h">Upcoming · ${m.upcomingGames.length}</div><section class="mini-grid">${m.upcomingGames.map(miniCard).join('')}</section>` : ''}
     `;
 
     const viewBodyHtml = activeView === 'debrief'
@@ -7321,6 +7602,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     document.querySelectorAll('[data-p]').forEach(el => el.onclick = () => openPlayerPopup(m, el.dataset.p));
     document.querySelectorAll('[data-prop]').forEach(el => el.onclick = e => { e.stopPropagation(); openGamePopup(m, el.dataset.prop, 'bets'); });
     document.querySelectorAll('[data-g]').forEach(el => el.onclick = () => openGamePopup(m, el.dataset.g));
+    document.querySelectorAll('[data-preflt]').forEach(el => el.onclick = () => { preFilter = el.dataset.preflt; render(activeGames); });
     bindViewEvents(m);
 
     // Seamlessly refresh any currently open Game or Brother popup when 30s poll ticks!
