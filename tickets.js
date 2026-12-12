@@ -236,5 +236,5 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     nav.onclick=e=>{const button=e.target.closest('button');if(button){selected=button.dataset.filter;apply()}};
     apply();
   }
-  return { summary, breakdown, slip, bind, finalNote };
+  return { summary, breakdown, slip, bind, finalNote, state, pick };
 }

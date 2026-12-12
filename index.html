@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261212-1411">
+<meta name="st-build" content="20261212-1530">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2549,7 +2549,8 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 
 </style>
 <link rel="stylesheet" href="sports.css?v=1">
-<script src="tickets.js?v=1"></script>
+<link rel="stylesheet" href="reactions.css?v=1">
+<script src="tickets.js?v=2"></script>
 </head>
 <body class="ss-ticket nfl">
 <header class="ss-mast"><div class="ss-inner">
@@ -2561,6 +2562,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 <div class="wrap" id="app"></div>
 <div class="mbg" id="mbg"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
+<script src="reactions.js?v=1"></script>
 <script>
 (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -7273,6 +7275,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         render(activeGames);
       }
       liveSynced = true;
+      window.ticketReactions?.update(lastModel, tickets);
       if (++pollTicks % 6 === 0) checkBuild();
     } catch (e) {
       espnOk = false;
