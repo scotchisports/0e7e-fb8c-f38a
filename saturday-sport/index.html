@@ -6,172 +6,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
-<meta name="theme-color" content="#090d11">
+<meta name="theme-color" content="#0a0d11">
 <title>LIVE SPORT · 12–18 DEC 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('st_theme')||'dark'}catch(e){}</script>
-<style>
-  :root{
-    --bg:#090d11; --bg-elev:#0d131b; --card:#10161e; --card2:#151d28; --card3:#1a2433; --bd:rgba(255,255,255,.08); --bd-hi:rgba(255,255,255,.22);
-    --txt:#f8fafc; --mut:#94a3b8; --dim:#64748b; --track:rgba(255,255,255,.09);
-    --stu:#f59e0b; --stu-soft:rgba(245,158,11,.15); --stu-bd:rgba(245,158,11,.4);
-    --bru:#06b6d4; --bru-soft:rgba(6,182,212,.15); --bru-bd:rgba(6,182,212,.4);
-    --win:#10b981; --win-soft:rgba(16,185,129,.16); --win-bd:rgba(16,185,129,.42);
-    --lose:#f43f5e; --lose-soft:rgba(244,63,94,.16); --lose-bd:rgba(244,63,94,.42);
-    --warn:#f59e0b; --warn-soft:rgba(245,158,11,.16); --warn-bd:rgba(245,158,11,.42);
-  }
-  html[data-theme="light"]{
-    --bg:#f3f5f8; --bg-elev:#e8edf4; --card:#ffffff; --card2:#f8fafc; --card3:#eef2f7; --bd:rgba(15,23,42,.09); --bd-hi:rgba(15,23,42,.24);
-    --txt:#0f172a; --mut:#475569; --dim:#94a3b8; --track:rgba(15,23,42,.09);
-    --stu:#d97706; --stu-soft:rgba(217,119,6,.12); --stu-bd:rgba(217,119,6,.38);
-    --bru:#0284c7; --bru-soft:rgba(2,132,199,.12); --bru-bd:rgba(2,132,199,.38);
-    --win:#059669; --win-soft:rgba(5,150,105,.12); --win-bd:rgba(5,150,105,.38);
-    --lose:#dc2626; --lose-soft:rgba(220,38,38,.12); --lose-bd:rgba(220,38,38,.38);
-    --warn:#d97706; --warn-soft:rgba(217,119,6,.12); --warn-bd:rgba(217,119,6,.38);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;transition:background .18s,color .18s}
-  a{color:inherit}
-  .wrap{max-width:1180px;margin:0 auto;padding:16px 22px 48px}
-
-  /* Header Bar */
-  .hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .ldot{width:8px;height:8px;border-radius:50%;background:var(--win);box-shadow:0 0 10px var(--win);flex-shrink:0}
-  .title{font:800 22px/1 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
-  .status-txt{font:600 11px/1 'JetBrains Mono',monospace;color:var(--dim)}
-  .tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .tbtn{appearance:none;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;
-    border:1px solid var(--bd);background:var(--card);color:var(--txt);text-decoration:none;
-    font:600 12px/1 'Inter',sans-serif;cursor:pointer;transition:.14s}
-  .tbtn:hover{border-color:var(--bd-hi);background:var(--card2)}
-
-  /* Sport jump nav (matches Sunday Ticket view switcher) */
-  .view-nav{display:flex;align-items:center;gap:3px;padding:3px;border-radius:11px;margin-bottom:14px;
-    background:var(--card);border:1px solid var(--bd);flex-wrap:wrap;width:fit-content;max-width:100%}
-  .vtab{appearance:none;border:none;background:transparent;color:var(--mut);text-decoration:none;
-    font:700 12px/1 'Inter',sans-serif;padding:7px 12px;border-radius:8px;cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;transition:.14s;white-space:nowrap}
-  .vtab:hover{color:var(--txt);background:var(--card2)}
-  .vtab.on{background:var(--txt);color:var(--bg)}
-  .vtab .vbadge{font:800 9px/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:999px;
-    background:var(--stu-soft);color:var(--stu);letter-spacing:.04em}
-
-  /* Headline strip */
-  .strip{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 16px;margin-bottom:6px}
-  .strip-h{font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
-  .hl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .hl{background:var(--card2);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-decoration:none;transition:border-color .14s}
-  .hl:hover{border-color:var(--bd-hi)}
-  .hl.stu{box-shadow:inset 3px 0 0 var(--stu)}
-  .hl-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .hl-time{font:700 10px/1 'JetBrains Mono',monospace;color:var(--dim);background:var(--card);border:1px solid var(--bd);padding:4px 6px;border-radius:6px;white-space:nowrap}
-  .hl-comp{font:700 9.5px/1 'JetBrains Mono',monospace;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
-  .hl-match{font:800 17px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}
-  .hl-tv{font:600 11px/1.3 'Inter',sans-serif;color:var(--mut)}
-
-  /* Section Headings */
-  .sec{scroll-margin-top:12px}
-  .sec-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:20px 0 11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .sec-h .dot{width:7px;height:7px;border-radius:50%;background:var(--win)}
-  .sec-h .cnt{font:700 10px/1 'JetBrains Mono',monospace;color:var(--dim);letter-spacing:.04em}
-
-  /* Tables */
-  .tbl{background:var(--card);border:1px solid var(--bd);border-radius:15px;overflow:hidden}
-  .t-head,.t-row{display:grid;grid-template-columns:96px minmax(170px,.8fr) minmax(240px,1.5fr) minmax(200px,1fr);align-items:center;gap:12px;padding:0 16px}
-  .t-head{padding-top:9px;padding-bottom:9px;background:var(--card2);border-bottom:1px solid var(--bd);
-    font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
-  .t-wave{padding:7px 16px;background:rgba(148,163,184,.06);border-bottom:1px solid var(--bd);
-    font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
-  .t-row{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--bd);transition:background .12s}
-  .t-row:last-child{border-bottom:none}
-  .t-row:hover{background:var(--card2)}
-  .t-row.stu{box-shadow:inset 3px 0 0 var(--stu)}
-  .t-row.off{opacity:.62}
-  .t-time{justify-self:start;font:700 11px/1 'JetBrains Mono',monospace;color:var(--txt);background:var(--card2);border:1px solid var(--bd);
-    padding:4px 7px;border-radius:6px;white-space:nowrap}
-  .t-comp{font:700 11.5px/1.3 'Inter',sans-serif;color:var(--mut)}
-  .t-match{font:800 16px/1.15 'Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:var(--txt);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .t-match.small{font-size:15px}
-  .t-tv{display:flex;gap:5px;flex-wrap:wrap}
-  .tv{font:700 10.5px/1 'JetBrains Mono',monospace;color:var(--mut);padding:4px 7px;border-radius:6px;background:var(--card2);border:1px solid var(--bd);white-space:nowrap}
-  .tv.none{background:var(--lose-soft);color:var(--lose);border-color:rgba(244,63,94,.35)}
-  .pill{font:800 9px/1 'JetBrains Mono',monospace;padding:3px 7px;border-radius:999px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
-    background:var(--stu-soft);color:var(--stu);border:1px solid var(--stu-bd)}
-  .pill.top{background:var(--win-soft);color:var(--win);border-color:var(--win-bd)}
-
-  /* Tomorrow callout */
-  .callout{margin-top:10px;background:linear-gradient(135deg,var(--stu-soft),rgba(245,158,11,.04));border:1px solid var(--stu-bd);border-radius:14px;padding:12px 16px;
-    display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .co-k{font:800 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--stu);white-space:nowrap}
-  .co-time{font:700 11px/1 'JetBrains Mono',monospace;color:var(--txt);background:var(--card);border:1px solid var(--bd);padding:4px 7px;border-radius:6px;white-space:nowrap}
-  .co-match{font:800 18px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .co-note{flex-basis:100%;font:500 12px/1.45 'Inter',sans-serif;color:var(--mut)}
-
-  .foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
-    font:600 11px/1.5 'JetBrains Mono',monospace;color:var(--dim)}
-  .foot a{color:var(--mut)}
-
-  @media (max-width:900px){ .hl-grid{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:820px){
-    .t-head{display:none}
-    .t-row{grid-template-columns:auto 1fr;gap:6px 10px;padding:10px 12px}
-    .t-time{grid-column:1;grid-row:1}
-    .t-comp{grid-column:2;grid-row:1;align-self:center}
-    .t-match{grid-column:1 / -1;grid-row:2}
-    .t-tv{grid-column:1 / -1;grid-row:3}
-  }
-  @media (max-width:720px){ .wrap{padding:12px 12px 40px} }
-  @media (max-width:480px){ .hl-grid{grid-template-columns:1fr} .title{font-size:20px} }
-
-  /* Day tabs (7-day schedule) */
-  .day-nav{display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;margin-bottom:12px;
-    background:var(--card);border:1px solid var(--bd);flex-wrap:wrap;width:fit-content;max-width:100%}
-  .dtab{appearance:none;border:none;background:transparent;color:var(--mut);
-    font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:8px 13px;border-radius:9px;cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;transition:.14s;white-space:nowrap}
-  .dtab:hover{color:var(--txt);background:var(--card2)}
-  .dtab.on{background:var(--txt);color:var(--bg)}
-  .dtab .vbadge{font:800 9px/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:999px;background:var(--win-soft);color:var(--win);letter-spacing:.04em}
-  .dtab.on .vbadge{background:var(--win);color:#04120c}
-  .day-panel[hidden]{display:none}
-  .day-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 2px 10px}
-  .day-t{font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
-  .day-c{font:600 11px/1 'JetBrains Mono',monospace;color:var(--dim)}
-  .legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 12px;font:600 11px/1.3 'Inter',sans-serif;color:var(--mut)}
-  .empty{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;color:var(--mut);font-size:13px}
-  /* Favourite-team hero cards (per day) */
-  .strip{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 16px;margin-bottom:14px}
-  .strip-h{font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-  .hl-grid.n1{grid-template-columns:minmax(0,360px)}
-  .hl-grid.n2{grid-template-columns:repeat(2,1fr)}
-  .hl-grid.n3{grid-template-columns:repeat(3,1fr)}
-  .hl .pill{align-self:flex-start}
-  .hl-tv.none{color:var(--lose)}
-  .hl.next{border-style:dashed}
-  @media (max-width:900px){ .hl-grid.n3,.hl-grid.n2,.hl-grid.n1{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:480px){ .hl-grid.n3,.hl-grid.n2,.hl-grid.n1{grid-template-columns:1fr} }
-</style>
+<link rel="stylesheet" href="./guide.css">
+<script defer src="./guide.js"></script>
 </head>
 <body>
-<div class="wrap">
-
-  <header class="hdr">
+<a class="skip" href="#schedule">Skip to schedule</a>
+<header class="mast">
+  <div class="wrap hdr">
     <div class="brand">
-      <span class="ldot"></span>
-      <span class="title">Live Sport on UK TV</span>
-      <span class="status-txt">SAT 12 – FRI 18 DEC 2026 · ALL TIMES GMT (UK)</span>
+      <svg aria-hidden="true" viewBox="0 0 40 32" fill="currentColor"><path d="M0 30 12 2h7L7 30zm11 0L23 2h7L18 30zm11 0L34 2h6L28 30z"/></svg>
+      <span class="wordmark">Live Sport</span><span class="edition">UK TV</span>
     </div>
+    <nav aria-label="More sport" class="tickets">
+      <a href="https://scotchisports.github.io/0e7e-fb8c-f38a/"><span data-icon="nfl"></span>Sunday Ticket<span data-icon="external"></span></a>
+      <a href="https://scotchisports.github.io/7f0b-b703-1766/"><span data-icon="football"></span>Football Ticket<span data-icon="external"></span></a>
+    </nav>
     <div class="tools">
-      <a class="tbtn" href="https://scotchisports.github.io/0e7e-fb8c-f38a/">🏈 Sunday Ticket</a>
-      <a class="tbtn" href="https://scotchisports.github.io/7f0b-b703-1766/">⚽ Football Ticket</a>
-      <button class="tbtn" id="themeBtn" type="button">☀ Light</button>
+      <button id="showList" aria-haspopup="dialog"><span data-icon="bookmark"></span>Watchlist<span id="listCount">0</span></button>
+      <button id="themeBtn" aria-label="Switch theme"><span data-icon="sun"></span></button>
     </div>
-  </header>
-
+  </div>
+</header>
+<main class="wrap">
+  <div class="headline">
+    <h1 id="dateHeading">Live Sport on UK TV</h1>
+    <div class="timing">
+      <span class="range"><span data-icon="calendar"></span><span id="week"></span></span>
+      <span class="clock"><span data-icon="clock"></span><time id="ukTime"></time></span>
+    </div>
+  </div>
+  <!-- DAILY REFRESH START
+    Keep the header, guide.css, guide.js, sports.webp and the dialogs below.
+    Update the title, day buttons, legend, seven day panels and source below as usual.
+    Preserve the day, sport, row and .hl card classes. Use full English dates in
+    .day-t, 24-hour UK times, .stu on favourites, and data-goto-day on .next links.
+    Counts, Today, links to individual fixtures and saved picks are derived at runtime.
+  -->
   <div class="day-nav" role="tablist" aria-label="Choose day">
     <button class="dtab on" type="button" data-day="sat12">Sat 12 <span class="vbadge">TODAY</span></button>
     <button class="dtab" type="button" data-day="sun13">Sun 13</button>
@@ -814,38 +690,25 @@
     <span>Source: <a href="https://www.wheresthematch.com/" rel="noopener">WherestheMatch</a> · schedules checked Sat 12 Dec 2026</span>
     <span>Men's sport only · All times GMT (UK)</span>
   </footer>
-</div>
-<script>
-(function(){
-  var root=document.documentElement, btn=document.getElementById('themeBtn');
-  function label(){ btn.textContent = root.dataset.theme==='dark' ? '☀ Light' : '☾ Dark'; }
-  label();
-  btn.onclick=function(){ root.dataset.theme = root.dataset.theme==='dark' ? 'light' : 'dark'; try{localStorage.setItem('st_theme',root.dataset.theme)}catch(e){} label(); };
-  var dtabs=[].slice.call(document.querySelectorAll('.dtab'));
-  var panels=[].slice.call(document.querySelectorAll('.day-panel'));
-  function show(day, push){
-    dtabs.forEach(function(t){ t.classList.toggle('on', t.dataset.day===day); });
-    panels.forEach(function(p){ p.hidden = p.dataset.day!==day; });
-    if(push){ try{ history.replaceState(null,'','#'+day); }catch(e){} }
-  }
-  dtabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.day, true); window.scrollTo({top:0}); }); });
-  var h=(location.hash||'').replace('#','');
-  if(dtabs.some(function(t){ return t.dataset.day===h; })) show(h,false);
-  document.querySelectorAll('[data-goto-day]').forEach(function(a){
-    a.addEventListener('click', function(e){
-      e.preventDefault();
-      var t=dtabs.filter(function(x){ return x.dataset.day===a.dataset.gotoDay; })[0];
-      if(t) t.click();
-      var el=document.querySelector(a.getAttribute('href'));
-      if(el) setTimeout(function(){ el.scrollIntoView({behavior:'smooth'}); }, 30);
-    });
-  });
-  document.querySelectorAll('.vtab').forEach(function(a){
-    a.addEventListener('click', function(){
-      var nav=a.parentNode; [].slice.call(nav.querySelectorAll('.vtab')).forEach(function(x){ x.classList.remove('on'); }); a.classList.add('on');
-    });
-  });
-})();
-</script>
+  <!-- DAILY REFRESH END -->
+</main>
+<button id="toTop" aria-label="Back to top" title="Back to top" hidden><span data-icon="up"></span></button>
+<dialog id="teams" aria-labelledby="teamTitle">
+  <div class="dialog-h"><h2 id="teamTitle">Our teams</h2><button class="close" aria-label="Close teams"><span data-icon="x"></span></button></div>
+  <div id="teamList"></div>
+</dialog>
+<dialog id="watchlist" aria-labelledby="listTitle">
+  <div class="dialog-h"><h2 id="listTitle">My watchlist</h2><button class="close" aria-label="Close watchlist"><span data-icon="x"></span></button></div>
+  <p id="listHint"></p>
+  <div id="saved"></div>
+  <div class="dialog-f">
+    <button id="addTeams" class="primary">Add this week’s favourites</button>
+    <button id="share" class="primary"><span data-icon="share"></span>Share with family</button>
+    <button id="copy" class="secondary"><span data-icon="copy"></span>Copy list</button>
+    <textarea id="copyText" readonly hidden aria-label="Copy the watchlist text"></textarea>
+    <div id="feedback" role="status"></div>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
 </body>
 </html>
