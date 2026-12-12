@@ -23,20 +23,20 @@ NOW = datetime.now(UK)
 DAYS = [NOW.date() + timedelta(days=i) for i in range(8)]
 SPORTS = ('football', 'rugby', 'cricket', 'nfl', 'golf', 'tennis')
 EXCLUDE = re.compile(r"\b(women\w*|ladies|girls|WTA|LPGA|SWPL\d*|WBBL|WTGL|female|frauen)\b", re.I)
-DOMESTIC = re.compile(
-    r"^(?:Premier League(?: 2| International Cup)?|U\d+ Premier League|Championship|League (?:One|Two)|"
-    r"National League(?: North| South)?|Southern (?:Premier )?League(?: South| Central)?|"
-    r"Northern Premier League|Isthmian League|Highland League|Lowland League|"
-    r"FA (?:Youth Cup|Cup|Trophy|Vase|Community Shield)|Community Shield|Carabao Cup|"
-    r"EFL (?:Trophy|Cup)|League Cup|Scottish (?:Premiership|Championship|League (?:One|Two|Cup)|"
-    r"Cup|Challenge Cup|FA Cup|Lowland League|Highland League|Junior Cup)|SPFL Trust Trophy|"
-    r"UEFA (?:Champions League|Europa League|Conference League|Europa Conference League|Super Cup))"
-    r"(?:$| [·–-] | (?:Final|Play-Off|Qualifying|Qualifiers))", re.I)
+# Match competition names, never the division of the clubs taking part in a cup.
+LEAGUES = {'Premier League', 'Scottish Premiership'}
+CUPS = {
+    'FA Cup', 'FA Trophy', 'FA Vase', 'FA Youth Cup', 'Community Shield', 'FA Community Shield',
+    'Carabao Cup', 'EFL Cup', 'League Cup', 'EFL Trophy', 'Premier League International Cup',
+    'Scottish Cup', 'Scottish FA Cup', 'Scottish League Cup', 'Scottish Challenge Cup',
+    'Scottish Junior Cup', 'SPFL Trust Trophy', 'Scottish Youth Cup', 'Scottish FA Youth Cup',
+    'UEFA Super Cup', 'UEFA Champions League', 'UEFA Europa League', 'UEFA Conference League',
+}
 ALIASES = {
     'Premier Sports Cup': 'Scottish League Cup', 'KDM Evolution Trophy': 'Scottish Challenge Cup',
-    'Scottish League 1': 'Scottish League One', 'Scottish League 2': 'Scottish League Two',
-    'EFL Championship': 'Championship', 'EFL League One': 'League One', 'EFL League Two': 'League Two',
-    'Sky Bet Championship': 'Championship', 'Sky Bet League One': 'League One', 'Sky Bet League Two': 'League Two',
+    'English Premier League': 'Premier League', 'Scottish Premier League': 'Scottish Premiership',
+    'EFL Cup': 'Carabao Cup', 'League Cup': 'Carabao Cup', 'Scottish FA Cup': 'Scottish Cup',
+    'Scottish Gas Scottish Cup': 'Scottish Cup', 'Vertu Trophy': 'EFL Trophy',
     'Emirates FA Cup': 'FA Cup', 'William Hill Premiership': 'Scottish Premiership',
     'SPFL Premiership': 'Scottish Premiership', 'Premier Sports League Cup': 'Scottish League Cup',
     'Champions League': 'UEFA Champions League', 'Europa League': 'UEFA Europa League',
@@ -57,15 +57,19 @@ CLUBS = {
 
 
 def competition(label):
-    name, _, stage = label.partition('\xa0')
-    name = name.removeprefix('The ').strip()
-    return ALIASES.get(name, name) + (' · ' + stage.strip() if stage.strip() else '')
+    label = clean(label.replace('\xa0', ' · ')).removeprefix('The ')
+    parts = re.split(r' [·–-] | (?=(?:Final|Semi[- ]?Final|Quarter[- ]?Final|Qualifying|Qualifiers)\b)',
+                     label, maxsplit=1, flags=re.I)
+    parts[0] = ALIASES.get(parts[0], parts[0])
+    return ' · '.join(parts)
 
 
 def included(comp, name):
     if EXCLUDE.search(comp + ' ' + name):
         return False
-    return DOMESTIC.match(comp) or any(side in ('England', 'Scotland') for side in name.split(' v '))
+    title = competition(comp).split(' · ')[0]
+    return (title in LEAGUES or title in CUPS or
+            any(side in ('England', 'Scotland') for side in name.split(' v ')))
 
 
 def clean(s):
@@ -276,7 +280,8 @@ def key(item):
 
 def generate(previous):
     retained = {key(x): x for x in previous['events'] if date.fromisoformat(x['date']) in DAYS
-                and 'FloSports' not in x['channels']}
+                and 'FloSports' not in x['channels']
+                and (x['sport'] != 'football' or included(x['comp'], x['name']))}
     results = {}
     warnings = []
 
@@ -326,7 +331,7 @@ def generate(previous):
                 item['channels'] = list(dict.fromkeys(item['channels'] + results[k]['channels']))
         results[k] = item
 
-    if not any(x['sport'] == 'football' for x in results.values()):
+    if not any(x['sport'] == 'football' for x in results.values()) and any('football' in w.lower() for w in warnings):
         raise RuntimeError('Missing football schedule. Keeping the previous feed.')
     for k, old in retained.items():
         if k not in results:
