@@ -7,35 +7,28 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
 <meta name="theme-color" content="#0a0d11">
-<title>Live Sport · Seven days on UK TV</title>
+<title>Scotchy Sports · 7-Day Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('st_theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="./guide.css?v=3">
-<script defer src="./guide.js?v=3"></script>
+<script defer src="./guide.js?v=4"></script>
+<link rel="stylesheet" href="../sports.css?v=1">
 </head>
 <body>
 <a class="skip" href="#schedule">Skip to schedule</a>
-<header class="mast">
-  <div class="wrap hdr">
-    <div class="brand">
-      <svg aria-hidden="true" viewBox="0 0 40 32" fill="currentColor"><path d="M0 30 12 2h7L7 30zm11 0L23 2h7L18 30zm11 0L34 2h6L28 30z"/></svg>
-      <span class="wordmark">Live Sport</span><span class="edition">UK TV</span>
-    </div>
-    <nav aria-label="More sport" class="tickets">
-      <a href="https://scotchisports.github.io/0e7e-fb8c-f38a/"><span data-icon="nfl"></span>Sunday Ticket<span data-icon="external"></span></a>
-      <a href="https://scotchisports.github.io/7f0b-b703-1766/"><span data-icon="football"></span>Football Ticket<span data-icon="external"></span></a>
-    </nav>
-    <div class="tools">
+<header class="ss-mast"><div class="ss-inner">
+  <a class="ss-word" href="https://scotchisports.github.io/0e7e-fb8c-f38a/saturday-sport/" aria-label="Scotchy Sports home"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M0 30 12 2h7L7 30zm11 0L23 2h7L18 30zm11 0L34 2h6L28 30z"/></svg>Scotchy Sports</a>
+  <nav aria-label="Scotchy Sports"><a href="https://scotchisports.github.io/0e7e-fb8c-f38a/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C1 9 9 1 21 3c2 12-6 20-18 18ZM5 10l9 9M10 5l9 9m-9-5 5 5m-7-3 5 5m-4-1 6-6"/></svg>Sunday Ticket</a><a href="https://scotchisports.github.io/7f0b-b703-1766/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 7l5 3.6-2 5.4H9l-2-5.4L12 7Zm0 0V2m5 8.6 4.4-1.8M15 16l3 4M9 16l-3 4m1-9.4L2.6 9"/></svg>Football Ticket</a><a href="https://scotchisports.github.io/0e7e-fb8c-f38a/saturday-sport/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg>7-Day Guide</a></nav>
+<div class="tools">
       <button id="refresh" aria-label="Check for schedule updates"><span data-icon="refresh"></span><span id="freshness" role="status">Updating</span></button>
       <button id="themeBtn" aria-label="Switch theme"><span data-icon="sun"></span></button>
     </div>
-  </div>
-</header>
+</div></header>
 <main class="wrap">
   <div class="headline">
-    <h1 id="dateHeading">Live Sport on UK TV</h1>
+    <h1 id="dateHeading">Scotchy Sports</h1>
     <div class="timing">
       <span class="range"><span data-icon="calendar"></span><span id="week"></span></span>
       <span class="clock"><span data-icon="clock"></span><time id="ukTime"></time></span>

@@ -160,7 +160,7 @@
     const first = days[0], last = days.at(-1);
     $('#week').textContent = (first.month === last.month ? first.number : shortDate(first)) +
       (first.year === last.year ? '' : ' ' + first.year) + ' – ' + shortDate(last) + ' ' + last.year;
-    document.title = 'Live Sport · ' + $('#week').textContent;
+    document.title = 'Scotchy Sports · ' + $('#week').textContent;
     items = [];
     const ids = new Set();
     for (const f of data.events) {
