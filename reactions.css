@@ -229,14 +229,10 @@ body:has(.rx-panel[open]) {overflow:hidden}
   .rx-live:before,.rx-live .rx-streaks:after {animation:rx-plate .22s .3s ease-out both}
   .rx-live .rx-copy {animation:rx-copy .19s .35s ease-out both}
   .rx-alert:has(.rx-live) {animation:rx-reveal .24s .24s ease-out both}
-  .rx-live[data-phase=joke] .rx-character .rx-art {animation:rx-nod .42s ease-in-out 3}
-  .rx-live[data-phase=joke]:is([data-finish=dead],[data-finish=hurt]) .rx-character .rx-art {animation:rx-no .26s ease-in-out 4}
 }
 @keyframes rx-eq {from{transform:scaleY(.43)}to{transform:scaleY(3.3)}}
 @keyframes rx-land {0%{opacity:0}3%{opacity:1}30%{transform:translateY(3%) rotate(5deg)}65%{transform:translateY(-2%) rotate(-3deg)}to{transform:none}}
 @keyframes rx-reveal {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes rx-nod {50%{transform:rotate(-4deg) translateY(-3%)}}
-@keyframes rx-no {25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 @media(max-width:520px) {
   .rx-console {padding:11px 12px 9px}
   .rx-source {align-items:flex-start;flex-direction:column;justify-content:center;gap:4px;padding-inline:10px}
@@ -256,4 +252,57 @@ body:has(.rx-panel[open]) {overflow:hidden}
   .rx-panel .rx-play {font-size:11px;padding-inline:7px}
   .rx-panel .rx-play svg {width:12px}
   .rx-mixer input {width:55px}
+}
+
+/* The collection and player share one dialog, so keyboard focus stays on the controls. */
+.rx-fx {position:absolute;inset:0 auto 0 0;height:100%;width:44%;z-index:2;pointer-events:none}
+.rx-header {position:sticky;top:0;z-index:3;background:#10141b}
+.rx-header h2 {margin-right:auto}
+.rx-panel .rx-all,.rx-seek,.rx-seek button,.rx-filters {display:flex;align-items:center}
+.rx-panel .rx-all {
+  flex:none;gap:7px;border:1px solid #46503c;background:#20281b;color:var(--pop);
+  font:750 12px/1 Inter,system-ui,sans-serif;padding:10px 12px;border-radius:18px;
+}
+.rx-all:hover {border-color:var(--pop)}
+.rx-seek {margin:0 18px;gap:4px;border-bottom:1px solid #303745;padding:6px 0}
+.rx-seek .rx-id {font:750 11px/1 "JetBrains Mono",monospace;white-space:nowrap;color:var(--pop);padding-right:7px}
+.rx-seek b {margin-right:auto;font-size:14px}
+.rx-seek button {width:35px;height:33px;flex:none;justify-content:center;border-radius:8px;background:#202833}
+.rx-seek button:hover {color:var(--pop);background:#283342}
+.rx-seek button svg {width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rx-panel[data-browse] {width:min(830px,calc(100% - 24px));height:min(850px,calc(100% - 28px))}
+.rx-panel[data-browse]>:not(.rx-header,#rx-library) {display:none}
+.rx-filters {gap:5px;flex-wrap:wrap;padding:2px 17px 15px}
+.rx-filters button {
+  font-size:11.5px;font-weight:700;padding:8px 11px;border:1px solid #35404e;background:#1c2430;border-radius:22px;
+}
+.rx-filters [aria-pressed=true] {color:#101418;background:var(--pop);border-color:var(--pop)}
+.rx-library-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px;padding:0 17px 18px}
+.rx-library-grid button {
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  background:radial-gradient(ellipse at 50% 44%,#323f53,#19202a 83%);border:1px solid #303a47;
+  padding:17px 3px 10px;gap:7px;border-radius:14px;line-height:1.15;font-size:12px;
+}
+.rx-library-grid button:hover,.rx-library-grid [aria-pressed=true] {border-color:var(--pop);background:#273420;color:var(--pop)}
+.rx-library-grid .rx-art {width:77%;margin-block:auto;transition:transform .18s}
+.rx-library-grid button:hover .rx-art {transform:translateY(-3px) rotate(-4deg)}
+.rx-library-grid small {position:absolute;top:6px;left:7px;color:#a4b1c6;font:700 10px/1 "JetBrains Mono",monospace}
+.rx-library-grid [aria-pressed=true] small {color:var(--pop)}
+@media(max-width:520px){
+  .rx-seek {margin:0 12px}
+  .rx-seek b {font-size:12px}
+  .rx-seek .rx-id {font-size:10px;padding-right:4px}
+  .rx-header h2 {font-size:22px;gap:7px}
+  .rx-panel .rx-all {font-size:11px;gap:5px;padding:9px 10px}
+  .rx-filters {padding:3px 11px 12px}
+  .rx-filters button {font-size:10px;padding:8px}
+  .rx-library-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 10px 12px}
+  .rx-library-grid button {font-size:11px;border-radius:10px;padding-bottom:8px}
+  .rx-library-grid small {font-size:9px}
+}
+@media(max-width:360px){
+  .rx-header h2 {font-size:20px}
+  .rx-header h2:before {display:none}
+  .rx-seek .rx-id {font-size:9px}
+  .rx-seek button {width:31px}
 }

@@ -4,6 +4,7 @@
   const football = !!document.querySelector('meta[name="ct-build"]');
   const audio = window.matchAudio;
   const voice = window.ticketVoice;
+  const show = window.reactionShow;
   const people = ['stu','bruce'];
   const storageKey = 'scotchisports.reactions';
   const styles = ['filthy','clean','off'];
@@ -142,7 +143,7 @@
   // Shuffle without replacement across visits. Replaying a call never consumes a new line.
   let decks={};
   try { decks=JSON.parse(localStorage.getItem('ss.call-decks.1')) || {}; } catch {}
-  function draw(slot,items,first) {
+  function draw(slot,items,first,avoid) {
     const deck=decks[slot] ||= {left:[]};
     if (!deck.left.length) {
       deck.left=[...items];
@@ -152,6 +153,7 @@
       }
       if(deck.left.at(-1)===deck.last) deck.left.unshift(deck.left.pop());
     }
+    if(avoid!==undefined && deck.left.length>1 && deck.left.at(-1)===avoid)deck.left.unshift(deck.left.pop());
     if(first!==undefined) {
       deck.left=deck.left.filter(item=>item!==first);
       deck.left.push(first);
@@ -184,10 +186,12 @@
   };
   const rude=()=>mode==='filthy';
   const safePose=p=>!rude() && ['split','devil'].includes(p)?'laugh':p;
-  const mascot=p=>`<span aria-hidden="true" class="rx-art rx-${safePose(p)}"></span>`;
+  const mascot=p=>Number.isInteger(p) ? show.sprite(p,rude()) : `<span aria-hidden="true" class="rx-art rx-${safePose(p)}"></span>`;
   const special={rival:'rival',won:'won',party:'party',up:'up',dead:'dead',hurt:'hurt',both:'dead',late:'late',score:'score'};
 
-  function compose(e, fixed=false, first=false) {
+  const groups={rival:'split',score:'score',won:'win',dead:'loss',hurt:'hurt',both:'both',party:'party',late:'late',up:'win'};
+  const roster=Object.fromEntries(Object.keys(samples).map(key=>[key,show.roles.filter(r=>r.group===key).map(r=>r.id)]));
+  function compose(e, fixed=false, first=false, requested=0) {
     const variant=e.late && e.team && e.bucket!=='late' && draw('late',[0,1,2])===0?'late':e.bucket;
     const bad=['rival','hurt','dead','both'].includes(e.bucket);
     const clean=bad?'cleanBad':['score','late'].includes(e.bucket)?'cleanScore':'cleanGood';
@@ -206,11 +210,13 @@
       else if(voice[pack][e.team]) call.unshift([pack,e.team]);
       else custom=name+', '+finish;
     }
+    const group=groups[variant];
+    const featured={split:1,loss:100,party:49,score:50,win:99,both:32,hurt:20,late:62};
+    const pose=requested || (fixed ? featured[group] : pick('show4'+group,roster[group],exact?1:undefined));
     const plan={
       intro:audio.jokes?[['calls',greeting]]:[],
       joke:audio.jokes?[[bank,id]]:[],call,custom,
-      flight:pick('flight',[0,1,2,3]),finish:special[variant],
-      pose:pick('pose'+variant,poses[variant],exact?'devil':undefined),move:pick('move',['vault','spin','bounce','swoop','spiral','dash','drop','loop']),
+      flight:pick('flight',[0,1,2,3]),finish:special[variant],pose,
       who:audio.jokes?voice.calls[greeting][0]:'', line:audio.jokes?voice[bank][id][0]:'',
       team:name,finishText:finish,style:mode,jokes:audio.jokes
     };
@@ -230,9 +236,20 @@
   panel.innerHTML=`
     <div class="rx-header">
       <h2 id="rx-title">Match reactions</h2>
+      <button class="rx-all" aria-expanded="false" aria-controls="rx-library"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M0 0h6v6H0zm8 0h6v6H8zM0 8h6v6H0zm8 0h6v6H8z"/></svg><span>All 100</span></button>
       <button class="rx-close" aria-label="Close reactions" autofocus>${closeIcon}</button>
     </div>
+    <div id="rx-library" hidden>
+      <div class="rx-filters" role="group" aria-label="Filter animations"></div>
+      <div class="rx-library-grid"></div>
+    </div>
     <div class="rx-stage"></div>
+    <div class="rx-seek">
+      <span class="rx-id"></span><b></b>
+      <button data-step="-1" aria-label="Previous animation"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button data-step="shuffle" aria-label="Shuffle all animations"><svg viewBox="0 0 24 24"><path d="M3 6h2c7 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></svg></button>
+      <button data-step="1" aria-label="Next animation"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     <div class="rx-console">
       <div class="rx-source"><small>Demo game</small><b></b></div>
       <button class="rx-play"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 2L18 10L4 18Z" fill="currentColor"/></svg><span>Play with sound</span></button>
@@ -262,6 +279,44 @@
   const stage=panel.querySelector('.rx-stage');
   const source=panel.querySelector('.rx-source');
   const choices=panel.querySelector('.rx-choices');
+  const library=panel.querySelector('#rx-library');
+  const allButton=panel.querySelector('.rx-all');
+  const seek=panel.querySelector('.rx-seek');
+  let filter='all', galleryScroll=0;
+  function showId(pose) {
+    seek.querySelector('.rx-id').textContent=show.number(pose)+' / 100';
+    seek.querySelector('b').textContent=show.roles[pose-1].name;
+  }
+  function fillLibrary(){
+    library.querySelector('.rx-filters').innerHTML=Object.entries({all:'All',...labels}).map(([key,title])=>
+      `<button data-group="${key}" aria-pressed="${key===filter}">${title}</button>`).join('');
+    library.querySelector('.rx-library-grid').innerHTML=show.roles.filter(r=>filter==='all'||r.group===filter).map(r=>
+      `<button data-pose="${r.id}" aria-pressed="${r.id===current?.plan.pose}"><small>${show.number(r.id)}</small>${mascot(r.id)}<span>${r.name}</span></button>`).join('');
+  }
+  function browse(open) {
+    dismiss();
+    if(!open)galleryScroll=panel.scrollTop;
+    library.hidden=!open;
+    panel.toggleAttribute('data-browse',open);
+    allButton.setAttribute('aria-expanded',String(open));
+    allButton.querySelector('span').textContent=open?'Back':'All 100';
+    panel.scrollTop=0;
+    if(open){
+      fillLibrary();
+      panel.scrollTop=galleryScroll;
+    }else{
+      library.querySelector('.rx-library-grid').replaceChildren();
+      if(current)words(paint(stage,current,selected?'Preview':'Replay'),current,'still');
+    }
+  }
+  function selectPose(id) {
+    if(!library.hidden)browse(false);
+    const scene=show.roles[id-1];
+    choose(scene.group,id);
+    playPreview(false,id);
+    playButton.focus({preventScroll:true});
+  }
+
   const replay=panel.querySelector('.rx-history');
   const playButton=panel.querySelector('.rx-play');
   const note=panel.querySelector('.rx-controls p');
@@ -296,16 +351,12 @@
     const dx=dest.left+dest.width/2-x0,dy=dest.top+dest.height/2-y0;
     const side=x0>innerWidth*.5?-1:1;
     const size=dest.width;
-    const styles={
-      vault:[.6,-42,0],spin:[.36,360,0],bounce:[.2,24,1],swoop:[-.57,34,0],
-      spiral:[.48,-360,2],dash:[-.17,-12,0],drop:[.63,72,3],loop:[-.46,310,2]
-    };
-    const [arc,roll,hop]=styles[e.plan.move];
-    const keys=Array.from({length:26},(_,i)=>{
-      const t=i/25,u=Math.sin(t*Math.PI);
-      const x=x0+dx*t+side*Math.min(170,innerWidth*.25)*arc*u;
-      const y=y0+dy*t-(hop===1?Math.abs(Math.sin(t*Math.PI*2))*45:hop===3?114*u:hop===2?Math.sin(t*Math.PI*2)*35:62*u);
-      return {transform:`translate3d(${x-size/2}px,${y-size/2}px,0) rotate(${roll*(t-1)}deg) scale(${.14+.86*t+.16*u})`};
+    const scene=show.roles[e.plan.pose-1];
+    const keys=Array.from({length:30},(_,i)=>{
+      const t=i/29;
+      const flight=show.trajectory(scene,t,Math.min(170,innerWidth*.25),side);
+      const x=x0+dx*t+flight.x,y=y0+dy*t-flight.y;
+      return {transform:`translate3d(${x-size/2}px,${y-size/2}px,0) rotate(${flight.angle}deg) scale(${flight.scale})`};
     });
     for(let i=3;i>=0;i--){
       const el=document.createElement('div');
@@ -344,6 +395,8 @@
     const frame=document.createElement('div');
     frame.className='rx-frame';
     frame.dataset.kind=e.kind;
+    frame.dataset.scene=e.plan.pose;
+    if(target===stage)showId(e.plan.pose);
     frame.dataset.finish=e.plan.finish;
     frame.dataset.who=e.who;
     frame.innerHTML=`<div class="rx-streaks"></div>
@@ -358,7 +411,7 @@
     target.replaceChildren(frame);
     return frame;
   }
-  function words(frame,e,phase) {
+  function words(frame,e,phase,duration=1) {
     const {who,line,team,finishText,finish}=e.plan;
     const box=frame.querySelector('.rx-shout');
     frame.dataset.phase=phase;
@@ -376,6 +429,11 @@
     } else if (phase==='joke' || phase==='still' && line){
       text('small',who);
       text('em',line);
+      if(phase==='joke' && canMove()){
+        const scene=show.roles[e.plan.pose-1];
+        show.gesture(frame,scene,duration);
+        show.effect(frame,scene,false);
+      }
     } else {
       if (team) text('strong',team);
       else if (e.acca) text('small',e.who==='bruce'?'Boet':'Scotchi');
@@ -383,10 +441,12 @@
       if(phase==='call') {
         // The punchline hands over to the play, with the team on the final beat.
         const character=frame.querySelector('.rx-character');
-        const finalPose=e.team ? ball : e.kind==='win'?'win':e.kind==='loss'?'loss':'score';
-        character.innerHTML=mascot(finalPose);
-        burst(frame,finish);
+        const scene=show.roles[e.plan.pose-1];
+        if(e.team && e.plan.who && (scene.id===1 || scene.id%4===0)) character.innerHTML=mascot(ball);
         if(canMove()){
+          show.effect(frame,scene,true);
+          if(!e.plan.who)show.gesture(frame,scene,duration);
+          if(['won','party','rival'].includes(finish))burst(frame,finish);
           const rotations={dead:14,won:-14,rival:10,party:-12,hurt:15,late:-8,score:6,up:-6};
           const swing=rotations[finish];
           frame.querySelector('.rx-character').animate([
@@ -453,7 +513,7 @@
         if(!preview)announcer.textContent=description;
         else frame.setAttribute('aria-label',description);
       } else {
-        words(frame,e,phase);
+        words(frame,e,phase,duration);
       }
     });
     if(ticket!==serial)return;
@@ -469,10 +529,11 @@
   }
 
 
-  function choose(kind) {
+  function choose(kind,pose=0) {
     dismiss();
     selected=kind;
-    current=compose(samples[kind],true);
+    current=compose(samples[kind],true,false,pose);
+    current.silentPreview=!!pose;
     for(const el of choices.children)el.setAttribute('aria-pressed',String(el.dataset.sample===kind));
     source.querySelector('small').textContent='Demo game';
     source.querySelector('b').textContent=current.score;
@@ -514,7 +575,7 @@
     note.textContent=mode==='off'?'Live reactions and audio are off. Previews still work.':
       !audio.volume?'Volume is at zero. Raise it to hear the call.':
       !audio.jokes?'You’ll hear the play without the roast.':
-      'Tap a scene to preview it. Playing a sample won’t change live sound.';
+      'US announcer · Tap a scene to preview it, then play with sound.';
   }
   function settings(style){
     if(!styles.includes(style))return;
@@ -526,7 +587,8 @@
       `<button data-sample="${id}" aria-label="Preview ${labels[id]}">${mascot(poses[e.bucket][0])}<span>${labels[id]}</span></button>`).join('');
     soundUI();
     fillHistory();
-    if(panel.open)choose(selected || 'split');
+    if(panel.open)choose(selected || 'split',selected?current?.plan.pose:0);
+    if(!library.hidden)fillLibrary();
   }
   function setStyle(style){
     settings(style);
@@ -537,11 +599,11 @@
     const enabled=mode==='off' || !audio.enabled;
     if(mode==='off')setStyle('clean');
     audio.configure({enabled});
-    if(panel.open)choose(selected || 'split');
+    if(panel.open)choose(selected || 'split',selected?current?.plan.pose:0);
   }
-  function playPreview(sound){
+  function playPreview(sound,pose=0){
     if(selected && !(sound && current.silentPreview)){
-      current=compose(samples[selected],false,firstPlay && selected==='split');
+      current=compose(samples[selected],false,firstPlay && selected==='split',pose);
     }
     current.silentPreview=!sound;
     if(selected==='split' && rude() && audio.jokes)firstPlay=false;
@@ -554,6 +616,7 @@
   launcher.onclick=()=>{
     closeCurrent();
     panel.showModal();
+    if(!library.hidden)browse(false);
     panel.scrollTop=0;
     settings(mode);
   };
@@ -561,13 +624,29 @@
     const button=e.target.closest('button');
     if(e.target===panel || button?.matches('.rx-close')){panel.close();return}
     if(!button)return;
+    if(button===allButton){browse(library.hidden);return}
+    if(button.dataset.group){
+      filter=button.dataset.group;
+      fillLibrary();
+      library.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      panel.scrollTop=0;
+      return;
+    }
+    if(button.dataset.pose){selectPose(Number(button.dataset.pose));return}
+    if(button.dataset.step){
+      const id=current.plan.pose;
+      const step=button.dataset.step;
+      const next=step==='shuffle'?draw('shuffle100',show.roles.map(r=>r.id),undefined,id):(id-1+Number(step)+100)%100+1;
+      selectPose(next);
+      button.focus({preventScroll:true});return;
+    }
     if(button.dataset.sample){
       choose(button.dataset.sample);
       playPreview(false);
     } else if(button.dataset.style)setStyle(button.dataset.style);
     else if(button.id==='sndTog')toggleSound();
     else if(button.id==='roastTog'){
-      audio.configure({jokes:!audio.jokes});choose(selected || 'split');
+      audio.configure({jokes:!audio.jokes});choose(selected || 'split',selected?current?.plan.pose:0);
     } else if(button===playButton){
       if(running && panel.dataset.playing==='audible'){
         dismiss();words(paint(stage,current,selected?'Preview':'Replay'),current,'still');
@@ -575,11 +654,17 @@
     }
   };
   panel.querySelector('#sndVol').oninput=e=>audio.configure({volume:Number(e.target.value)});
-  panel.addEventListener('keydown',e=>e.stopPropagation());
+  panel.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Escape' && !library.hidden){e.preventDefault();browse(false);allButton.focus()}
+    if(library.hidden && e.target.tagName!=='INPUT' && ['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();panel.querySelector(`[data-step="${e.key==='ArrowLeft'?'-1':'1'}"]`).click();
+    }
+  });
   panel.addEventListener('close',()=>{
     closeCurrent();
     const url=new URL(location.href);
-    if(url.searchParams.get('reactions')!=='1')return;
+    if(!['1','all'].includes(url.searchParams.get('reactions')))return;
     url.searchParams.delete('reactions');
     window.history.replaceState(window.history.state,'',url);
   });
@@ -632,5 +717,7 @@
       try{update(model,board,summaries)}catch(error){console.warn('Match reactions unavailable',error)}
     }
   };
-  if(new URLSearchParams(location.search).get('reactions')==='1')launcher.click();
+  const view=new URLSearchParams(location.search).get('reactions');
+  if(view==='1' || view==='all')launcher.click();
+  if(view==='all')browse(true);
 })();

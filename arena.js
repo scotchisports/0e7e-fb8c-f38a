@@ -58,7 +58,7 @@
       cache.set(bank,data);
       return data;
     }
-    const result = fetch(`calls/${bank}.mp3?v=1`,{cache:'force-cache'}).then(response=>{
+    const result = fetch(`calls/${bank}.mp3?v=2`,{cache:'force-cache'}).then(response=>{
       if (!response.ok) throw Error(response.status);
       return response.arrayBuffer();
     }).then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>{cache.delete(bank);return null});
@@ -129,7 +129,7 @@
             t+=c.duration+.045;
           }
           if (i===2 && plan.custom) t+=.8;
-          t+=i===1 ? .18 : .075;
+          t+=i===1 ? .115 : .045;
         });
         const end=t+1.45;
         function tick() {
@@ -139,7 +139,7 @@
             const cue=cues.shift();
             if (cue.say && window.speechSynthesis) {
               const u=spoken=new SpeechSynthesisUtterance(cue.say);
-              u.lang='en-GB';u.volume=audio.volume;u.rate=1.12;
+              u.lang='en-US';u.volume=audio.volume;u.rate=1.12;
               u.onend=u.onerror=()=>{if(spoken===u)spoken=null};
               speechSynthesis.speak(u);
             }
