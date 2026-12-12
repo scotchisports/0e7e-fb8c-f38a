@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="icon" href="../icon-192.png">
 <meta name="theme-color" content="#090d11">
-<title>SATURDAY SPORT · 12 DEC 2026</title>
+<title>LIVE SPORT · 12–18 DEC 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -126,6 +126,23 @@
   }
   @media (max-width:720px){ .wrap{padding:12px 12px 40px} }
   @media (max-width:480px){ .hl-grid{grid-template-columns:1fr} .title{font-size:20px} }
+
+  /* Day tabs (7-day schedule) */
+  .day-nav{display:flex;align-items:center;gap:4px;padding:4px;border-radius:12px;margin-bottom:12px;
+    background:var(--card);border:1px solid var(--bd);flex-wrap:wrap;width:fit-content;max-width:100%}
+  .dtab{appearance:none;border:none;background:transparent;color:var(--mut);
+    font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:8px 13px;border-radius:9px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;transition:.14s;white-space:nowrap}
+  .dtab:hover{color:var(--txt);background:var(--card2)}
+  .dtab.on{background:var(--txt);color:var(--bg)}
+  .dtab .vbadge{font:800 9px/1 'JetBrains Mono',monospace;padding:2px 5px;border-radius:999px;background:var(--win-soft);color:var(--win);letter-spacing:.04em}
+  .dtab.on .vbadge{background:var(--win);color:#04120c}
+  .day-panel[hidden]{display:none}
+  .day-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 2px 10px}
+  .day-t{font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+  .day-c{font:600 11px/1 'JetBrains Mono',monospace;color:var(--dim)}
+  .legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 12px;font:600 11px/1.3 'Inter',sans-serif;color:var(--mut)}
+  .empty{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px 20px;color:var(--mut);font-size:13px}
 </style>
 </head>
 <body>
@@ -134,131 +151,610 @@
   <header class="hdr">
     <div class="brand">
       <span class="ldot"></span>
-      <span class="title">Saturday Sport</span>
-      <span class="status-txt">SAT 12 DEC 2026 · ALL TIMES GMT (UK)</span>
+      <span class="title">Live Sport on UK TV</span>
+      <span class="status-txt">SAT 12 – FRI 18 DEC 2026 · ALL TIMES GMT (UK)</span>
     </div>
     <div class="tools">
-      <a class="tbtn" href="../">🏈 Sunday Ticket</a>
+      <a class="tbtn" href="https://scotchisports.github.io/0e7e-fb8c-f38a/">🏈 Sunday Ticket</a>
+      <a class="tbtn" href="https://scotchisports.github.io/7f0b-b703-1766/">⚽ Football Ticket</a>
       <button class="tbtn" id="themeBtn" type="button">☀ Light</button>
     </div>
   </header>
 
+  <div class="day-nav" role="tablist" aria-label="Choose day">
+    <button class="dtab on" type="button" data-day="sat12">Sat 12 <span class="vbadge">TODAY</span></button>
+    <button class="dtab" type="button" data-day="sun13">Sun 13</button>
+    <button class="dtab" type="button" data-day="mon14">Mon 14</button>
+    <button class="dtab" type="button" data-day="tue15">Tue 15</button>
+    <button class="dtab" type="button" data-day="wed16">Wed 16</button>
+    <button class="dtab" type="button" data-day="thu17">Thu 17</button>
+    <button class="dtab" type="button" data-day="fri18">Fri 18</button>
+  </div>
+  <div class="legend"><span class="pill">Stuart's team</span><span>Celtic · Manchester United · Newcastle United · Sharks (South Africa) · South Africa men's national teams · Chicago Bears · Las Vegas Raiders</span></div>
+
+<div class="day-panel" id="day-sat12" data-day="sat12">
+  <div class="day-h"><span class="day-t">Saturday 12 December 2026</span><span class="day-c">54 fixtures &amp; events · all times GMT (UK)</span></div>
   <nav class="view-nav" aria-label="Jump to sport">
-    <a class="vtab" href="#football">⚽ Football</a>
-    <a class="vtab" href="#rugby">🏉 Rugby</a>
-    <a class="vtab" href="#cricket">🏏 Cricket</a>
-    <a class="vtab" href="#darts">🎯 Darts</a>
-    <a class="vtab" href="#other">🎱 Snooker &amp; Tennis</a>
-    <a class="vtab" href="#tomorrow">Tomorrow <span class="vbadge">MAN UTD</span></a>
+    <a class="vtab" href="#sat12-football">⚽ Football</a>
+    <a class="vtab" href="#sat12-rugby">🏉 Rugby Union</a>
+    <a class="vtab" href="#sat12-cricket">🏏 Cricket</a>
+    <a class="vtab" href="#sat12-darts">🎯 PDC World Darts</a>
+    <a class="vtab" href="#sat12-golf">⛳ Golf</a>
+    <a class="vtab" href="#sat12-tennis">🎾 Tennis</a>
+    <a class="vtab" href="#sat12-snooker">🎱 Snooker</a>
   </nav>
 
-  <section class="strip">
-    <div class="strip-h">Today's headlines · GMT (UK)</div>
-    <div class="hl-grid">
-      <a class="hl stu" href="#cricket"><div class="hl-top"><span class="hl-time">12:30</span><span class="hl-comp">T20I Cricket</span></div><div class="hl-match">South Africa v Bangladesh</div><div class="hl-tv">Sky Sports Cricket</div></a>
-      <a class="hl" href="#football"><div class="hl-top"><span class="hl-time">17:30</span><span class="hl-comp">Premier League</span></div><div class="hl-match">Manchester City v Chelsea</div><div class="hl-tv">Sky Sports Main Event / Premier League</div></a>
-      <a class="hl stu" href="#rugby"><div class="hl-top"><span class="hl-time">17:30</span><span class="hl-comp">Challenge Cup</span></div><div class="hl-match">Sharks v Scarlets</div><div class="hl-tv">EPCRugby.com</div></a>
-      <a class="hl" href="#darts"><div class="hl-top"><span class="hl-time">12:30 &amp; 19:00</span><span class="hl-comp">PDC World Darts · Ally Pally</span></div><div class="hl-match">World Darts Championship · Round 1</div><div class="hl-tv">Sky Sports Darts / Main Event</div></a>
-    </div>
-  </section>
-
-  <!-- FOOTBALL -->
-  <section class="sec" id="football">
-    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 13 fixtures</span></div>
+  <section class="sec" id="sat12-football">
+    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 26 fixtures</span></div>
     <div class="tbl">
       <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
-      <div class="t-wave">12:30 · Lunchtime</div>
-      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Championship</span><span class="t-match">Stoke City v West Bromwich Albion</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Football</span></span></div>
-      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Championship</span><span class="t-match">QPR v Watford</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Championship</span><span class="t-match">Stoke City v West Bromwich Albion</span><span class="t-tv"><span class="tv">Sky Sports Football</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Championship</span><span class="t-match">Queens Park Rangers v Watford</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
       <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Championship</span><span class="t-match">Preston North End v Middlesbrough</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
-      <div class="t-wave">15:00 · Premier League &amp; Scottish Premiership 3pm kick-offs</div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">League One</span><span class="t-match">Burton Albion v Reading</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">League One</span><span class="t-match">Stevenage v Stockport County</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">League Two</span><span class="t-match">Tranmere Rovers v York City</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">League Two</span><span class="t-match">Chesterfield v Grimsby Town</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">La Liga</span><span class="t-match">Levante v Deportivo Alaves</span><span class="t-tv"><span class="tv">LaLigaTV</span></span></div>
       <div class="t-row off"><span class="t-time">15:00</span><span class="t-comp">Premier League</span><span class="t-match">Fulham v Brentford</span><span class="t-tv"><span class="tv none">Not on UK TV · 3pm blackout</span></span></div>
-      <div class="t-row stu"><span class="t-time">15:00</span><span class="t-comp">Premier League</span><span class="t-match">Ipswich Town v Newcastle United <span class="pill">Stuart's team</span></span><span class="t-tv"><span class="tv none">Not on UK TV · 3pm blackout</span></span></div>
+      <div class="t-row stu"><span class="t-time">15:00</span><span class="t-comp">Premier League</span><span class="t-match">Ipswich Town v Newcastle United <span class="pill">Stuart&#x27;s team</span></span><span class="t-tv"><span class="tv none">Not on UK TV · 3pm blackout</span></span></div>
       <div class="t-row off"><span class="t-time">15:00</span><span class="t-comp">Premier League</span><span class="t-match">Liverpool v Leeds United</span><span class="t-tv"><span class="tv none">Not on UK TV · 3pm blackout</span></span></div>
       <div class="t-row off"><span class="t-time">15:00</span><span class="t-comp">Scottish Premiership</span><span class="t-match">Dundee United v St Mirren</span><span class="t-tv"><span class="tv none">Not on UK TV · Not televised</span></span></div>
       <div class="t-row off"><span class="t-time">15:00</span><span class="t-comp">Scottish Premiership</span><span class="t-match">Falkirk v Aberdeen</span><span class="t-tv"><span class="tv none">Not on UK TV · Not televised</span></span></div>
       <div class="t-row off"><span class="t-time">15:00</span><span class="t-comp">Scottish Premiership</span><span class="t-match">Kilmarnock v Dundee</span><span class="t-tv"><span class="tv none">Not on UK TV · Not televised</span></span></div>
-      <div class="t-wave">17:30 · Tea-time</div>
-      <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Premier League</span><span class="t-match">Manchester City v Chelsea <span class="pill top">Top pick</span></span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Premier League</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">15:15</span><span class="t-comp">La Liga</span><span class="t-match">Villarreal v Rayo Vallecano</span><span class="t-tv"><span class="tv">LaLigaTV</span></span></div>
+      <div class="t-row"><span class="t-time">17:00</span><span class="t-comp">Serie A</span><span class="t-match">Lecce v Sassuolo</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">17:00</span><span class="t-comp">FIFA Intercontinental Cup</span><span class="t-match">Palmeiras v Mamelodi Sundowns</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Premier League</span><span class="t-match">Manchester City v Chelsea</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Premier League</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
       <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Bundesliga</span><span class="t-match">Borussia Mönchengladbach v Eintracht Frankfurt</span><span class="t-tv"><span class="tv">Sky Sports Football</span></span></div>
       <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">La Liga</span><span class="t-match">Malaga v Barcelona</span><span class="t-tv"><span class="tv">LaLigaTV</span></span></div>
-      <div class="t-wave">20:00 · Evening</div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Serie A</span><span class="t-match">Como v Bologna</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Ligue 1</span><span class="t-match">Angers v Strasbourg</span><span class="t-tv"><span class="tv">Ligue 1+</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Ligue 1</span><span class="t-match">Stade Brestois v Troyes</span><span class="t-tv"><span class="tv">Ligue 1+</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Ligue 1</span><span class="t-match">Le Havre v Le Mans</span><span class="t-tv"><span class="tv">Ligue 1+</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Ligue 1</span><span class="t-match">Nice v Lens</span><span class="t-tv"><span class="tv">Amazon Prime Video PPV</span><span class="tv">Ligue 1+</span></span></div>
       <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">La Liga</span><span class="t-match">Real Betis v Racing Santander</span><span class="t-tv"><span class="tv">Disney+</span></span></div>
     </div>
-    <div class="callout" id="tomorrow">
+  </section>
+
+  <div class="callout">
       <span class="co-k">Tomorrow · Sun 13 Dec</span>
       <span class="co-time">19:00 GMT</span>
       <span class="co-match">Crystal Palace v Manchester United <span class="pill">Stuart's team</span></span>
       <span class="tv">Premier League</span>
       <span class="tv">TNT Sports 1</span>
-      <span class="co-note">There is no 12:30 Premier League game today: Crystal Palace v Manchester United was moved to Sunday evening.</span>
+      <span class="co-note">There is no 12:30 Premier League game today: Crystal Palace v Manchester United was moved to Sunday evening. See the Sun 13 tab.</span>
     </div>
-  </section>
 
-  <!-- RUGBY -->
-  <section class="sec" id="rugby">
-    <div class="sec-h"><span class="dot"></span>Rugby Union · Champions Cup &amp; Challenge Cup<span class="cnt">· 10 fixtures</span></div>
+  <section class="sec" id="sat12-rugby">
+    <div class="sec-h"><span class="dot"></span>Rugby Union<span class="cnt">· 13 fixtures</span></div>
     <div class="tbl">
       <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
-      <div class="t-wave">13:00 · Early afternoon</div>
       <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">Champions Cup</span><span class="t-match">Lions v Toulouse</span><span class="t-tv"><span class="tv">Premier Sports Rugby</span></span></div>
-      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">Challenge Cup</span><span class="t-match">Ospreys v Harlequins</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
       <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">Challenge Cup</span><span class="t-match">Ulster v Bayonne</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
-      <div class="t-wave">15:15 · Mid afternoon</div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">Challenge Cup</span><span class="t-match">Ospreys v Harlequins</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
       <div class="t-row"><span class="t-time">15:15</span><span class="t-comp">Champions Cup</span><span class="t-match">Leicester Tigers v Clermont Auvergne</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
       <div class="t-row"><span class="t-time">15:15</span><span class="t-comp">Champions Cup</span><span class="t-match">Montpellier v Bulls</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
-      <div class="t-wave">17:30 · Late afternoon</div>
       <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Champions Cup</span><span class="t-match">Leinster v Sale Sharks</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
       <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Champions Cup</span><span class="t-match">Saracens v La Rochelle</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
-      <div class="t-row stu"><span class="t-time">17:30</span><span class="t-comp">Challenge Cup</span><span class="t-match">Sharks v Scarlets <span class="pill">Stuart's team</span></span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
-      <div class="t-wave">20:00 · Evening</div>
+      <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Challenge Cup</span><span class="t-match">Benetton Treviso v Lyon</span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
+      <div class="t-row stu"><span class="t-time">17:30</span><span class="t-comp">Challenge Cup</span><span class="t-match">Sharks v Scarlets <span class="pill">Stuart&#x27;s team</span></span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
       <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Champions Cup</span><span class="t-match">Bristol Bears v Munster</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
-      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Champions Cup</span><span class="t-match">Cardiff Rugby v Bath Rugby</span><span class="t-tv"><span class="tv">Premier Sports 2</span><span class="tv">S4C</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Champions Cup</span><span class="t-match">Cardiff Rugby v Bath Rugby</span><span class="t-tv"><span class="tv">Premier Sports 2</span><span class="tv">BBC iPlayer</span><span class="tv">S4C</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Challenge Cup</span><span class="t-match">Newcastle v Castres</span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Challenge Cup</span><span class="t-match">Toulon v Black Lion</span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
     </div>
   </section>
 
-  <!-- CRICKET -->
-  <section class="sec" id="cricket">
-    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 2 fixtures</span></div>
+  <section class="sec" id="sat12-cricket">
+    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 3 fixtures</span></div>
     <div class="tbl">
       <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
-      <div class="t-row stu"><span class="t-time">12:30</span><span class="t-comp">T20 International</span><span class="t-match">South Africa v Bangladesh <span class="pill">Stuart's team · Proteas</span></span><span class="t-tv"><span class="tv">Sky Sports Cricket</span></span></div>
-      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">ILT20</span><span class="t-match">Abu Dhabi Knight Riders v Desert Vipers</span><span class="t-tv"><span class="tv">TNT Sports 3</span></span></div>
+      <div class="t-row"><span class="t-time">09:10</span><span class="t-comp">Big Bash League</span><span class="t-match">Melbourne Renegades v Perth Scorchers</span><span class="t-tv"><span class="tv">Sky Sports Cricket</span></span></div>
+      <div class="t-row stu"><span class="t-time">12:30</span><span class="t-comp">Twenty20 International</span><span class="t-match">South Africa v Bangladesh <span class="pill">Stuart&#x27;s team · SA</span></span><span class="t-tv"><span class="tv">Sky Sports Cricket</span></span></div>
+      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">International League T20</span><span class="t-match">Abu Dhabi Knight Riders v Desert Vipers</span><span class="t-tv"><span class="tv">TNT Sports 3</span></span></div>
     </div>
   </section>
 
-  <!-- DARTS -->
-  <section class="sec" id="darts">
-    <div class="sec-h"><span class="dot"></span>PDC World Darts Championship · Round 1, Alexandra Palace<span class="cnt">· 8 matches</span></div>
+  <section class="sec" id="sat12-darts">
+    <div class="sec-h"><span class="dot"></span>PDC World Darts<span class="cnt">· 8 matches</span></div>
     <div class="tbl">
       <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Match</span><span>UK TV</span></div>
-      <div class="t-wave">12:30 · Afternoon session</div>
-      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1</span><span class="t-match small">Scott Williams v Jeffrey de Zwaan</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
-      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1</span><span class="t-match small">Cameron Menzies v Jack Drayton</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
-      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1</span><span class="t-match small">Callan Rydz v Kaya Baysal</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
-      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1</span><span class="t-match small">Wessel Nijman v Jamai van den Herik</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
-      <div class="t-wave">19:00 · Evening session</div>
-      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1</span><span class="t-match small">Maik Kuivenhoven v Adam Sevada</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
-      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1</span><span class="t-match small">Niels Zonneveld v Gary Mawson</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
-      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1</span><span class="t-match small">James Wade v Beau Greaves <span class="pill top">Top pick</span></span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
-      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1</span><span class="t-match small">Gabriel Clemens v Mal Cuming</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Scott Williams v Jeffrey de Zwaan</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Cameron Menzies v Jack Drayton</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Callan Rydz v Kaya Baysal</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Wessel Nijman v Jamai van den Herik</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Maik Kuivenhoven v Adam Sevada</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Niels Zonneveld v Gary Mawson</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">James Wade v Beau Greaves</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Gabriel Clemens v Mal Cuming</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
     </div>
   </section>
 
-  <!-- SNOOKER & TENNIS -->
-  <section class="sec" id="other">
-    <div class="sec-h"><span class="dot"></span>Snooker &amp; Tennis<span class="cnt">· 3 events</span></div>
+  <section class="sec" id="sat12-golf">
+    <div class="sec-h"><span class="dot"></span>Golf<span class="cnt">· 1 event</span></div>
     <div class="tbl">
       <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
-      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">World Snooker</span><span class="t-match">TAOM Shoot Out · afternoon</span><span class="t-tv"><span class="tv">TNT Sports 2</span></span></div>
-      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">Tennis · ATP</span><span class="t-match">ATP Next Gen Finals</span><span class="t-tv"><span class="tv">Sky Sports Tennis</span></span></div>
-      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">World Snooker</span><span class="t-match">TAOM Shoot Out · evening</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">08:00</span><span class="t-comp">Golf · DP World Tour</span><span class="t-match">AfrAsia Bank Mauritius Open 2026</span><span class="t-tv"><span class="tv">Sky Sports Golf</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
     </div>
   </section>
 
+  <section class="sec" id="sat12-tennis">
+    <div class="sec-h"><span class="dot"></span>Tennis<span class="cnt">· 1 event</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">Tennis · ATP</span><span class="t-match">ATP Next Gen Finals</span><span class="t-tv"><span class="tv">Sky Sports Tennis</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sat12-snooker">
+    <div class="sec-h"><span class="dot"></span>Snooker<span class="cnt">· 2 events</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">World Snooker</span><span class="t-match">TAOM Shoot Out 2026</span><span class="t-tv"><span class="tv">TNT Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">World Snooker</span><span class="t-match">TAOM Shoot Out 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 2</span></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="day-panel" id="day-sun13" data-day="sun13" hidden>
+  <div class="day-h"><span class="day-t">Sunday 13 December 2026</span><span class="day-c">58 fixtures &amp; events · all times GMT (UK)</span></div>
+  <nav class="view-nav" aria-label="Jump to sport">
+    <a class="vtab" href="#sun13-football">⚽ Football</a>
+    <a class="vtab" href="#sun13-rugby">🏉 Rugby Union</a>
+    <a class="vtab" href="#sun13-cricket">🏏 Cricket</a>
+    <a class="vtab" href="#sun13-darts">🎯 PDC World Darts</a>
+    <a class="vtab" href="#sun13-nfl">🏈 NFL</a>
+    <a class="vtab" href="#sun13-golf">⛳ Golf</a>
+    <a class="vtab" href="#sun13-tennis">🎾 Tennis</a>
+  </nav>
+
+  <section class="sec" id="sun13-football">
+    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 25 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">11:30</span><span class="t-comp">Serie A</span><span class="t-match">Lazio v Roma</span><span class="t-tv"><span class="tv">TNT Sports 3</span><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Belgian Pro League</span><span class="t-match">Anderlecht v Sporting de Charleroi</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">La Liga</span><span class="t-match">Atletico Madrid v Valencia</span><span class="t-tv"><span class="tv">LaLigaTV</span></span></div>
+      <div class="t-row"><span class="t-time">14:00</span><span class="t-comp">Championship</span><span class="t-match">Lincoln City v Norwich City</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">14:00</span><span class="t-comp">Serie A</span><span class="t-match">Inter Milan v Torino</span><span class="t-tv"><span class="tv">DAZN</span><span class="tv">BBC iPlayer</span><span class="tv">BBC Alba</span></span></div>
+      <div class="t-row"><span class="t-time">14:00</span><span class="t-comp">Premier League</span><span class="t-match">Arsenal v Bournemouth AFC</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">14:00</span><span class="t-comp">Premier League</span><span class="t-match">Brighton v Everton</span><span class="t-tv"><span class="tv">Sky Sports Premier League</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">14:00</span><span class="t-comp">Premier League</span><span class="t-match">Sunderland v Nottingham Forest</span><span class="t-tv"><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">14:00</span><span class="t-comp">Ligue 1</span><span class="t-match">Lorient v Lille</span><span class="t-tv"><span class="tv">Ligue 1+</span></span></div>
+      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">Bundesliga</span><span class="t-match">FSV Mainz 05 v SC Freiburg</span><span class="t-tv"><span class="tv">Amazon Prime Video PPV</span></span></div>
+      <div class="t-row"><span class="t-time">15:00</span><span class="t-comp">Scottish League Cup Final</span><span class="t-match">Hibernian v Rangers</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
+      <div class="t-row"><span class="t-time">15:00</span><span class="t-comp">Belgian Pro League</span><span class="t-match">Club Brugge KV v KVC Westerlo</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row off"><span class="t-time">15:00</span><span class="t-comp">Scottish Premiership</span><span class="t-match">Hearts v Motherwell</span><span class="t-tv"><span class="tv none">Not on UK TV · Not televised</span></span></div>
+      <div class="t-row"><span class="t-time">15:15</span><span class="t-comp">La Liga</span><span class="t-match">Deportivo La Coruna v Athletic Bilbao</span><span class="t-tv"><span class="tv">LaLigaTV</span></span></div>
+      <div class="t-row"><span class="t-time">16:15</span><span class="t-comp">Ligue 1</span><span class="t-match">Rennes v Monaco</span><span class="t-tv"><span class="tv">Ligue 1+</span></span></div>
+      <div class="t-row"><span class="t-time">16:30</span><span class="t-comp">Premier League</span><span class="t-match">Coventry City v Aston Villa</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Premier League</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">16:30</span><span class="t-comp">Bundesliga</span><span class="t-match">Hoffenheim v Bayern Munich</span><span class="t-tv"><span class="tv">Amazon Prime Video PPV</span></span></div>
+      <div class="t-row"><span class="t-time">17:00</span><span class="t-comp">Serie A</span><span class="t-match">Parma v Fiorentina</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">La Liga</span><span class="t-match">Real Sociedad v Getafe</span><span class="t-tv"><span class="tv">Premier Sports 1</span><span class="tv">LaLigaTV</span></span></div>
+      <div class="t-row"><span class="t-time">18:15</span><span class="t-comp">Belgian Pro League</span><span class="t-match">KAA Gent v Sint Truidense VV</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">18:30</span><span class="t-comp">Bundesliga</span><span class="t-match">Werder Bremen v Bayer Leverkusen</span><span class="t-tv"><span class="tv">Amazon Prime Video PPV</span></span></div>
+      <div class="t-row stu"><span class="t-time">19:00</span><span class="t-comp">Premier League</span><span class="t-match">Crystal Palace v Manchester United <span class="pill">Stuart&#x27;s team</span></span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports Ultimate</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Serie A</span><span class="t-match">Napoli v AC Milan</span><span class="t-tv"><span class="tv">DAZN</span><span class="tv">TNT Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Ligue 1</span><span class="t-match">Olympique Lyonnais v Marseille</span><span class="t-tv"><span class="tv">Amazon Prime Video PPV</span><span class="tv">Ligue 1+</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">La Liga</span><span class="t-match">Real Madrid v Osasuna</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sun13-rugby">
+    <div class="sec-h"><span class="dot"></span>Rugby Union<span class="cnt">· 6 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">Champions Cup</span><span class="t-match">Exeter Chiefs v Connacht</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">Challenge Cup</span><span class="t-match">Cheetahs v Dragons</span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">Challenge Cup</span><span class="t-match">Rugby Club Vannes v Edinburgh</span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
+      <div class="t-row"><span class="t-time">15:15</span><span class="t-comp">Champions Cup</span><span class="t-match">Bordeaux Begles v Stormers</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">15:15</span><span class="t-comp">Challenge Cup</span><span class="t-match">Perpignan v Zebre</span><span class="t-tv"><span class="tv">EPCRugby.com</span></span></div>
+      <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Champions Cup</span><span class="t-match">Racing 92 v Gloucester</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sun13-cricket">
+    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 5 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">02:20</span><span class="t-comp">Test Match Cricket 1st Test Day 5</span><span class="t-match">Australia v New Zealand</span><span class="t-tv"><span class="tv">TNT Sports 3</span></span></div>
+      <div class="t-row"><span class="t-time">08:30</span><span class="t-comp">One Day International</span><span class="t-match">India v Sri Lanka</span><span class="t-tv"><span class="tv">TNT Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">10:00</span><span class="t-comp">International League T20</span><span class="t-match">Dubai Capitals v MI Emirates</span><span class="t-tv"><span class="tv">TNT Sports 6</span></span></div>
+      <div class="t-row stu"><span class="t-time">12:30</span><span class="t-comp">Twenty20 International</span><span class="t-match">South Africa v Bangladesh <span class="pill">Stuart&#x27;s team · SA</span></span><span class="t-tv"><span class="tv">Sky Sports Cricket</span></span></div>
+      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">International League T20</span><span class="t-match">Desert Vipers v Gulf Giants</span><span class="t-tv"><span class="tv">TNT Sports 4</span><span class="tv">TNT Sports 6</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sun13-darts">
+    <div class="sec-h"><span class="dot"></span>PDC World Darts<span class="cnt">· 8 matches</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Match</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Ian White v Kam Weng Cheng</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Connor Scutt v Carl Wilson</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Andrew Gilding v Lok Yin Lee</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Chris Dobey v Cor Dekker</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Madars Razma v Paolo Nebrida</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Lukas Wenig v Vicky Pruim</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Gian van Veen v Fred Krueger</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Gary Anderson v Jurjen van der Velde</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sun13-nfl">
+    <div class="sec-h"><span class="dot"></span>NFL<span class="cnt">· 12 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">New York Jets v Denver Broncos</span><span class="t-tv"><span class="tv">DAZN NFL Game Pass</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Carolina Panthers v New Orleans Saints</span><span class="t-tv"><span class="tv">DAZN NFL Game Pass</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Detroit Lions v Tennessee Titans</span><span class="t-tv"><span class="tv">DAZN NFL Game Pass</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Philadelphia Eagles v Indianapolis Colts</span><span class="t-tv"><span class="tv">DAZN NFL Game Pass</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Washington Commanders v Houston Texans</span><span class="t-tv"><span class="tv">5 Action</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Cleveland Browns v Atlanta Falcons</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Baltimore Ravens v Tampa Bay Buccaneers</span><span class="t-tv"><span class="tv">DAZN NFL Game Pass</span></span></div>
+      <div class="t-row stu"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Miami Dolphins v Chicago Bears <span class="pill">Stuart&#x27;s team</span></span><span class="t-tv"><span class="tv">DAZN NFL Game Pass</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">NFL</span><span class="t-match">Cincinnati Bengals v Kansas City Chiefs</span><span class="t-tv"><span class="tv">Sky Sports NFL</span></span></div>
+      <div class="t-row stu"><span class="t-time">21:05</span><span class="t-comp">NFL</span><span class="t-match">Las Vegas Raiders v Los Angeles Chargers <span class="pill">Stuart&#x27;s team</span></span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">21:25</span><span class="t-comp">NFL</span><span class="t-match">Seattle Seahawks v New York Giants</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">21:25</span><span class="t-comp">NFL</span><span class="t-match">San Francisco 49ers v Los Angeles Rams</span><span class="t-tv"><span class="tv">5</span><span class="tv">Sky Sports NFL</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sun13-golf">
+    <div class="sec-h"><span class="dot"></span>Golf<span class="cnt">· 1 event</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">08:00</span><span class="t-comp">Golf · DP World Tour</span><span class="t-match">AfrAsia Bank Mauritius Open 2026</span><span class="t-tv"><span class="tv">Sky Sports Golf</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sun13-tennis">
+    <div class="sec-h"><span class="dot"></span>Tennis<span class="cnt">· 1 event</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">16:00</span><span class="t-comp">Tennis · ATP</span><span class="t-match">ATP Next Gen Finals</span><span class="t-tv"><span class="tv">Sky Sports Tennis</span></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="day-panel" id="day-mon14" data-day="mon14" hidden>
+  <div class="day-h"><span class="day-t">Monday 14 December 2026</span><span class="day-c">13 fixtures &amp; events · all times GMT (UK)</span></div>
+  <nav class="view-nav" aria-label="Jump to sport">
+    <a class="vtab" href="#mon14-football">⚽ Football</a>
+    <a class="vtab" href="#mon14-cricket">🏏 Cricket</a>
+    <a class="vtab" href="#mon14-darts">🎯 PDC World Darts</a>
+    <a class="vtab" href="#mon14-nfl">🏈 NFL</a>
+    <a class="vtab" href="#mon14-snooker">🎱 Snooker</a>
+  </nav>
+
+  <section class="sec" id="mon14-football">
+    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 4 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Serie A</span><span class="t-match">Atalanta v Genoa</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Serie A</span><span class="t-match">Juventus v Monza</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Premier League</span><span class="t-match">Hull City v Tottenham Hotspur</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Premier League</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">La Liga</span><span class="t-match">Espanyol v Celta Vigo</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="mon14-cricket">
+    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 1 fixture</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">International League T20</span><span class="t-match">Abu Dhabi Knight Riders v Dubai Capitals</span><span class="t-tv"><span class="tv">TNT Sports 2</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="mon14-darts">
+    <div class="sec-h"><span class="dot"></span>PDC World Darts<span class="cnt">· 4 matches</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Match</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Kim Huybrechts v Haruki Muramatsu</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Rob Cross v Derek Coulson</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Ross Smith v Rusty-Jake Rodriguez</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Michael Smith v Brody Klinge</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="mon14-nfl">
+    <div class="sec-h"><span class="dot"></span>NFL<span class="cnt">· 1 fixture</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">01:20</span><span class="t-comp">NFL</span><span class="t-match">Green Bay Packers v Buffalo Bills</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports NFL</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="mon14-snooker">
+    <div class="sec-h"><span class="dot"></span>Snooker<span class="cnt">· 3 events</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">10:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 4</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 4</span></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="day-panel" id="day-tue15" data-day="tue15" hidden>
+  <div class="day-h"><span class="day-t">Tuesday 15 December 2026</span><span class="day-c">22 fixtures &amp; events · all times GMT (UK)</span></div>
+  <nav class="view-nav" aria-label="Jump to sport">
+    <a class="vtab" href="#tue15-football">⚽ Football</a>
+    <a class="vtab" href="#tue15-cricket">🏏 Cricket</a>
+    <a class="vtab" href="#tue15-darts">🎯 PDC World Darts</a>
+    <a class="vtab" href="#tue15-nfl">🏈 NFL</a>
+    <a class="vtab" href="#tue15-snooker">🎱 Snooker</a>
+  </nav>
+
+  <section class="sec" id="tue15-football">
+    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 9 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">Zamora v Real Betis</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">League One</span><span class="t-match">Doncaster v Oxford Utd</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">League Two</span><span class="t-match">Colchester United v Port Vale</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">League One</span><span class="t-match">Barnsley v Milton Keynes Dons</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">League One</span><span class="t-match">Peterborough United v Notts County</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Carabao Cup · Quarter Final</span><span class="t-match">Manchester City v Bradford City</span><span class="t-tv"><span class="tv">Sky Sports Football</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Coppa Italia</span><span class="t-match">Bologna v Palermo</span><span class="t-tv"><span class="tv">Premier Player</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">Real Zaragoza v Barcelona</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">Cartagena v Sevilla</span><span class="t-tv"><span class="tv">Premier Player</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="tue15-cricket">
+    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 1 fixture</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">08:15</span><span class="t-comp">Big Bash League</span><span class="t-match">Brisbane Heat v Sydney Sixers</span><span class="t-tv"><span class="tv">Sky Sports Cricket</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="tue15-darts">
+    <div class="sec-h"><span class="dot"></span>PDC World Darts<span class="cnt">· 8 matches</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Match</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Justin Hood v Daniel Larsson</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Daryl Gurney v Andras Borbely</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Alan Soutar v Alexander Merkx</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Ryan Searle v Tom Sykes</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Cristo Reyes v Archie Self</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">James Hurrell v Charlie Manby</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Jonny Clayton v Joe Hunt</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Damon Heta v Anton Ostlund</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="tue15-nfl">
+    <div class="sec-h"><span class="dot"></span>NFL<span class="cnt">· 1 fixture</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">01:15</span><span class="t-comp">NFL</span><span class="t-match">Jacksonville Jaguars v Pittsburgh Steelers</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports NFL</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="tue15-snooker">
+    <div class="sec-h"><span class="dot"></span>Snooker<span class="cnt">· 3 events</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">10:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 4</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 4</span></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="day-panel" id="day-wed16" data-day="wed16" hidden>
+  <div class="day-h"><span class="day-t">Wednesday 16 December 2026</span><span class="day-c">20 fixtures &amp; events · all times GMT (UK)</span></div>
+  <nav class="view-nav" aria-label="Jump to sport">
+    <a class="vtab" href="#wed16-football">⚽ Football</a>
+    <a class="vtab" href="#wed16-cricket">🏏 Cricket</a>
+    <a class="vtab" href="#wed16-darts">🎯 PDC World Darts</a>
+    <a class="vtab" href="#wed16-snooker">🎱 Snooker</a>
+  </nav>
+
+  <section class="sec" id="wed16-football">
+    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 7 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">16:00</span><span class="t-comp">FIFA Intercontinental Cup</span><span class="t-match">Paris Saint Germain v TBC</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">Girona v Alaves</span><span class="t-tv"><span class="tv">Premier Player</span></span></div>
+      <div class="t-row"><span class="t-time">18:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">CF Reus v Real Sociedad</span><span class="t-tv"><span class="tv">Premier Player</span></span></div>
+      <div class="t-row"><span class="t-time">19:30</span><span class="t-comp">Carabao Cup · Quarter Final</span><span class="t-match">Crystal Palace v Sunderland</span><span class="t-tv"><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Carabao Cup · Quarter Final</span><span class="t-match">Liverpool v Bournemouth AFC</span><span class="t-tv"><span class="tv">ITV1</span><span class="tv">Sky Sports Football</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">ITVX</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Coppa Italia</span><span class="t-match">Napoli v Fiorentina</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">Arosa SC v Atletico Madrid</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="wed16-cricket">
+    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 3 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">08:15</span><span class="t-comp">Big Bash League</span><span class="t-match">Sydney Thunder v Adelaide Strikers</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">08:30</span><span class="t-comp">One Day International</span><span class="t-match">India v Sri Lanka</span><span class="t-tv"><span class="tv">TNT Sports 1</span></span></div>
+      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">International League T20 Qualifier 1</span><span class="t-match">TBC v TBC</span><span class="t-tv"><span class="tv">TNT Sports 3</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="wed16-darts">
+    <div class="sec-h"><span class="dot"></span>PDC World Darts<span class="cnt">· 8 matches</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Match</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Sebastian Bialecki v Christian Perez</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Rob Owen v David Cameron</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Kevin Doets v Dawid Herberg</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Josh Rock v Adam Gawlas</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Karel Sedlacek v David Munyua</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Raymond van Barneveld v Gemma Hayter</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Luke Humphries v Owen Bates</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Niko Springer v Tom Bissell</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="wed16-snooker">
+    <div class="sec-h"><span class="dot"></span>Snooker<span class="cnt">· 2 events</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 4</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 4</span></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="day-panel" id="day-thu17" data-day="thu17" hidden>
+  <div class="day-h"><span class="day-t">Thursday 17 December 2026</span><span class="day-c">36 fixtures &amp; events · all times GMT (UK)</span></div>
+  <nav class="view-nav" aria-label="Jump to sport">
+    <a class="vtab" href="#thu17-football">⚽ Football</a>
+    <a class="vtab" href="#thu17-cricket">🏏 Cricket</a>
+    <a class="vtab" href="#thu17-darts">🎯 PDC World Darts</a>
+    <a class="vtab" href="#thu17-snooker">🎱 Snooker</a>
+  </nav>
+
+  <section class="sec" id="thu17-football">
+    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 22 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">League Two</span><span class="t-match">Crewe Alexandra v Salford City</span><span class="t-tv"><span class="tv">Sky Sports Football</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Ajax v Getafe</span><span class="t-tv"><span class="tv">TNT Sports 3</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Atalanta v Mjallby AIF</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">FK Borac v Riga FC</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">CSKA Sofia v FC Thun</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">KAA Gent v SK Brann</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Inter Club d Escaldes v AGF</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Jablonec v FC Iberia</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Kauno Zalgris v SC Freiburg</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Lugano v Sint Truidense VV</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">FC Midtjylland v Hajduk Split</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Monaco v Lincoln Red Imps</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">FC Nordsjaelland v KuPS</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Pafos v Hearts</span><span class="t-tv"><span class="tv">TNT Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Panathinaikos v Brighton</span><span class="t-tv"><span class="tv">TNT Sports 1</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Crvena Zvezda v Trabzonspor</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Sporting Braga v KF Egnatia</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">FC Twente v Kairat Almaty</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">UEFA Conference League</span><span class="t-match">Universitatea Craiova v Copenhagen</span><span class="t-tv"><span class="tv">HBO Max</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Carabao Cup · Quarter Final</span><span class="t-match">Fleetwood Town v Everton</span><span class="t-tv"><span class="tv">ITV1</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">ITVX</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">Real Avila v Real Madrid</span><span class="t-tv"><span class="tv">Premier Sports 1</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Copa del Rey</span><span class="t-match">Granada v Athletic Bilbao</span><span class="t-tv"><span class="tv">Premier Player</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="thu17-cricket">
+    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 4 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">00:30</span><span class="t-comp">Test Match Cricket 2nd Test Day 1</span><span class="t-match">Australia v New Zealand</span><span class="t-tv"><span class="tv">TNT Sports 1</span></span></div>
+      <div class="t-row stu"><span class="t-time">08:00</span><span class="t-comp">Test Match Cricket Day 1</span><span class="t-match">South Africa v England <span class="pill">Stuart&#x27;s team · SA</span></span><span class="t-tv"><span class="tv">Sky Sports Cricket</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">08:15</span><span class="t-comp">Big Bash League</span><span class="t-match">Hobart Hurricanes v Brisbane Heat</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">International League T20 Eliminator</span><span class="t-match">TBC v TBC</span><span class="t-tv"><span class="tv">TNT Sports 2</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="thu17-darts">
+    <div class="sec-h"><span class="dot"></span>PDC World Darts<span class="cnt">· 8 matches</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Match</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Mensur Suljovic v Stef Kosters</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Ritchie Edhouse v Darius Labanauskas</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Dirk van Duijvenbode v Rudie van Staden</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Stephen Bunting v Motomu Sakai</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Bradley Brooks v Paul Krohne</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Jermaine Wattimena v Jesus Salate</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Gerwyn Price v Raymond Smith</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Ricky Evans v Darryl Pilgrim</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="thu17-snooker">
+    <div class="sec-h"><span class="dot"></span>Snooker<span class="cnt">· 2 events</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports 4</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 4</span></span></div>
+    </div>
+  </section>
+</div>
+
+<div class="day-panel" id="day-fri18" data-day="fri18" hidden>
+  <div class="day-h"><span class="day-t">Friday 18 December 2026</span><span class="day-c">22 fixtures &amp; events · all times GMT (UK)</span></div>
+  <nav class="view-nav" aria-label="Jump to sport">
+    <a class="vtab" href="#fri18-football">⚽ Football</a>
+    <a class="vtab" href="#fri18-rugby">🏉 Rugby Union</a>
+    <a class="vtab" href="#fri18-cricket">🏏 Cricket</a>
+    <a class="vtab" href="#fri18-darts">🎯 PDC World Darts</a>
+    <a class="vtab" href="#fri18-nfl">🏈 NFL</a>
+    <a class="vtab" href="#fri18-snooker">🎱 Snooker</a>
+  </nav>
+
+  <section class="sec" id="fri18-football">
+    <div class="sec-h"><span class="dot"></span>Football<span class="cnt">· 4 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">17:30</span><span class="t-comp">Serie A</span><span class="t-match">Frosinone v Lazio</span><span class="t-tv"><span class="tv">DAZN</span></span></div>
+      <div class="t-row"><span class="t-time">19:30</span><span class="t-comp">Bundesliga</span><span class="t-match">Bayern Munich v Werder Bremen</span><span class="t-tv"><span class="tv">Bundesliga YouTube</span><span class="tv">BBC iPlayer</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Serie A</span><span class="t-match">Lecce v Inter Milan</span><span class="t-tv"><span class="tv">DAZN</span><span class="tv">TNT Sports 3</span></span></div>
+      <div class="t-row"><span class="t-time">20:00</span><span class="t-comp">Championship</span><span class="t-match">West Bromwich Albion v Sheffield United</span><span class="t-tv"><span class="tv">Sky Sports Football</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="fri18-rugby">
+    <div class="sec-h"><span class="dot"></span>Rugby Union<span class="cnt">· 3 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">United Rugby Championship</span><span class="t-match">Ulster v Ospreys</span><span class="t-tv"><span class="tv">Premier Sports 2</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">United Rugby Championship</span><span class="t-match">Munster v Scarlets</span><span class="t-tv"><span class="tv">Premier Sports 1</span><span class="tv">BBC iPlayer</span><span class="tv">S4C</span><span class="tv">TG4</span></span></div>
+      <div class="t-row"><span class="t-time">19:45</span><span class="t-comp">Premiership Rugby</span><span class="t-match">Newcastle v Bath Rugby</span><span class="t-tv"><span class="tv">TNT Sports 1</span><span class="tv">TNT Sports Ultimate</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="fri18-cricket">
+    <div class="sec-h"><span class="dot"></span>Cricket<span class="cnt">· 4 fixtures</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">00:30</span><span class="t-comp">Test Match Cricket 2nd Test Day 2</span><span class="t-match">Australia v New Zealand</span><span class="t-tv"><span class="tv">TNT Sports 1</span></span></div>
+      <div class="t-row stu"><span class="t-time">08:00</span><span class="t-comp">Test Match Cricket Day 2</span><span class="t-match">South Africa v England <span class="pill">Stuart&#x27;s team · SA</span></span><span class="t-tv"><span class="tv">Sky Sports Cricket</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+      <div class="t-row"><span class="t-time">08:15</span><span class="t-comp">Big Bash League</span><span class="t-match">Melbourne Stars v Adelaide Strikers</span><span class="t-tv"><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">14:30</span><span class="t-comp">International League T20 Qualifier 2</span><span class="t-match">TBC v TBC</span><span class="t-tv"><span class="tv">TNT Sports 3</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="fri18-darts">
+    <div class="sec-h"><span class="dot"></span>PDC World Darts<span class="cnt">· 8 matches</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Match</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Brendan Dolan v Ryuta Arihara</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Ryan Joyce v Leon Weber</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Peter Wright v Henry Coates</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">12:30</span><span class="t-comp">Round 1 · Afternoon session</span><span class="t-match small">Martin Schindler v Mario Vandenbogaerde</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Mickey Mansell v Cam Crabtree</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Keane Barry v Fallon Sherrock</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">Michael van Gerwen v Jose Marques</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">Round 1 · Evening session</span><span class="t-match small">William O&#x27;Connor v Lihao Wen</span><span class="t-tv"><span class="tv">Sky Sports Darts</span><span class="tv">Sky Sports Ultra HDR</span><span class="tv">Sky Sports+</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="fri18-nfl">
+    <div class="sec-h"><span class="dot"></span>NFL<span class="cnt">· 1 fixture</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Fixture</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">01:15</span><span class="t-comp">NFL</span><span class="t-match">Los Angeles Chargers v San Francisco 49ers</span><span class="t-tv"><span class="tv">Sky Sports Main Event</span><span class="tv">Sky Sports NFL</span><span class="tv">Sky Sports Ultra HDR</span></span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="fri18-snooker">
+    <div class="sec-h"><span class="dot"></span>Snooker<span class="cnt">· 2 events</span></div>
+    <div class="tbl">
+      <div class="t-head"><span>Time (GMT)</span><span>Competition</span><span>Event</span><span>UK TV</span></div>
+      <div class="t-row"><span class="t-time">13:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 1</span></span></div>
+      <div class="t-row"><span class="t-time">19:00</span><span class="t-comp">World Snooker</span><span class="t-match">BetVictor Scottish Open 2026</span><span class="t-tv"><span class="tv">TNT Sports 2</span></span></div>
+    </div>
+  </section>
+</div>
+
   <footer class="foot">
-    <span>Source: <a href="https://www.wheresthematch.com/" rel="noopener">WherestheMatch</a> · schedule updated 10:00 UK today</span>
-    <span>All times GMT (UK)</span>
+    <span>Source: <a href="https://www.wheresthematch.com/" rel="noopener">WherestheMatch</a> · schedules checked Sat 12 Dec 2026</span>
+    <span>Men's sport only · All times GMT (UK)</span>
   </footer>
 </div>
 <script>
@@ -267,8 +763,21 @@
   function label(){ btn.textContent = root.dataset.theme==='dark' ? '☀ Light' : '☾ Dark'; }
   label();
   btn.onclick=function(){ root.dataset.theme = root.dataset.theme==='dark' ? 'light' : 'dark'; try{localStorage.setItem('st_theme',root.dataset.theme)}catch(e){} label(); };
-  var tabs=[].slice.call(document.querySelectorAll('.vtab'));
-  tabs.forEach(function(t){ t.addEventListener('click',function(){ tabs.forEach(function(x){x.classList.remove('on')}); t.classList.add('on'); }); });
+  var dtabs=[].slice.call(document.querySelectorAll('.dtab'));
+  var panels=[].slice.call(document.querySelectorAll('.day-panel'));
+  function show(day, push){
+    dtabs.forEach(function(t){ t.classList.toggle('on', t.dataset.day===day); });
+    panels.forEach(function(p){ p.hidden = p.dataset.day!==day; });
+    if(push){ try{ history.replaceState(null,'','#'+day); }catch(e){} }
+  }
+  dtabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.day, true); window.scrollTo({top:0}); }); });
+  var h=(location.hash||'').replace('#','');
+  if(dtabs.some(function(t){ return t.dataset.day===h; })) show(h,false);
+  document.querySelectorAll('.vtab').forEach(function(a){
+    a.addEventListener('click', function(){
+      var nav=a.parentNode; [].slice.call(nav.querySelectorAll('.vtab')).forEach(function(x){ x.classList.remove('on'); }); a.classList.add('on');
+    });
+  });
 })();
 </script>
 </body>
