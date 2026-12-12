@@ -622,7 +622,7 @@
   };
   panel.onclick=e=>{
     const button=e.target.closest('button');
-    if(e.target===panel || button?.matches('.rx-close')){panel.close();return}
+    if(e.target===panel || button?.matches('.rx-close')){closeCurrent();panel.close();return}
     if(!button)return;
     if(button===allButton){browse(library.hidden);return}
     if(button.dataset.group){
@@ -661,8 +661,10 @@
       e.preventDefault();panel.querySelector(`[data-step="${e.key==='ArrowLeft'?'-1':'1'}"]`).click();
     }
   });
+  // Stop the preview synchronously. The native close event is queued and can
+  // otherwise cancel an unrelated score that arrived after the dialog closed.
+  panel.addEventListener('cancel',closeCurrent);
   panel.addEventListener('close',()=>{
-    closeCurrent();
     const url=new URL(location.href);
     if(!['1','all'].includes(url.searchParams.get('reactions')))return;
     url.searchParams.delete('reactions');
