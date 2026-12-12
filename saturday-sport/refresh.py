@@ -147,9 +147,33 @@ def football_day(day):
 
 
 def rugby():
+    # Hosted runners can default to a US TV market. Choose UK listings as a visitor would.
+    with sync_playwright() as pw:
+        chrome = shutil.which('google-chrome') or shutil.which('chromium')
+        browser = pw.chromium.launch(executable_path=chrome)
+        page = browser.new_page(timezone_id='Europe/London', locale='en-GB')
+        page.set_default_timeout(18000)
+        page.route('**/*', lambda r: r.abort() if r.request.resource_type in ('image','media','font') else r.continue_())
+        page.goto('https://www.rugbykickoff.com/', wait_until='domcontentloaded')
+        form = page.locator('.site-settings-form')
+        form.locator('[name=country_selected]').select_option('United Kingdom', force=True)
+        form.locator('[name=timezone]').select_option('Europe/London', force=True)
+        with page.expect_navigation(wait_until='domcontentloaded'):
+            form.evaluate('form => form.requestSubmit()')
+        rows = rugby_listings(page)
+        browser.close()
+        return rows
+
+
+def rugby_listings(page):
     rows = []
     for i in range(1, 9):
-        doc = document('https://www.rugbykickoff.com/' + (f'?page={i}' if i > 1 else ''))
+        if i > 1:
+            page.goto(f'https://www.rugbykickoff.com/?page={i}', wait_until='domcontentloaded')
+        if (page.locator('[name=country_selected]').input_value() != 'United Kingdom' or
+                page.locator('[name=timezone]').input_value() != 'Europe/London'):
+            raise ValueError('Rugby guide did not switch to UK listings')
+        doc = BeautifulSoup(page.content(), 'html.parser')
         cards = doc.select('.fixture-card')
         for card in cards:
             stamp = re.search(r'(\d{4}-\d\d-\d\d)/?$', card.select_one('.fixture-card__link')['href'])
@@ -251,7 +275,8 @@ def key(item):
 
 
 def generate(previous):
-    retained = {key(x): x for x in previous['events'] if date.fromisoformat(x['date']) in DAYS}
+    retained = {key(x): x for x in previous['events'] if date.fromisoformat(x['date']) in DAYS
+                and 'FloSports' not in x['channels']}
     results = {}
     warnings = []
 
@@ -331,6 +356,10 @@ def generate(previous):
 
 if __name__ == '__main__':
     old = json.loads(Path(sys.argv[1]).read_text())
+    if any('FloSports' in x['channels'] for x in old['events']):
+        old = json.loads(Path(__file__).with_name('schedule.json').read_text())
     feed = generate(old)
+    if any('FloSports' in x['channels'] for x in feed['events']):
+        raise ValueError('Unexpected USA coverage in UK fixtures')
     Path(sys.argv[2]).write_text(json.dumps(feed, ensure_ascii=False, separators=(',',':')) + '\n')
     print(f"Built {len(feed['events'])} events from {feed['first']}.")
