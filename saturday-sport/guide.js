@@ -11,14 +11,13 @@
 
   // Original line icons shared across cards, filters and the guide.
   const icons = {
+    refresh: '<path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M3 14l3 4a8.5 8.5 0 0 0 14-3"/>',
     nfl: '<path d="M3 21C1 9 9 1 21 3c2 12-6 20-18 18ZM5 10l9 9M10 5l9 9m-9-5 5 5m-7-3 5 5m-4-1 6-6"/>',
     football: '<circle cx="12" cy="12" r="10"/><path d="m12 7 5 3.6-2 5.4H9l-2-5.4L12 7Zm0 0V2m5 8.6 4.4-1.8M15 16l3 4M9 16l-3 4m1-9.4L2.6 9"/>',
     rugby: '<ellipse cx="12" cy="12" rx="11.7" ry="6.8" transform="rotate(-42 12 12)"/><path d="M4 11c4-1 10 5 9 9M11 4c-1 4 5 10 9 9"/>',
     cricket: '<path d="M3 16 13 6l5 5L8 21H6l-3-3Zm12.5-7.5 6-6"/><circle cx="18.7" cy="18.7" r="2.4"/>',
-    darts: '<circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 7-7m0 0V4l3-3v3h2l-3 3Z"/>',
     golf: '<path d="M8 19V2l12 4-12 4m-3 6c-5 2-2 6 6 6s13-4 6-6c-1-.4-3-1-6-1"/>',
     tennis: '<circle cx="12" cy="12" r="10"/><path d="M10 2A9 9 0 0 1 2 13m12 9a9 9 0 0 1 8-11"/>',
-    snooker: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="9.5" r="2.5"/><circle cx="12" cy="14.5" r="2.5"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
     clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/>',
@@ -27,14 +26,11 @@
     up: '<path d="M12 21V4m-7 7 7-7 7 7"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
     moon: '<path d="M20.5 14.1A9 9 0 0 1 9.9 3.5a9 9 0 1 0 10.6 10.6Z"/>',
-    bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z"/>',
     star: '<path fill="currentColor" d="m12 2 3 6.4 7 1-5.1 5 1.3 7-6.2-3.3-6.2 3.3 1.3-7-5.1-5 7-1Z"/>',
     tv: '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/>',
     off: '<path d="m2 2 20 20m-6-4H4a2 2 0 0 1-2-2V6q0-2 2-2m5 0h11q2 0 2 2v10m-14 5h8"/>',
     search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
     x: '<path d="m6 6 12 12M6 18 18 6"/>',
-    share: '<circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="m8 11 7-5M8 13l7 5"/>',
-    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/>'
   };
   function icon(name) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -63,76 +59,11 @@
 
   const london = { timeZone: 'Europe/London' };
   const clock = new Intl.DateTimeFormat('en-GB', { ...london, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
-  const ukDate = new Intl.DateTimeFormat('en-GB', { ...london, dateStyle: 'full' });
-  const today = () => ukDate.format(new Date()).replace(',', '');
-  const panels = $$('.day-panel');
-  const days = $$('.dtab').map((button, i) => {
-    const panel = panels.find(p => p.dataset.day === button.dataset.day);
-    const date = $('.day-t', panel).textContent.trim();
-    const [day, number, month, year] = date.split(/\s+/);
-    const label = day.slice(0, 3) + ' ' + number;
-    button.replaceChildren(el('span', 'dayName', day.slice(0, 3)), el('span', 'dayNum', number), el('span', 'vbadge', 'Today'));
-    button.id = 'tab-' + panel.dataset.day;
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-controls', panel.id);
-    panel.setAttribute('role', 'tabpanel');
-    panel.setAttribute('aria-labelledby', button.id);
-    button.onclick = () => selectDay(days[i]);
-    button.onkeydown = e => {
-      const last = days.length - 1;
-      const target = { ArrowLeft: i === 0 ? last : i-1, ArrowRight: i === last ? 0 : i+1, Home: 0, End: last }[e.key];
-      if (target === undefined) return;
-      e.preventDefault();
-      days[target].button.focus({ preventScroll: true });
-      selectDay(days[target]);
-    };
-    return { button, panel, date, number, month, year, day, label, key: button.dataset.day };
-  });
-  const first = days[0], last = days.at(-1);
-  const shortDate = d => d.number + ' ' + d.month.slice(0, 3);
-  $('#week').textContent = (first.month === last.month ? first.number : shortDate(first)) +
-    (first.year === last.year ? '' : ' ' + first.year) + ' – ' + shortDate(last) + ' ' + last.year;
-  function tick() {
-    $('#ukTime').textContent = clock.format(new Date()).replace(/GMT\+0$/, 'GMT').replace(/GMT\+1$/, 'BST');
-    const date = today();
-    days.forEach(d => {
-      d.button.classList.toggle('today', d.date === date);
-      d.button.setAttribute('aria-label', d.date + (d.date === date ? ', today' : ''));
-    });
-  }
-  tick();
-  setInterval(tick, 15000);
-
-  const teams = $('.legend span:last-child').textContent.split('·').map(t => t.trim());
-  const teamsButton = el('button', 'teams-button', 'View ' + teams.length + ' teams');
-  teamsButton.setAttribute('aria-haspopup', 'dialog');
-  teamsButton.append(icon('arrow'));
-  teamsButton.onclick = () => $('#teams').showModal();
-  $$('dialog').forEach(dialog => {
-    $('.close', dialog).onclick = () => dialog.close();
-    dialog.addEventListener('click', e => {
-      if (e.target === dialog) {
-        const b = dialog.getBoundingClientRect();
-        if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
-      }
-    });
-  });
-
-  // A fixture must keep the same key when tomorrow's refresh moves it to a new tab.
-  const fixtures = new Map();
-  const saveButtons = new Map();
   const keyFor = text => {
     let h = 2166136261;
     for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     return (h >>> 0).toString(36);
   };
-  function bookmark(item) {
-    const button = el('button', 'save');
-    button.append(icon('bookmark'));
-    button.onclick = () => toggleSaved(item);
-    saveButtons.get(item.id).push(button);
-    return button;
-  }
   function teamNames(node, name, card = false) {
     const parts = name.split(' v ');
     if (parts.length !== 2) return;
@@ -147,387 +78,384 @@
     }
   }
 
-  days.forEach(d => {
-    const nav = $('.view-nav', d.panel);
-    nav.setAttribute('aria-label', 'Filter by sport');
-    const all = el('a', 'vtab', 'All sports');
-    all.href = '#' + d.key;
-    nav.prepend(all);
-    d.sections = $$('.sec', d.panel).map(section => {
-      const sport = section.id.slice(d.key.length + 1);
-      const title = $('.sec-h', section);
-      const count = $('.cnt', title);
-      const label = title.textContent.replace(count.textContent, '').trim();
-      title.replaceChildren(icon(sport), label, count);
-      title.setAttribute('role', 'heading');
-      title.setAttribute('aria-level', '3');
-      const link = $$('.vtab', nav).find(a => a.hash === '#' + section.id);
-      if (link) link.replaceChildren(icon(sport), label);
-      const items = $$('.t-row', section).map(row => {
-        const time = $('.t-time', row).textContent.trim();
-        const comp = $('.t-comp', row).textContent.trim();
-        const match = $('.t-match', row);
-        const star = $('.pill', match);
-        const name = match.textContent.replace(star?.textContent || '', '').trim();
-        const channels = $$('.tv', row).map(tv => tv.textContent.trim());
-        const onTV = !$('.tv.none', row) && !row.classList.contains('off');
-        const favourite = row.classList.contains('stu');
-        const base = [d.date, sport, time, name].join('|');
-        let id = keyFor(base);
-        for (let i=1; fixtures.has(id); i++) id = keyFor(base + '|' + i);
-        const searchText = [label, time, comp, name, ...channels].join(' ').toLowerCase();
-        const item = { id, row, d, sport, name, comp, time, channels, onTV, favourite, searchText };
-        fixtures.set(id, item);
-        saveButtons.set(id, []);
-        row.id = 'event-' + id;
-        row.tabIndex = -1;
-        teamNames(match, name);
-        if (star) {
-          star.title = star.textContent;
-          star.setAttribute('aria-label', star.textContent);
-          star.replaceChildren(icon('star'));
-          match.append(star);
-        }
-        row.append(bookmark(item));
-        return item;
-      });
-      return { section, count, items };
-    });
-    all.prepend(icon('grid'));
-    $$('.vtab', nav).forEach(a => {
-      a.onclick = e => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const sports = { football:'Football', rugby:'Rugby Union', cricket:'Cricket', nfl:'NFL', golf:'Golf', tennis:'Tennis' };
+  const teams = [
+    ['Celtic','football'], ['Manchester United','football'], ['Newcastle United','football'],
+    ['Sharks','rugby','Sharks (South Africa)'], ['South Africa',null,'South Africa men’s national teams'],
+    ['Chicago Bears','nfl'], ['Las Vegas Raiders','nfl']
+  ];
+  const dataURL = 'https://raw.githubusercontent.com/scotchisports/0e7e-fb8c-f38a/sport-data/schedule.json';
+  const storeKey = 'ukSport:schedule-v2';
+  const ukDate = new Intl.DateTimeFormat('sv-SE', london);
+  const today = () => ukDate.format(new Date());
+  const fullDate = date => new Date(date + 'T12:00Z').toLocaleDateString('en-GB', { ...london, dateStyle:'full' }).replace(',', '');
+  const shortDate = d => d.number + ' ' + d.month.slice(0, 3);
+  const sportNav = $('.view-nav'), grid = $('.hl-grid'), dialog = $('#teams');
+  const search = $('.finder input'), tvOnly = $('.tv-only input'), refresh = $('#refresh');
+  const message = $('#message');
+  let feed, days = [], items = [], active, dayStamp, updating = false, slot = '';
+  let sport = '', league = '', target = '';
+
+  function valid(data) {
+    return data && Number.isFinite(Date.parse(data.updated)) && /^\d{4}-\d\d-\d\d$/.test(data.first)
+      && Array.isArray(data.events) && data.events.length && data.events.every(f =>
+        Object.hasOwn(sports, f.sport) && typeof f.name === 'string' && typeof f.comp === 'string'
+        && /^\d{4}-\d\d-\d\d$/.test(f.date) && /^\d\d:\d\d$/.test(f.time) && typeof f.off === 'boolean'
+        && Array.isArray(f.channels) && f.channels.every(c => typeof c === 'string' && c !== 'FloSports'));
+  }
+  function setHash(key) {
+    if (location.hash !== '#' + key) history.replaceState(null, '', '#' + key);
+  }
+  function makeDay(first, offset) {
+    const t = new Date(first + 'T12:00Z');
+    t.setUTCDate(t.getUTCDate() + offset);
+    const iso = t.toISOString().slice(0,10);
+    const date = fullDate(iso);
+    const [day,number,month,year] = date.split(' ');
+    const key = day.slice(0,3).toLowerCase() + number;
+    const button = el('button','dtab');
+    button.append(el('span','dayName',day.slice(0,3)),el('span','dayNum',number),el('span','vbadge','Today'));
+    button.id = 'tab-' + key;
+    button.dataset.day = key;
+    button.setAttribute('role','tab');
+    button.setAttribute('aria-controls','day-panel');
+    button.classList.toggle('today',iso === dayStamp);
+    button.setAttribute('aria-label',date + (iso === dayStamp ? ', today' : ''));
+    button.onclick = () => selectDay(days[offset]);
+    button.onkeydown = e => {
+      const i = { ArrowLeft:(offset+6)%7, ArrowRight:(offset+1)%7, Home:0, End:6 }[e.key];
+      if (i === undefined) return;
+      e.preventDefault();
+      days[i].button.focus({preventScroll:true});
+      selectDay(days[i]);
+    };
+    return {iso,date,day,number,month,year,key,button,label:day.slice(0,3)+' '+number};
+  }
+  function applySchedule(data) {
+    feed = data;
+    dayStamp = today();
+    // Eight days of data allow the seven visible tabs to roll at midnight in London.
+    const tomorrow = makeDay(feed.first,1).iso;
+    const firstDay = dayStamp >= tomorrow ? tomorrow : feed.first;
+    days = Array.from({length:7},(_,i) => makeDay(firstDay,i));
+    $('.day-nav').replaceChildren(...days.map(d=>d.button));
+    const first = days[0], last = days.at(-1);
+    $('#week').textContent = (first.month === last.month ? first.number : shortDate(first)) +
+      (first.year === last.year ? '' : ' ' + first.year) + ' – ' + shortDate(last) + ' ' + last.year;
+    document.title = 'Live Sport · ' + $('#week').textContent;
+    items = [];
+    const ids = new Set();
+    for (const f of data.events) {
+      const d = days.find(day => day.iso === f.date);
+      if (!d) continue;
+      const sides = f.name.toLowerCase().split(' v ');
+      const favourites = teams.filter(([team,kind]) => (!kind || kind === f.sport) && sides.includes(team.toLowerCase()));
+      const base = [d.date, f.sport, f.time, f.name].join('|');
+      let id = 'event-' + keyFor(base);
+      for (let n=1; ids.has(id); n++) id = 'event-' + keyFor(base+'|'+n);
+      ids.add(id);
+      const terms = [f.name,f.time,f.comp,sports[f.sport],...f.channels].join(' ').toLowerCase();
+      items.push({...f,d,id,favourites,terms,competition:f.comp.split(' · ')[0]});
+    }
+    items.sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+    drawTeams();
+    if (!active) return route();
+    const d = days.find(d => d.iso === active.iso);
+    if (!d) return selectDay(first);
+    active = d;
+    if (!items.some(f => f.id === target)) target = '';
+    drawDay();
+  }
+  function exactLink(f, cls) {
+    const link = el('a',cls);
+    link.href = '#' + f.id;
+    link.onclick = e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      jump(f);
+    };
+    return link;
+  }
+  function drawTeams() {
+    const list = $('#teamList');
+    list.replaceChildren();
+    for (const team of teams) {
+      const line = el('h3','team',team[2] || team[0]);
+      line.prepend(icon('star'));
+      const games = el('div','team-fixtures');
+      for (const f of items.filter(x => x.favourites.includes(team))) {
+        const link = exactLink(f);
+        link.append(el('time','',f.d.label + ' · ' + f.time),el('span','',f.name),icon('arrow'));
+        games.append(link);
+      }
+      if (!games.childElementCount) games.textContent = 'No fixtures in this week’s guide';
+      list.append(line,games);
+    }
+  }
+  function drawCards() {
+    const favourites = items.filter(f => f.favourites.length);
+    const cards = favourites.filter(f => f.d === active);
+    const next = favourites.find(f => f.date > active.iso);
+    const later = !cards.length && next;
+    if (later) cards.push(next);
+    $('.strip-h h2').textContent = later ? 'Next up for your teams' : 'Our teams';
+    grid.className = 'hl-grid n' + cards.length;
+    grid.replaceChildren();
+    if (!cards.length) {
+      grid.append(el('div','quiet','No more fixtures for our teams in this week’s guide.'));
+    }
+    for (const f of cards) {
+      const tile = el('article','tile');
+      tile.dataset.sport = f.sport;
+      const link = exactLink(f,'hl stu' + (later ? ' next' : ''));
+      if (later) link.dataset.gotoDay = f.d.key;
+      const top = el('div','hl-top');
+      const label = f.comp.replace('Twenty20 International','T20I Cricket').replace('Test Match Cricket —','Test cricket ·');
+      top.append(el('span','hl-time',(later ? f.d.label + ' · ' : '') + f.time),el('span','hl-comp',label));
+      const match = el('div','hl-match',f.name);
+      teamNames(match,f.name,true);
+      const tv = el('div','hl-tv' + (f.off ? ' none' : ''),f.channels[0]);
+      tv.prepend(icon(f.off ? 'off' : 'tv'));
+      link.append(top,match,tv);
+      tile.append(link);
+      grid.append(tile);
+    }
+  }
+  function selectDay(day, selectedSport = '', updateURL = true) {
+    active = day;
+    sport = selectedSport;
+    target = league = search.value = '';
+    drawDay();
+    if (updateURL) {
+      setHash(day.key + (sport ? '-' + sport : ''));
+      window.scrollTo(0,0);
+    }
+  }
+  function drawDay() {
+    for (const d of days) {
+      d.button.classList.toggle('on',d === active);
+      d.button.tabIndex = d === active ? 0 : -1;
+      d.button.setAttribute('aria-selected',String(d === active));
+    }
+    const panel = $('.day-panel');
+    panel.id = 'day-panel';
+    panel.dataset.day = active.key;
+    panel.setAttribute('aria-labelledby',active.button.id);
+    $('#dateHeading').replaceChildren(active.day+' ',el('span','',active.number+' '+active.month));
+    drawCards();
+    const current = items.filter(f => f.d === active);
+    const kinds = Object.keys(sports).filter(k => current.some(f => f.sport === k));
+    if (!kinds.includes(sport)) sport = '';
+    if (!current.some(f => f.competition === league)) league = '';
+    sportNav.replaceChildren();
+    for (const k of ['',...kinds]) {
+      const link = el('a','vtab',sports[k] || 'All sports');
+      link.prepend(icon(k || 'grid'));
+      link.href = '#' + active.key + (k ? '-' + k : '');
+      link.dataset.sport = k;
+      link.onclick = e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        filterId = a.hash.slice(1);
-        setHash(filterId);
+        sport = k;
+        target = league = '';
+        setHash(link.hash.slice(1));
         filter();
       };
-    });
-  });
-
-  // Only match a whole side of a favourite fixture. Sale Sharks and Sharks are distinct.
-  teams.forEach(name => {
-    const line = el('h3', 'team', name);
-    line.prepend(icon('star'));
-    const matchName = name.split(' (')[0].replace(/ men's national teams$/i, '').toLowerCase();
-    const games = el('div', 'team-fixtures');
-    for (const f of fixtures.values()) {
-      if (!f.favourite || !f.name.toLowerCase().split(' v ').includes(matchName)) continue;
-      const link = el('a');
-      link.href = '#' + f.row.id;
-      link.append(el('time', '', f.d.label + ' · ' + f.time), el('span', '', f.name), icon('arrow'));
-      link.onclick = e => {
-        e.preventDefault();
-        $('#teams').close();
-        jump(f);
-      };
-      games.append(link);
+      sportNav.append(link);
     }
-    if (!games.childElementCount) games.textContent = 'No fixtures in this week’s guide';
-    $('#teamList').append(line, games);
-  });
-
-  // Match the cards to the real rows, including next-day links on quieter days.
-  days.forEach(d => {
-    const strip = $('.strip', d.panel);
-    if (!strip) return;
-    const heading = $('.strip-h', strip);
-    const headingText = $('.next', strip) ? 'Next up for your teams' : 'Our teams';
-    heading.replaceChildren(icon('star'), el('h2', '', headingText));
-    $$('.hl', strip).forEach(a => {
-      const section = document.getElementById(a.hash.slice(1));
-      if (!section) return;
-      const name = $('.hl-match', a);
-      const time = $('.hl-time', a).textContent;
-      const sport = section.id.split('-').slice(1).join('-');
-      const targetDay = days.find(day => day.panel.contains(section));
-      const items = targetDay.sections.find(s => s.section === section)?.items || [];
-      const item = items.find(f => f.name === name.textContent.trim() && time.includes(f.time));
-      const tile = el('article', 'tile');
-      tile.dataset.sport = sport;
-      a.replaceWith(tile);
-      tile.append(a);
-      teamNames(name, name.textContent.trim(), true);
-      const tv = $('.hl-tv', a);
-      tv.prepend(icon(tv.classList.contains('none') ? 'off' : 'tv'));
-      if (item) {
-        a.href = '#' + item.row.id;
-        tile.append(bookmark(item));
+    sportNav.scrollLeft = 0;
+    const listings = $('#listings');
+    listings.replaceChildren();
+    for (const k of kinds) {
+      const section = el('section','sec');
+      section.id = active.key+'-'+k;
+      section.dataset.sport = k;
+      const header = el('div','sec-h');
+      header.append(icon(k),el('h3','',sports[k]),el('span','cnt'));
+      const matches = current.filter(f => f.sport === k);
+      const comps = [...new Set(matches.map(f => f.competition))].sort();
+      if (k === 'football' && comps.length > 1) {
+        const picker = el('select','competition');
+        picker.setAttribute('aria-label','Football competition');
+        picker.add(new Option('All competitions',''));
+        comps.forEach(c => picker.add(new Option(c,c)));
+        picker.value = league;
+        picker.onchange = () => { league = picker.value; filter(); };
+        header.append(picker);
       }
-      a.onclick = e => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        if (item) jump(item);
-        else selectDay(targetDay, section.id, true);
-      };
-    });
-    const notice = $('.callout', d.panel);
-    if (notice) {
-      const next = [...fixtures.values()].find(f => f.d !== d && f.name === $('.co-match', notice).firstChild.textContent.trim());
-      if (next) {
-        const go = el('button', 'notice-link', 'View fixture');
-        go.append(icon('arrow'));
-        go.onclick = () => jump(next);
-        notice.append(go);
+      const table = el('div','tbl'), labels = el('div','t-head');
+      for (const label of ['UK time','Competition','Fixture','UK TV']) labels.append(el('span','',label));
+      table.append(labels);
+      for (const f of matches) {
+        const row = el('div','t-row'+(f.favourites.length ? ' stu' : '') + (f.id === target ? ' target' : ''));
+        row.tabIndex = -1;
+        row.id = f.id;
+        const match = el('span','t-match',f.name);
+        teamNames(match,f.name);
+        if (f.favourites.length) {
+          const star = el('span','pill');
+          star.title = 'One of our teams';
+          star.append(icon('star'));
+          match.append(star);
+        }
+        const tv = el('span','t-tv');
+        f.channels.forEach(name => tv.append(el('span',f.off ? 'tv none' : 'tv',name)));
+        row.append(el('span','t-time',f.time),el('span','t-comp',f.comp),match,tv);
+        f.row = row;
+        table.append(row);
       }
+      section.append(header,table);
+      listings.append(section);
     }
-  });
-
-  const toolbar = el('div', 'guide-bar');
-  toolbar.id = 'schedule';
-  toolbar.tabIndex = -1;
-  toolbar.innerHTML = `
-    <h2>TV schedule <span id="results" role="status"></span></h2>
-    <label class="tv-only"><input type="checkbox" role="switch">On TV only</label>
-    <label class="finder"><input type="search" placeholder="Team, sport or channel" aria-label="Search this day by team, sport or channel"></label>`;
-  const search = $('input[type=search]', toolbar);
-  const onlyTV = $('input[type=checkbox]', toolbar);
-  $('.finder', toolbar).prepend(icon('search'));
-  const empty = el('div', 'empty');
-  const reset = el('button', 'secondary', 'Clear filters');
-  empty.append(el('strong', '', 'No matching events on this day'), reset);
-  let active, filterId, focused;
-  search.oninput = onlyTV.onchange = filter;
-  reset.onclick = () => {
-    search.value = '';
-    onlyTV.checked = false;
-    filterId = active.key;
-    setHash(filterId);
     filter();
+  }
+  function filter() {
+    const words = search.value.trim().toLowerCase().split(/\s+/);
+    let total = 0;
+    for (const link of $$('.vtab')) {
+      if (sport === link.dataset.sport) link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    }
+    for (const section of $$('.sec')) {
+      const k = section.dataset.sport;
+      let n = 0;
+      for (const f of items) {
+        if (f.d !== active || f.sport !== k) continue;
+        f.row.hidden = (f.off && tvOnly.checked) || !words.every(w => f.terms.includes(w))
+          || (k === 'football' && !!league && f.competition !== league);
+        if (!f.row.hidden) n++;
+      }
+      section.hidden = (!!sport && sport !== k) || (!n && !(k === 'football' && league));
+      $('.cnt',section).textContent = n;
+      $('.tbl',section).hidden = n === 0;
+      if (!section.hidden) total += n;
+    }
+    $('#results').textContent = total + (total === 1 ? ' event' : ' events');
+    $('.empty').hidden = total > 0;
+    const any = items.some(f => f.d === active);
+    $('.empty strong').textContent = any ? 'No matching events on this day' : 'No listings yet for this day';
+    $('.empty button').hidden = !any;
+  }
+  function jump(f) {
+    tvOnly.checked = false;
+    target = f.id;
+    active = f.d;
+    search.value = sport = league = '';
+    drawDay();
+    setHash(f.id);
+    f.row.focus({preventScroll:true});
+    f.row.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  function route() {
+    if (!days.length) return;
+    const id = location.hash.slice(1);
+    const match = items.find(f => f.id === id);
+    if (match) return jump(match);
+    if (id === 'schedule' && active) return;
+    const [key, kind] = id.split('-');
+    const d = days.find(day => day.key === key) || days[0];
+    selectDay(d,kind || '',false);
+    if (sport || id === 'schedule') $('#schedule').scrollIntoView();
+  }
+  window.addEventListener('hashchange',route);
+  search.oninput = tvOnly.onchange = filter;
+  $('.empty button').onclick = () => {
+    search.value = sport = league = target = '';
+    tvOnly.checked = false;
+    setHash(active.key);
+    drawDay();
     search.focus();
   };
-
-  function filter() {
-    const q = search.value.toLowerCase().trim().split(/\s+/);
-    let total = 0;
-    active.sections.forEach(({ section, items, count }) => {
-      const included = filterId === active.key || section.id === filterId;
-      let n = 0;
-      items.forEach(item => {
-        item.row.hidden = (onlyTV.checked && !item.onTV) || !q.every(word => item.searchText.includes(word));
-        if (!item.row.hidden) n++;
-      });
-      section.hidden = !included || !n;
-      count.textContent = n;
-      if (included) total += n;
-    });
-    const notice = $('.callout', active.panel);
-    if (notice) notice.hidden = !!search.value.trim() || (filterId !== active.key && !filterId.endsWith('-football'));
-    $$('.vtab', active.panel).forEach(a => {
-      if (filterId === a.hash.slice(1)) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-    $('#results').textContent = total + (total === 1 ? ' event' : ' events');
-    empty.hidden = total > 0;
-  }
-  function setHash(id) {
-    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
-  }
-  function selectDay(d, sectionId = d.key, scroll = false, updateHash = true) {
-    if (focused) focused.classList.remove('target');
-    active = d;
-    filterId = sectionId;
-    for (const day of days) {
-      const current = d === day;
-      day.panel.hidden = !current;
-      day.button.classList.toggle('on', current);
-      day.button.setAttribute('aria-selected', String(current));
-      day.button.tabIndex = current ? 0 : -1;
-    }
-    const title = $('#dateHeading');
-    title.replaceChildren(d.day + ' ', el('span', '', d.number + ' ' + d.month));
-    const heading = $('.strip-h', d.panel);
-    if (heading) heading.append(teamsButton);
-    const nav = $('.view-nav', d.panel);
-    nav.before(toolbar);
-    nav.after(empty);
-    search.value = '';
-    filter();
-    if (updateHash) setHash(sectionId);
-    nav.scrollLeft = 0;
-    if (scroll) {
-      const link = $('[aria-current]', nav);
-      if (link) nav.scrollLeft = link.offsetLeft - nav.offsetLeft - 8;
-      toolbar.scrollIntoView();
-    } else if (updateHash) window.scrollTo(0, 0);
-  }
-  function jump(item) {
-    onlyTV.checked = false;
-    selectDay(item.d, item.d.key, false, false);
-    setHash(item.row.id);
-    focused = item.row;
-    focused.classList.add('target');
-    focused.focus({ preventScroll: true });
-    focused.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  }
-
-  // Bookmarks stay in this browser. Family links carry a snapshot of fixture IDs
-  // in the fragment, and never replace anyone else's saved list.
-  const list = $('#watchlist');
-  const storeKey = 'ukSport:watchlist';
-  let saved = new Set(), shared = null, persistent = true;
-  function readSaved() {
-    try {
-      const ids = JSON.parse(localStorage.getItem(storeKey) || '[]');
-      saved = new Set(ids.filter(id => fixtures.has(id)));
-    } catch { persistent = false; }
-  }
-  function saveList() {
-    try { localStorage.setItem(storeKey, JSON.stringify([...saved])); }
-    catch { persistent = false; }
-    syncButtons();
-    if (list.open) renderList();
-  }
-  function paintBookmark(button, item) {
-    const isSaved = saved.has(item.id);
-    button.setAttribute('aria-pressed', String(isSaved));
-    button.title = isSaved ? 'Remove from watchlist' : 'Save to watchlist';
-    button.setAttribute('aria-label', button.title + ' · ' + item.name + ', ' + item.d.label + ' ' + item.time);
-  }
-  function syncButtons() {
-    $('#listCount').textContent = saved.size;
-    saveButtons.forEach((buttons, id) => buttons.forEach(b => paintBookmark(b, fixtures.get(id))));
-  }
-  let toastTimer;
-  function toggleSaved(item) {
-    const adding = !saved.has(item.id);
-    if (adding) saved.add(item.id);
-    else saved.delete(item.id);
-    saveList();
-    if (list.open) {
-      const remaining = $$('.saved-row .save', list);
-      (remaining.find(b => b.dataset.item === item.id) || remaining[0] || $('.close', list)).focus({ preventScroll: true });
-      return;
-    }
-    const toast = $('#toast');
-    toast.textContent = adding ? 'Saved to watchlist' : 'Removed from watchlist';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.textContent = ''; }, 2000);
-  }
-  const selected = () => [...fixtures.values()].filter(f => (shared || saved).has(f.id))
-    .sort((a,b) => days.indexOf(a.d) - days.indexOf(b.d) || a.time.localeCompare(b.time));
-  function renderList() {
-    const items = selected();
-    const missing = (shared?.size || 0) - items.length;
-    $('#listTitle').textContent = shared ? 'Family picks' : 'My watchlist';
-    $('#listHint').textContent = shared
-      ? 'UK times · Bookmark a pick to save it on this device.' + (missing > 0 ? ' Some events are no longer in this week’s guide.' : '')
-      : (persistent ? 'Saved on this device' : 'Saved until you close this page') + ' · All times UK';
-    $('#feedback').textContent = '';
-    $('#copyText').hidden = true;
-    const area = $('#saved');
-    area.replaceChildren();
-    if (!items.length) {
-      const placeholder = el('div', 'placeholder');
-      placeholder.append(icon('bookmark'), el('strong', '', shared ? 'These events have left the guide' : 'Plan your week'));
-      if (!shared) placeholder.append(el('p', '', 'Tap a bookmark to save a fixture, then share your picks with the family.'));
-      area.append(placeholder);
-    }
-    let lastDay;
-    for (const f of items) {
-      if (f.d !== lastDay) area.append(el('h3', '', f.d.day + ' ' + shortDate(f.d)));
-      lastDay = f.d;
-      const row = el('div', 'saved-row');
-      const link = el('a', 'saved-link');
-      link.href = '#' + f.row.id;
-      const details = el('span');
-      details.append(el('strong', '', f.name), el('small', '', f.channels.join(' · ')));
-      link.append(el('time', '', f.time), details);
-      link.onclick = e => {
-        e.preventDefault();
-        list.close();
-        jump(f);
-      };
-      const action = el('button', 'save');
-      action.append(icon('bookmark'));
-      action.dataset.item = f.id;
-      paintBookmark(action, f);
-      action.onclick = () => toggleSaved(f);
-      row.append(link, action);
-      area.append(row);
-    }
-    $('#addTeams').hidden = !!items.length || !!shared || !$('.t-row.stu');
-    $('#copy').hidden = $('#share').hidden = !items.length;
-  }
-  function openList(ids = null) {
-    shared = ids;
-    renderList();
-    list.showModal();
-    $('#saved').scrollTop = 0;
-  }
-  $('#showList').onclick = () => openList();
-  list.onclose = () => {
-    if (location.hash.startsWith('#picks=')) setHash(active.key);
-    shared = null;
+  $('.teams-button').onclick = () => dialog.showModal();
+  $('.close').onclick = () => dialog.close();
+  dialog.onclick = e => {
+    const b = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) dialog.close();
   };
-  $('#addTeams').onclick = () => {
-    for (const f of fixtures.values()) if (f.favourite) saved.add(f.id);
-    saveList();
-    $('#share').focus();
-  };
-  function shareData() {
-    const items = selected();
-    let lastDay;
-    let text = 'Family sport picks · UK times';
-    for (const f of items) {
-      if (lastDay !== f.d) text += '\n\n' + f.d.day + ' ' + shortDate(f.d);
-      text += '\n' + f.time + '  ' + f.name + ' — ' + f.channels.join(' / ');
-      lastDay = f.d;
-    }
-    const url = new URL(location.href);
-    url.hash = 'picks=' + items.map(f => f.id).join('.');
-    return { title: 'Family sport picks', text, url: url.href };
-  }
-  async function copyList(linkOnly = false) {
-    const { text, url } = shareData();
-    const content = linkOnly ? url : text + '\n\n' + url;
-    try {
-      await navigator.clipboard.writeText(content);
-      $('#feedback').textContent = linkOnly ? 'Family link copied. Paste it in your group chat.' : 'Fixtures and link copied.';
-    } catch {
-      const field = $('#copyText');
-      field.hidden = false;
-      field.value = content;
-      field.select();
-      $('#feedback').textContent = 'Select Copy to share the highlighted text.';
-    }
-  }
-  $('#copy').onclick = () => copyList();
-  $('#share').onclick = async () => {
-    if (!navigator.share) return copyList(true);
-    try { await navigator.share(shareData()); }
-    catch (error) { if (error.name !== 'AbortError') await copyList(true); }
-  };
-  readSaved();
-  syncButtons();
-  window.addEventListener('storage', e => {
-    if (e.key !== storeKey) return;
-    readSaved();
-    syncButtons();
-    if (list.open) renderList();
-  });
-
-  function route() {
-    const id = location.hash.slice(1);
-    if (id === 'schedule' && active) return toolbar.scrollIntoView();
-    const item = id.startsWith('event-') && fixtures.get(id.slice(6));
-    if (item) return jump(item);
-    const day = days.find(d => d.key === id || d.sections.some(({section}) => section.id === id));
-    const initial = day || days.find(d => d.date === today()) || first;
-    const section = day && day.key !== id;
-    selectDay(initial, section ? id : initial.key, !!section, false);
-    if (id.startsWith('picks=')) {
-      const ids = id.slice(6).split('.').filter(key => /^[a-z0-9]{1,7}$/.test(key));
-      if (ids.length) openList(new Set(ids));
-    }
-  }
-  window.addEventListener('hashchange', route);
-  route();
   const top = $('#toTop');
   top.onclick = () => {
-    active.button.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    active?.button.focus({preventScroll:true});
+    window.scrollTo(0,0);
   };
-  window.addEventListener('scroll', () => { top.hidden = window.scrollY < 500; }, { passive: true });
-  root.classList.add('enhanced');
+  window.addEventListener('scroll',() => { top.hidden = window.scrollY < 500; },{passive:true});
+
+  // The website and the schedule have independent releases. Cache the last valid feed
+  // so readers can open the guide even when the next update is delayed.
+  function status(offline = false) {
+    const date = feed && new Date(feed.updated);
+    const age = date ? Date.now() - date.getTime() : Infinity;
+    const label = !date ? 'Try again' : (ukDate.format(date) === today() ?
+      date.toLocaleTimeString('en-GB',{...london,hour:'2-digit',minute:'2-digit'}) :
+      date.toLocaleDateString('en-GB',{...london,day:'numeric',month:'short'}));
+    $('#freshness').textContent = (date ? 'Updated ' : '') + label;
+    refresh.title = 'Check for a newer schedule · Updates at 07:00 and 19:00 UK time';
+    refresh.setAttribute('aria-label', refresh.title + (date ? ' · Last updated ' + label : ''));
+    message.textContent = !feed ? 'Couldn’t load the schedule. Tap Try again.' :
+      offline || age > 16*3600000 ? 'Showing the last available guide from ' + date.toLocaleString('en-GB',{...london,dateStyle:'medium',timeStyle:'short'}) + ' UK time.' :
+      feed.partial ? 'Some listings could not be refreshed. Earlier details are shown where available.' : '';
+    message.hidden = !message.textContent;
+  }
+  async function readFeed(url) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(),12000);
+    try {
+      const response = await fetch(url,{cache:'no-store',signal:abort.signal});
+      if (!response.ok) throw new Error('Schedule unavailable');
+      const data = await response.json();
+      if (!valid(data)) throw new Error('Invalid schedule');
+      if (!feed || Date.parse(data.updated) > Date.parse(feed.updated)) {
+        applySchedule(data);
+        try { localStorage.setItem(storeKey,JSON.stringify(data)); } catch {}
+      }
+    } finally { clearTimeout(timer); }
+  }
+  async function update() {
+    if (updating) return;
+    updating = true;
+    refresh.disabled = true;
+    refresh.setAttribute('aria-busy','true');
+    try {
+      try {
+        await readFeed(dataURL + '?check=' + Date.now());
+      } catch {
+        // A newly published branch can take a few minutes to reach an edge cache.
+        await readFeed(dataURL.replace('/sport-data/', '/refs/heads/sport-data/'));
+      }
+      status();
+    } catch {
+      status(true);
+    } finally {
+      refresh.disabled = false;
+      refresh.removeAttribute('aria-busy');
+      updating = false;
+    }
+  }
+  refresh.onclick = update;
+  function tick() {
+    const now = new Date();
+    $('#ukTime').textContent = clock.format(now).replace(/GMT\+0$/, 'GMT').replace(/GMT\+1$/, 'BST');
+    const stamp = today();
+    if (feed && stamp !== dayStamp) {
+      applySchedule(feed);
+      status();
+    }
+    // Allow time for the scheduled build and the GitHub CDN. Sleeping tabs catch up on focus.
+    const time = now.toLocaleTimeString('en-GB',{...london,hour:'2-digit',minute:'2-digit'});
+    const current = stamp + (time >= '19:15' ? 'pm' : time >= '07:15' ? 'am' : 'night');
+    if (current !== slot && !document.hidden) {
+      const rollover = !!slot && current.endsWith('night');
+      slot = current;
+      if (!rollover) update();
+    }
+  }
+  try {
+    const cached = JSON.parse(localStorage.getItem(storeKey));
+    if (valid(cached)) applySchedule(cached);
+  } catch {}
+  if (feed) status();
+  else readFeed('./schedule.json').then(() => status()).catch(() => { if (!updating) status(!feed); });
+  tick();
+  document.addEventListener('visibilitychange',tick);
+  setInterval(tick,15000);
 })();
