@@ -11,6 +11,8 @@
 
   // Original line icons shared across cards, filters and the guide.
   const icons = {
+    down: '<path d="m6 9 6 6 6-6"/>',
+    trophy: '<path d="M6.5 3h11v5c0 4-2.8 7-5.5 7s-5.5-3-5.5-7zM6 5H2v1c0 4 3 6 6 6m10-7h4v1c0 4-3 6-6 6m-4 3v4m-5 2h10m-8 0 1-2h4l1 2"/>',
     refresh: '<path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4M3 14l3 4a8.5 8.5 0 0 0 14-3"/>',
     nfl: '<path d="M3 21C1 9 9 1 21 3c2 12-6 20-18 18ZM5 10l9 9M10 5l9 9m-9-5 5 5m-7-3 5 5m-4-1 6-6"/>',
     football: '<circle cx="12" cy="12" r="10"/><path d="m12 7 5 3.6-2 5.4H9l-2-5.4L12 7Zm0 0V2m5 8.6 4.4-1.8M15 16l3 4M9 16l-3 4m1-9.4L2.6 9"/>',
@@ -57,6 +59,18 @@
   };
   paintTheme();
 
+  const textSize = $('#textSize');
+  function setLargeText(on) {
+    root.classList.toggle('large-text',on);
+    textSize.setAttribute('aria-pressed',String(on));
+  }
+  try { setLargeText(localStorage.getItem('ukSport:largeText') === 'true'); } catch {}
+  textSize.onclick = () => {
+    const on = !root.classList.contains('large-text');
+    setLargeText(on);
+    try { localStorage.setItem('ukSport:largeText',String(on)); } catch {}
+  };
+
   const london = { timeZone: 'Europe/London' };
   const clock = new Intl.DateTimeFormat('en-GB', { ...london, hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
   const keyFor = text => {
@@ -82,10 +96,11 @@
   const teams = [
     ['Celtic','football'], ['Manchester United','football'], ['Newcastle United','football'],
     ['Sharks','rugby','Sharks (South Africa)'], ['South Africa',null,'South Africa men’s national teams'],
-    ['Chicago Bears','nfl'], ['Las Vegas Raiders','nfl']
+    ['Chicago Bears','nfl'], ['Las Vegas Raiders','nfl'], ['Seattle Seahawks','nfl']
   ];
+  $('.teams-button').firstChild.textContent = 'View ' + teams.length + ' teams ';
   const dataURL = 'https://raw.githubusercontent.com/scotchisports/0e7e-fb8c-f38a/sport-data/schedule.json';
-  const storeKey = 'ukSport:schedule-v2';
+  const storeKey = 'ukSport:schedule-v3';
   const ukDate = new Intl.DateTimeFormat('sv-SE', london);
   const today = () => ukDate.format(new Date());
   const fullDate = date => new Date(date + 'T12:00Z').toLocaleDateString('en-GB', { ...london, dateStyle:'full' }).replace(',', '');
@@ -95,6 +110,9 @@
   const message = $('#message');
   let feed, days = [], items = [], active, dayStamp, updating = false, slot = '';
   let sport = '', league = '', target = '';
+  const expanded = new Map();
+  const priorities = ['Premier League','Scottish Premiership','UEFA Champions League','UEFA Europa League',
+    'UEFA Conference League','FA Cup','Scottish Cup','Carabao Cup','Scottish League Cup'];
 
   function valid(data) {
     return data && Number.isFinite(Date.parse(data.updated)) && /^\d{4}-\d\d-\d\d$/.test(data.first)
@@ -208,6 +226,7 @@
     for (const f of cards) {
       const tile = el('article','tile');
       tile.dataset.sport = f.sport;
+      if (f.sport === 'nfl' && f.favourites.length === 1) tile.dataset.team = f.favourites[0][0];
       const link = exactLink(f,'hl stu' + (later ? ' next' : ''));
       if (later) link.dataset.gotoDay = f.d.key;
       const top = el('div','hl-top');
@@ -247,7 +266,7 @@
     const current = items.filter(f => f.d === active);
     const kinds = Object.keys(sports).filter(k => current.some(f => f.sport === k));
     if (!kinds.includes(sport)) sport = '';
-    if (!current.some(f => f.competition === league)) league = '';
+    if (!current.some(f => f.sport === 'football' && f.competition === league)) league = '';
     sportNav.replaceChildren();
     for (const k of ['',...kinds]) {
       const link = el('a','vtab',sports[k] || 'All sports');
@@ -259,6 +278,9 @@
         e.preventDefault();
         sport = k;
         target = league = '';
+        const picker = $('.competition');
+        if (picker) picker.value = '';
+        $('.target')?.classList.remove('target');
         setHash(link.hash.slice(1));
         filter();
       };
@@ -274,7 +296,11 @@
       const header = el('div','sec-h');
       header.append(icon(k),el('h3','',sports[k]),el('span','cnt'));
       const matches = current.filter(f => f.sport === k);
-      const comps = [...new Set(matches.map(f => f.competition))].sort();
+      const comps = [...new Set(matches.map(f => f.competition))];
+      if (k === 'football') {
+        const rank = name => priorities.includes(name) ? priorities.indexOf(name) : priorities.length;
+        comps.sort((a,b) => rank(a) - rank(b) || a.localeCompare(b));
+      }
       if (k === 'football' && comps.length > 1) {
         const picker = el('select','competition');
         picker.setAttribute('aria-label','Football competition');
@@ -284,31 +310,89 @@
         picker.onchange = () => { league = picker.value; filter(); };
         header.append(picker);
       }
-      const table = el('div','tbl'), labels = el('div','t-head');
-      for (const label of ['UK time','Competition','Fixture','UK TV']) labels.append(el('span','',label));
-      table.append(labels);
-      for (const f of matches) {
-        const row = el('div','t-row'+(f.favourites.length ? ' stu' : '') + (f.id === target ? ' target' : ''));
-        row.tabIndex = -1;
-        row.id = f.id;
-        const match = el('span','t-match',f.name);
-        teamNames(match,f.name);
-        if (f.favourites.length) {
-          const star = el('span','pill');
-          star.title = 'One of our teams';
-          star.append(icon('star'));
-          match.append(star);
+      section.append(header);
+      if (k === 'football' || k === 'rugby') {
+        for (const comp of comps) {
+          section.append(competitionGroup(k,comp,matches.filter(f => f.competition === comp)));
         }
-        const tv = el('span','t-tv');
-        f.channels.forEach(name => tv.append(el('span',f.off ? 'tv none' : 'tv',name)));
-        row.append(el('span','t-time',f.time),el('span','t-comp',f.comp),match,tv);
-        f.row = row;
-        table.append(row);
+      } else {
+        header.classList.add('pinned');
+        section.append(fixtureTable(matches));
       }
-      section.append(header,table);
       listings.append(section);
     }
     filter();
+  }
+  function fixtureTable(matches, grouped = false) {
+    const table = el('div','tbl');
+    if (!grouped) {
+      const labels = el('div','t-head');
+      for (const label of ['UK time','Competition','Fixture','UK TV']) labels.append(el('span','',label));
+      table.append(labels);
+    }
+    for (const f of matches) {
+      const row = el('div','t-row'+(f.favourites.length ? ' stu' : '') + (f.id === target ? ' target' : ''));
+      row.tabIndex = -1;
+      row.id = f.id;
+      const match = el('span','t-match',f.name);
+      teamNames(match,f.name);
+      if (f.favourites.length) {
+        const star = el('span','pill');
+        star.title = 'One of our teams';
+        star.append(icon('star'));
+        match.append(star);
+      }
+      const tv = el('span','t-tv');
+      f.channels.forEach(name => tv.append(el('span',f.off ? 'tv none' : 'tv',name)));
+      row.append(el('span','t-time',f.time));
+      if (!grouped) row.append(el('span','t-comp',f.comp));
+      row.append(match,tv);
+      f.row = row;
+      table.append(row);
+    }
+    return table;
+  }
+  function setOpen(group, open) {
+    $('.group-toggle',group).setAttribute('aria-expanded',String(open));
+    $('.tbl',group).hidden = !open;
+  }
+  function competitionGroup(kind,name,matches) {
+    const group = el('div','fixture-group');
+    const title = el('h4','group-title');
+    const button = el('button','group-toggle');
+    const id = active.key + '-' + kind + '-' + keyFor(name);
+    const table = fixtureTable(matches,true);
+    table.id = id;
+    group.dataset.key = id;
+    group.dataset.compact = String(matches.length > 6 && matches.every(f => f.off && !f.favourites.length));
+    button.setAttribute('aria-controls',id);
+    if (name === 'Premier League' || name === 'Scottish Premiership') {
+      button.append(el('span','flag ' + (name === 'Premier League' ? 'england' : 'scotland')));
+    } else {
+      button.append(icon(kind === 'rugby' ? 'rugby' : 'trophy'));
+    }
+    const label = el('span','group-name',name);
+    const stages = new Set(matches.map(f => f.comp.split(' · ')[1]));
+    if (stages.size === 1 && !stages.has(undefined)) label.append(el('span','stage',[...stages][0]));
+    if (stages.size > 1) {
+      for (const f of matches) {
+        const stage = f.comp.split(' · ')[1];
+        if (stage) $('.t-match',f.row).append(el('small','stage',stage));
+      }
+    }
+    const arrow = icon('down');
+    arrow.classList.add('chevron');
+    button.append(label,el('span','cnt'),arrow);
+    button.onclick = () => {
+      const open = table.hidden;
+      const pinned = group.getBoundingClientRect().top < title.getBoundingClientRect().top;
+      expanded.set(id,open);
+      setOpen(group,open);
+      if (pinned) group.scrollIntoView({block:'start'});
+    };
+    title.append(button);
+    group.append(title,table);
+    return group;
   }
   function filter() {
     const words = search.value.trim().toLowerCase().split(/\s+/);
@@ -328,7 +412,15 @@
       }
       section.hidden = (!!sport && sport !== k) || (!n && !(k === 'football' && league));
       $('.cnt',section).textContent = n;
-      $('.tbl',section).hidden = n === 0;
+      if (section.hidden) continue;
+      for (const group of $$('.fixture-group',section)) {
+        const visible = $$('.t-row:not([hidden])',group).length;
+        group.hidden = !visible;
+        $('.cnt',group).textContent = visible;
+        const autoOpen = !!search.value.trim() || (k === 'football' && !!league) || !!$('.target',group);
+        const normal = expanded.get(group.dataset.key) ?? (group.dataset.compact !== 'true');
+        setOpen(group,autoOpen || normal);
+      }
       if (!section.hidden) total += n;
     }
     $('#results').textContent = total + (total === 1 ? ' event' : ' events');
@@ -356,7 +448,17 @@
     const [key, kind] = id.split('-');
     const d = days.find(day => day.key === key) || days[0];
     selectDay(d,kind || '',false);
-    if (sport || id === 'schedule') $('#schedule').scrollIntoView();
+    if (sport || id === 'schedule') {
+      const guide = $('#schedule');
+      guide.scrollIntoView();
+      // The cards above the guide can shrink once the condensed font loads.
+      document.fonts.ready.then(() => {
+        const offset = guide.getBoundingClientRect().top;
+        if (location.hash === '#' + id && offset > 0 && offset < $('.day-nav').getBoundingClientRect().bottom + 6) {
+          guide.scrollIntoView();
+        }
+      });
+    }
   }
   window.addEventListener('hashchange',route);
   search.oninput = tvOnly.onchange = filter;

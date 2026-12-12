@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('st_theme')||'dark'}catch(e){}</script>
-<link rel="stylesheet" href="./guide.css?v=2">
-<script defer src="./guide.js?v=2"></script>
+<link rel="stylesheet" href="./guide.css?v=3">
+<script defer src="./guide.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#schedule">Skip to schedule</a>
@@ -51,12 +51,13 @@
     <section class="strip">
       <div class="strip-h">
         <span data-icon="star"></span><h2>Our teams</h2>
-        <button class="teams-button" aria-haspopup="dialog">View 7 teams <span data-icon="arrow"></span></button>
+        <button class="teams-button" aria-haspopup="dialog">View teams <span data-icon="arrow"></span></button>
       </div>
       <div class="hl-grid"></div>
     </section>
     <div class="guide-bar" id="schedule" tabindex="-1">
       <h2>TV schedule <span id="results" role="status"></span></h2>
+      <button id="textSize" type="button" title="Larger fixture text" aria-label="Larger fixture text" aria-pressed="false">Aa</button>
       <label class="tv-only"><input type="checkbox" role="switch">On TV only</label>
       <label class="finder"><span data-icon="search"></span><input type="search" placeholder="Team, sport or channel" aria-label="Search this day by team, sport or channel"></label>
     </div>
