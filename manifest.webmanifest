@@ -1,7 +1,7 @@
 {
-  "name": "Scotchy Sports · Sunday Ticket",
+  "name": "scotchisports · Sunday Ticket",
   "short_name": "Sunday Ticket",
-  "description": "Scotchy Sports · NFL scores and accumulators",
+  "description": "scotchisports · NFL scores and accumulators",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

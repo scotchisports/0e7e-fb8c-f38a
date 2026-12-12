@@ -278,6 +278,25 @@ def key(item):
     return item['date'], item['sport'], tuple(map(side, name.split(' v ')))
 
 
+def verified_cricket_times(results):
+    # The UK listing kept the original start on Sunday and dropped Saturday.
+    # FANZO's Sky Sports Cricket guide lists both broadcasts at 15:30 UK.
+    # CSA's updated fixtures list the first balls at 18:00 SAST (16:00 GMT).
+    # https://www.fanzo.com/en/tvguide/cricket/sky/5392
+    # https://www.cricket.co.za/up-next/?fixture_type=159
+    for day in (date(2026, 12, 12), date(2026, 12, 13)):
+        if day not in DAYS:
+            continue
+        fixture = event(day, 'cricket', '15:30', 'Twenty20 International',
+                        'South Africa v Bangladesh', ['Sky Sports Cricket'])
+        k = key(fixture)
+        current = results.setdefault(k, fixture)
+        # Preserve the original link even though the broadcast time changed.
+        current.update(time=fixture['time'], firstBall='16:00', linkTime='12:30')
+        if current['off']:
+            current.update(channels=fixture['channels'], off=False)
+
+
 def generate(previous):
     retained = {key(x): x for x in previous['events'] if date.fromisoformat(x['date']) in DAYS
                 and 'FloSports' not in x['channels']
@@ -353,6 +372,8 @@ def generate(previous):
         if len(current['name']) < len(old['name']):
             current['name'] = old['name']
 
+    # Apply confirmed changes after the missing-fixture fallback as well as the live listings.
+    verified_cricket_times(results)
     rows = sorted(results.values(), key=lambda x:(x['date'], SPORTS.index(x['sport']), x['time'], x['off']))
     if len(rows) < max(5, len(retained) // 2) or len({r['date'] for r in rows}) < 3:
         raise RuntimeError('Incomplete schedule. Keeping the previous feed.')

@@ -1,4 +1,4 @@
-// Scotchy Sports | Shared ticket views. Each sport supplies its own grading and payout rules.
+// scotchisports | Shared ticket views. Each sport supplies its own grading and payout rules.
 function ticketBoard({ football, esc, gbp, price, project, pick }) {
   const people = ['stu','bruce'];
   const number = n => n.toLocaleString('en-GB');

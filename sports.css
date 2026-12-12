@@ -1,4 +1,4 @@
-/* Scotchy Sports · shared masthead and ticket boards */
+/* scotchisports · shared masthead and ticket boards */
 :root { --lime:#c0fa46; --accent:#c0fa46; --ss-muted:#a2adbd; --ss-line:#262d36; --ss-pane:#13171d; --ss-ink:#f6f8fc; --ss-fill:#202630 }
 html[data-theme=light] { --accent:#466e08; --ss-muted:#4b5a6c; --ss-line:#dce2e9; --ss-pane:#fff; --ss-ink:#101820; --ss-fill:#ebeff4 }
 .ss-mast { border-bottom:1px solid var(--ss-line); background:var(--bg); color:var(--ss-ink) }

@@ -100,7 +100,7 @@
   ];
   $('.teams-button').firstChild.textContent = 'View ' + teams.length + ' teams ';
   const dataURL = 'https://raw.githubusercontent.com/scotchisports/0e7e-fb8c-f38a/sport-data/schedule.json';
-  const storeKey = 'ukSport:schedule-v3';
+  const storeKey = 'ukSport:schedule-v4';
   const ukDate = new Intl.DateTimeFormat('sv-SE', london);
   const today = () => ukDate.format(new Date());
   const fullDate = date => new Date(date + 'T12:00Z').toLocaleDateString('en-GB', { ...london, dateStyle:'full' }).replace(',', '');
@@ -160,7 +160,7 @@
     const first = days[0], last = days.at(-1);
     $('#week').textContent = (first.month === last.month ? first.number : shortDate(first)) +
       (first.year === last.year ? '' : ' ' + first.year) + ' – ' + shortDate(last) + ' ' + last.year;
-    document.title = 'Scotchy Sports · ' + $('#week').textContent;
+    document.title = 'scotchisports · ' + $('#week').textContent;
     items = [];
     const ids = new Set();
     for (const f of data.events) {
@@ -168,11 +168,11 @@
       if (!d) continue;
       const sides = f.name.toLowerCase().split(' v ');
       const favourites = teams.filter(([team,kind]) => (!kind || kind === f.sport) && sides.includes(team.toLowerCase()));
-      const base = [d.date, f.sport, f.time, f.name].join('|');
+      const base = [d.date, f.sport, f.linkTime || f.time, f.name].join('|');
       let id = 'event-' + keyFor(base);
       for (let n=1; ids.has(id); n++) id = 'event-' + keyFor(base+'|'+n);
       ids.add(id);
-      const terms = [f.name,f.time,f.comp,sports[f.sport],...f.channels].join(' ').toLowerCase();
+      const terms = [f.name,f.time,f.firstBall,f.comp,sports[f.sport],...f.channels].join(' ').toLowerCase();
       items.push({...f,d,id,favourites,terms,competition:f.comp.split(' · ')[0]});
     }
     items.sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
@@ -204,7 +204,9 @@
       const games = el('div','team-fixtures');
       for (const f of items.filter(x => x.favourites.includes(team))) {
         const link = exactLink(f);
-        link.append(el('time','',f.d.label + ' · ' + f.time),el('span','',f.name),icon('arrow'));
+        const teams = el('span','',f.name);
+        if (f.firstBall) teams.append(el('small','first-ball','First ball ' + f.firstBall));
+        link.append(el('time','',f.d.label + ' · ' + f.time + (f.firstBall ? ' TV' : '')),teams,icon('arrow'));
         games.append(link);
       }
       if (!games.childElementCount) games.textContent = 'No fixtures in this week’s guide';
@@ -231,7 +233,10 @@
       if (later) link.dataset.gotoDay = f.d.key;
       const top = el('div','hl-top');
       const label = f.comp.replace('Twenty20 International','T20I Cricket').replace('Test Match Cricket —','Test cricket ·');
-      top.append(el('span','hl-time',(later ? f.d.label + ' · ' : '') + f.time),el('span','hl-comp',label));
+      const badge = el('span','hl-time',(later ? f.d.label + ' · ' : '') + f.time + (f.firstBall ? ' TV' : ''));
+      const detail = el('span','hl-comp',label);
+      if (f.firstBall) detail.append(el('span','first-ball','First ball ' + f.firstBall));
+      top.append(badge,detail);
       const match = el('div','hl-match',f.name);
       teamNames(match,f.name,true);
       const tv = el('div','hl-tv' + (f.off ? ' none' : ''),f.channels[0]);
@@ -344,7 +349,12 @@
       }
       const tv = el('span','t-tv');
       f.channels.forEach(name => tv.append(el('span',f.off ? 'tv none' : 'tv',name)));
-      row.append(el('span','t-time',f.time));
+      const kickoff = el('span','t-time',f.time);
+      if (f.firstBall) {
+        kickoff.append(el('small','first-ball','On TV'));
+        tv.append(el('span','tv','First ball ' + f.firstBall));
+      }
+      row.append(kickoff);
       if (!grouped) row.append(el('span','t-comp',f.comp));
       row.append(match,tv);
       f.row = row;
