@@ -3,7 +3,16 @@
   'use strict';
   const football = !!document.querySelector('meta[name="ct-build"]');
   const audio = window.matchAudio;
-  const voice = window.ticketVoice;
+  const voices = window.ticketVoice;
+  let nextShared='sco';
+  function voiceFor(e,preview) {
+    if(e.who==='stu')return 'sco';
+    if(e.who==='bruce')return 'afr';
+    if(e.plan)return e.plan.language;
+    const language=nextShared;
+    if(!preview)nextShared=language==='sco'?'afr':'sco';
+    return language;
+  }
   const show = window.reactionShow;
   const people = ['stu','bruce'];
   const storageKey = 'scotchisports.reactions';
@@ -18,7 +27,7 @@
   function snapshot(model, board, summaries) {
     const games = new Map();
     for (const row of model.allRows || model.games) {
-      if (!row.stuLegs.length && !row.bruLegs.length) continue;
+      const tracked=!!(row.stuLegs.length || row.bruLegs.length);
       const g = row.game;
       const teams = football ? [g.home,g.away] : g.teams;
       const legs = [row.stuLegs,row.bruLegs].map(items => items.map(x=>({
@@ -26,7 +35,7 @@
       })));
       games.set(row.key, {
         teams:teams.map(t=>t.ab), names:teams.map(t=>t.name), scores:teams.map(t=>Number(t.score)),
-        state:g.state, legs, late:football ? g.min>=85 : g.period>4 || (g.period===4 && /^[0-2]:|^0[0-2]:/.test(g.clock)),
+        tracked, state:g.state, legs, late:football ? g.min>=85 : g.period>4 || (g.period===4 && /^[0-2]:|^0[0-2]:/.test(g.clock)),
         plays:summaries?.[g.id]?.data?.scoringPlays || g._scoringPlays
       });
     }
@@ -56,7 +65,7 @@
       action=({TD:'td',FG:'fg',SF:'safety',SAF:'safety'})[code] ||
         ({1:'one',2:'two',3:'fg',6:'td',7:'td',8:'td'})[delta] || 'score';
     }
-    return {action,team,teamName:g.names[side]};
+    return {action,team,points:delta,teamName:g.names[side]};
   }
   function compare(previous,current) {
     const changes=[], events=[];
@@ -66,6 +75,8 @@
       if (!old || game.state==='pre' || old.teams.join()!==game.teams.join()) continue;
       const deltas=game.scores.map((n,i)=>n-old.scores[i]);
       if (deltas.some(d=>!Number.isFinite(d) || d<0)) continue;
+      if (deltas.some(n=>n>0)) markScore(key,game.teams.filter((_,i)=>deltas[i]>0));
+      if (!game.tracked) continue;
       const moves=game.legs.map((legs,i)=>legs.flatMap((leg,j)=>{
         const from=old.legs[i][j];
         if(!from || ['won','lost','push'].includes(from.state)) return [];
@@ -192,6 +203,8 @@
   const groups={rival:'split',score:'score',won:'win',dead:'loss',hurt:'hurt',both:'both',party:'party',late:'late',up:'win'};
   const roster=Object.fromEntries(Object.keys(samples).map(key=>[key,show.roles.filter(r=>r.group===key).map(r=>r.id)]));
   function compose(e, fixed=false, first=false, requested=0) {
+    const language=voiceFor(e,fixed);
+    const voice=voices[language];
     const variant=e.late && e.team && e.bucket!=='late' && draw('late',[0,1,2])===0?'late':e.bucket;
     const bad=['rival','hurt','dead','both'].includes(e.bucket);
     const clean=bad?'cleanBad':['score','late'].includes(e.bucket)?'cleanScore':'cleanGood';
@@ -200,7 +213,7 @@
     const exact=first && role==='bro' && bank==='rival';
     const pick=(key,items,force)=>fixed ? items[0] : draw(key,items,force);
     const greeting=role+pick('hail'+role,[0,1,2],exact?0:undefined);
-    const id=pick('line'+bank,Object.keys(voice[bank]),exact?'0':undefined);
+    const id=pick('line'+language+bank,Object.keys(voice[bank]),exact?'0':undefined);
     const pack=football?'clubs':'nfl';
     const name=voice[pack][e.team]?.[0] || e.teamName || e.team;
     const finish=voice.calls[e.action][0];
@@ -214,6 +227,7 @@
     const featured={split:1,loss:100,party:49,score:50,win:99,both:32,hurt:20,late:62};
     const pose=requested || (fixed ? featured[group] : pick('show4'+group,roster[group],exact?1:undefined));
     const plan={
+      language,
       intro:audio.jokes?[['calls',greeting]]:[],
       joke:audio.jokes?[[bank,id]]:[],call,custom,
       flight:pick('flight',[0,1,2,3]),finish:special[variant],pose,
@@ -254,6 +268,10 @@
       <div class="rx-source"><small>Demo game</small><b></b></div>
       <button class="rx-play"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 2L18 10L4 18Z" fill="currentColor"/></svg><span>Play with sound</span></button>
     </div>
+    <div class="rx-voices" role="group" aria-label="Preview player voices">
+      <button data-listen="stu" aria-label="Play Scotchi’s Scottish English voice"><b>Scotchi</b> Scottish</button>
+      <button data-listen="bruce" aria-label="Play Boet’s Afrikaans voice"><b>Boet</b> Afrikaans</button>
+    </div>
     <div class="rx-choices" role="group" aria-label="Choose a preview"></div>
     <div class="rx-controls">
       <div class="rx-settings"><b>Live reactions</b>
@@ -271,7 +289,7 @@
   const banner=document.createElement('div');
   banner.className='rx-alert';
   banner.hidden=true;
-  banner.innerHTML=`<div class="rx-stage"></div><button class="rx-close" aria-label="Dismiss reaction">${closeIcon}</button>`;
+  banner.innerHTML=`<div class="rx-stage"></div><button class="rx-jump" hidden><b></b><span></span><strong>Show game ↗</strong></button><button class="rx-close" aria-label="Dismiss reaction">${closeIcon}</button>`;
   const announcer=document.createElement('div');
   announcer.className='rx-a11y';
   announcer.setAttribute('role','status');
@@ -339,34 +357,75 @@
     el.animate([{boxShadow:'inset 0 0 0 3px #d9ff51,0 0 18px #b2ff4588',filter:'brightness(1.42)'},
       {boxShadow:'inset 0 0 0 1px #d9ff5100',filter:'brightness(1)'}],{duration:820,easing:'ease-out'});
   }
-  let clearHighlight;
-  function highlightGame(src) {
-    if (!src) return;
-    const duration=1500;
-    const edge=document.createElement('span');
-    edge.className='rx-game-edge';
-    edge.setAttribute('aria-hidden','true');
-    src.append(edge);
-    // The board can replace its cards as fresh stats arrive mid-call.
-    const key=src.dataset.g;
-    const redraw=new MutationObserver(()=>{
-      if (!edge.isConnected) {
-        document.querySelector(`[data-g="${CSS.escape(key)}"]`)?.append(edge);
-      }
+  // A score can arrive off screen, during another call, or before audio loads.
+  // Track the game key across board redraws, not the lifetime of a card element.
+  const highlights=new Map();
+  const gameCard=key=>key && document.querySelector(`[data-g="${CSS.escape(key)}"]`);
+  const redraw=new MutationObserver(()=>{
+    for(const [key,mark] of highlights) attachMark(key,mark);
+  });
+  function attachMark(key,mark){
+    const card=gameCard(key);
+    if(!card || mark.card===card)return;
+    mark.card=card;
+    card.classList.add('rx-changed');
+    card.classList.toggle('rx-still',mode==='off' || !canMove());
+    const names=card.querySelectorAll('.pb-ab,.hh-ab,.ft-ab,.t-ab');
+    names.forEach((name,index)=>{
+      if(!mark.teams.includes(name.textContent.trim()))return;
+      name.closest('.pb-tm,.hh-tm,.ft-tm,.t-tm')?.classList.add('rx-scorer');
+      card.querySelectorAll('.hh-sc span:not(.dash)')[index]?.classList.add('rx-scorer');
     });
-    if (key) redraw.observe(document.getElementById('app'),{childList:true});
-    if (canMove()) edge.animate([{opacity:1,offset:.72},{opacity:0}],{duration,fill:'forwards'});
-    clearHighlight=()=>{
-      clearTimeout(timer);
-      redraw.disconnect();
-      edge.remove();
-      clearHighlight=null;
+  }
+  function unmark(key){
+    const mark=highlights.get(key);
+    if(!mark)return;
+    clearTimeout(mark.timer);
+    mark.card?.classList.remove('rx-changed','rx-still');
+    mark.card?.querySelectorAll('.rx-scorer').forEach(el=>el.classList.remove('rx-scorer'));
+    highlights.delete(key);
+    if(!highlights.size)redraw.disconnect();
+  }
+  function clearScores(){for(const key of highlights.keys())unmark(key)}
+  function markScore(key,teams){
+    if(!key)return;
+    unmark(key);
+    const mark={teams,timer:setTimeout(()=>unmark(key),9000)};
+    if(!highlights.size)redraw.observe(document.getElementById('app'),{childList:true});
+    highlights.set(key,mark);
+    attachMark(key,mark);
+  }
+  const jump=banner.querySelector('.rx-jump');
+  function locateGame(e,src){
+    if(!e.key)return;
+    const teams=e.team?[e.team]:highlights.get(e.key)?.teams || [];
+    markScore(e.key,teams);
+    const card=gameCard(e.key);
+    const action=voices.sco.calls[e.action]?.[0]?.replace(/!$/,'') || 'Update';
+    jump.querySelector('b').textContent=e.team ? e.team+' +'+e.points : action;
+    jump.querySelector('span').textContent=e.score;
+    jump.querySelector('strong').hidden=!card;
+    jump.disabled=!card;
+    jump.hidden=false;
+    // Keep the animation clear of the scoreboard whenever the game is near the top.
+    if(src && src.getBoundingClientRect().top<banner.offsetHeight+24)banner.classList.add('rx-low');
+    jump.onclick=()=>{
+      const target=gameCard(e.key);
+      if(!target)return;
+      if(target.hidden)document.querySelector('[data-filter="all"]')?.click();
+      markScore(e.key,teams);
+      target.scrollIntoView({block:'center',behavior:canMove()?'smooth':'instant'});
+      target.focus({preventScroll:true});
+      closeCurrent();
     };
-    const timer=setTimeout(clearHighlight,duration);
   }
   function launch(frame,e) {
     const src=origin(e);
-    highlightGame(src);
+    if (panel.open) {
+      source.classList.add('rx-previewing');
+    } else {
+      locateGame(e,src);
+    }
     if(!canMove())return;
     const dest=frame.querySelector('.rx-character').getBoundingClientRect();
     const rect=src?.getBoundingClientRect();
@@ -424,6 +483,7 @@
     if(target===stage)showId(e.plan.pose);
     frame.dataset.finish=e.plan.finish;
     frame.dataset.who=e.who;
+    frame.dataset.voice=e.plan.language;
     frame.innerHTML=`<div class="rx-streaks"></div>
       <div class="rx-character">${mascot(e.plan.pose)}</div>
       <div class="rx-copy">
@@ -439,6 +499,7 @@
   function words(frame,e,phase,duration=1) {
     const {who,line,team,finishText,finish}=e.plan;
     const box=frame.querySelector('.rx-shout');
+    box.lang=e.plan.language==='afr'?'af-ZA':'en-GB';
     frame.dataset.phase=phase;
     box.replaceChildren();
     const text=(tag,content)=>{
@@ -502,7 +563,10 @@
   function dismiss() {
     serial++;
     audio.stop();
-    clearHighlight?.();
+    source.classList.remove('rx-previewing');
+    banner.classList.remove('rx-low');
+    jump.hidden=true;
+    jump.onclick=null;
     running=false;
     banner.hidden=true;
     banner.querySelector('.rx-stage').replaceChildren();
@@ -601,7 +665,7 @@
     note.textContent=mode==='off'?'Live reactions and audio are off. Previews still work.':
       !audio.volume?'Volume is at zero. Raise it to hear the call.':
       !audio.jokes?'You’ll hear the play without the roast.':
-      'US announcer · Tap a scene to preview it, then play with sound.';
+      'Shared calls alternate between Scottish English and Afrikaans.';
   }
   function settings(style){
     if(!styles.includes(style))return;
@@ -666,6 +730,17 @@
       selectPose(next);
       button.focus({preventScroll:true});return;
     }
+    if(button.dataset.listen){
+      const who=button.dataset.listen;
+      selected=null;
+      const detail=who==='stu'?'Boet ahead · Scotchi behind':samples.split.detail;
+      current=compose({...samples.split,who,detail});
+      for(const el of choices.children)el.setAttribute('aria-pressed','false');
+      source.querySelector('small').textContent=who==='stu'?'Scottish':'Afrikaans';
+      source.querySelector('b').textContent=current.score;
+      present(current,'Preview',true);
+      return;
+    }
     if(button.dataset.sample){
       choose(button.dataset.sample);
       playPreview(false);
@@ -710,8 +785,10 @@
   function update(model,board,summaries){
     const previous=last;
     last=snapshot(model,board,summaries);
-    if(!previous || mode==='off' || last.time-previous.time>120000)return;
-    const events=compare(previous,last).map(e=>compose(e));
+    if(!previous || last.time-previous.time>120000)return;
+    const changes=compare(previous,last);
+    if(mode==='off')return;
+    const events=changes.map(e=>compose(e));
     if(!events.length)return;
     recent.unshift(...events);
     recent.length=Math.min(recent.length,10);
@@ -740,7 +817,7 @@
   }
   window.ticketReactions={
     get live(){return mode!=='off'},
-    toggleSound,roast,reset(){closeCurrent();last=null;recent.length=0},
+    toggleSound,roast,reset(){closeCurrent();clearScores();last=null;recent.length=0},
     update(model,board,summaries){
       try{update(model,board,summaries)}catch(error){console.warn('Match reactions unavailable',error)}
     }

@@ -168,12 +168,57 @@ body:has(.rx-panel[open]) {overflow:hidden}
 .rx-helmet {background-position:0 99%}
 .rx-cry {background-position:49% 99%}
 .rx-devil {background-position:99.5% 99%}
-/* Keep the score and controls still as the mascot leaves the game. */
-:where([data-g],.rx-source) {position:relative}
-.rx-game-edge {
-  position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;
-  border:3px solid var(--lime,#c0fa46);
-  box-shadow:inset 0 0 0 1px #20360099,inset 0 0 15px #c0fa4638;
+/* The frame sits outside the card, so it never covers the score, clock or bets. */
+.ss-ticket [data-g].rx-changed {
+  position:relative;z-index:3;outline:5px solid #c0fa46;outline-offset:0;
+  border-color:#101b04;box-shadow:0 0 0 7px #234000,0 0 28px 5px #a5ed4977;
+  opacity:1;transition:none;animation:none;
+}
+.ss-ticket .rx-changed .rx-scorer {
+  background:#c0fa46;color:#101807;border-radius:6px;box-shadow:0 0 0 3px #c0fa46;
+  text-shadow:none;
+}
+.ss-ticket .rx-changed .pb-tm.rx-scorer {border-radius:0;box-shadow:none}
+.ss-ticket .rx-changed .pb-tm.rx-scorer::after {display:none}
+.ss-ticket .rx-scorer :is(.pb-ab,.pb-sc,.hh-ab,.ft-ab,.ft-sc,.t-sc,.t-ab) {color:inherit}
+.ss-ticket .rx-changed.is-final .gcard-inner {filter:none;opacity:1}
+.ss-ticket .rx-changed .hh-sc .rx-scorer {padding-inline:2px}
+@media (prefers-reduced-motion:no-preference){
+  .ss-ticket [data-g].rx-changed:not(.rx-still) {animation:rx-halo .95s ease-in-out 3}
+  @keyframes rx-halo {50%{box-shadow:0 0 0 7px #395409,0 0 0 11px #c0fa4666,0 0 35px 8px #a5ed4980}}
+}
+.rx-alert.rx-low {top:auto;bottom:max(14px,env(safe-area-inset-bottom))}
+.rx-alert .rx-jump:not([hidden]){
+  pointer-events:auto;display:flex;align-items:center;justify-content:space-between;
+  gap:5px;width:100%;padding:6px;border:3px solid #c0fa46;border-radius:13px;
+  margin-top:6px;background:#0a1016;color:#fff;min-height:48px;cursor:pointer;
+  font:800 clamp(13px,4vw,18px)/1.05 Inter,sans-serif;font-variant-numeric:tabular-nums;
+}
+.rx-alert .rx-jump b {padding:7px 9px;background:#c0fa46;color:#101807;border-radius:7px;text-transform:uppercase}
+.rx-alert .rx-jump strong {font-size:12px;color:#c0fa46;padding-right:6px}
+.rx-alert .rx-jump:disabled {opacity:1;pointer-events:none;cursor:default}
+.rx-alert .rx-jump:focus-visible {outline:3px solid white;outline-offset:3px}
+.rx-panel .rx-source.rx-previewing {background:#c0fa46;color:#0a1016;border-color:#c0fa46}
+.rx-panel .rx-previewing small {color:#263b05}
+.rx-voices {display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 18px 10px}
+.rx-panel .rx-voices button {
+  color:#b8c3d4;font:600 12px/1.1 Inter,sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;
+  border:1px solid #354051;border-radius:10px;background:#171e28
+}
+.rx-voices button::before {content:"";border-block:5px solid transparent;border-left:8px solid var(--speaker)}
+.rx-voices button[data-listen=stu] {--speaker:#ffbb4b}
+.rx-voices button[data-listen=bruce] {--speaker:#67e5fe}
+.rx-voices b {color:var(--speaker);font-weight:800}
+.rx-panel .rx-voices button:hover {border-color:var(--speaker)}
+@media(max-width:520px){
+  .rx-voices {padding:0 12px 8px}
+  .rx-panel .rx-voices button {font-size:11px;gap:4px}
+}
+@media(max-width:360px){
+  .rx-panel .rx-voices button {font-size:10px}
+  .rx-alert .rx-jump strong {font-size:10px;padding:0}
+  .rx-alert .rx-jump b {padding:7px 5px}
 }
 .rx-flight {position:fixed;top:0;left:0;pointer-events:none;z-index:9010;will-change:transform}
 .rx-a11y {position:absolute;clip-path:inset(100%);overflow:hidden;width:1px;height:1px}

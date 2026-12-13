@@ -1,0 +1,19 @@
+Scotchisports match commentary
+
+All new speech in sco/ and afr/ is synthetic. We wrote and adapted the lines, generated them locally with Piper and edited the timing, pitch, EQ and dynamics for match commentary.
+
+Scottish English
+Piper VCTK medium, Edinburgh speaker p272
+https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium
+CSTR VCTK Corpus 0.92, Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh
+https://doi.org/10.7488/ds/2645
+Scottish voice recordings shared under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+Afrikaans
+Piper Afrikaans South Africa Google medium, speaker afr_8963
+https://huggingface.co/rhasspy/piper-voices/tree/main/af/af_ZA/google/medium
+Afrikaans speech corpus, OpenSLR 32. North West University and Google. Copyright 2017 Google, Inc.
+https://www.openslr.org/32/
+Afrikaans voice recordings shared under CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/

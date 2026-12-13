@@ -87,8 +87,8 @@
       async function start() {
         const groups = [plan.intro,plan.joke,plan.call].map(part => (part || []).map(pair => {
           const [bank, id] = pair;
-          const [text,offset,duration] = roster[bank][id];
-          return {bank,text,offset,duration};
+          const [text,offset,duration] = roster[plan.language][bank][id];
+          return {bank:plan.language+'/'+bank,text,offset,duration};
         }));
         const banks = [...new Set(['arena', ...groups.flat().map(c=>c.bank)])];
         let buffers = {};
@@ -139,7 +139,12 @@
             const cue=cues.shift();
             if (cue.say && window.speechSynthesis) {
               const u=spoken=new SpeechSynthesisUtterance(cue.say);
-              u.lang='en-US';u.volume=audio.volume;u.rate=1.12;
+              const af=plan.language==='afr';
+              const voices=window.speechSynthesis.getVoices();
+              const local=voices.find(v=>af ? /^af(?:-|$)/i.test(v.lang) : /scottish|scotland|en-GB-SCT/i.test(v.name+' '+v.lang));
+              u.lang=af?'af-ZA':'en-GB';
+              if(local)u.voice=local;
+              u.volume=audio.volume;u.rate=1.1;
               u.onend=u.onerror=()=>{if(spoken===u)spoken=null};
               speechSynthesis.speak(u);
             }
