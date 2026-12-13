@@ -493,7 +493,12 @@ html[data-theme=light] :is(.ticket-owner b,.swing-summary b) {color:white}
 
 /* Each slip can finish independently of the remaining fixtures. */
 .nfl .slip-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.nfl .slip-metrics .pm-card {min-width:0}
+.nfl .slip-metrics .pm-card {min-width:0;padding:12px 10px}
+.nfl .slip-metrics strong {font-size:clamp(14px,2.5vw,16px)}
+.nfl .slip-running {border-left:3px solid var(--warn);padding:11px 13px;background:var(--card2);border-radius:8px;margin:7px 0 10px}
+.nfl .slip-running .slip-state {color:var(--warn)}
+.nfl .slip-running>div:nth-child(2)>span:last-child {color:var(--warn)}
+.nfl .acca-settings p {margin:6px 0 10px}
 .nfl .slip-state {color:var(--person,var(--warn));font:750 12px/1.2 Inter,sans-serif}
 .nfl .slip-state.good {color:var(--win)}
 .nfl .slip-state.bad {color:var(--lose)}
