@@ -402,3 +402,67 @@ body:has(.rx-panel[open]) {overflow:hidden}
 @media(min-aspect-ratio:3/2) and (max-height:529px){
   .rx-alert,.rx-alert.rx-low {inset:50% auto auto 12px;transform:translateY(-50%);width:min(38vw,calc(135dvh - 130px))}
 }
+
+/* The enlarged NFL card uses the same team ends as its grid tile. The centre
+   names the play, then the two sections below separate ESPN from ticket maths. */
+.ss-ticket .rx-spotlight .rx-report {
+  width:660px;background:#10151c;color:#f7f9fd;
+  font:600 15px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+.ss-ticket .rx-report .pitch-band {
+  grid-template-columns:24% 1fr 24%;min-height:93px;background:#0b1017;border:0;
+}
+.ss-ticket .rx-report .pb-tm {gap:12px;flex-direction:row}
+.ss-ticket .rx-report .pb-tm .t-logo {width:52px;height:52px;order:0}
+.ss-ticket .rx-report .pb-ab {font-size:19px}
+.ss-ticket .rx-report .pb-sc {font-size:46px;color:inherit}
+.ss-ticket .rx-report .pb-mid {align-items:center;gap:5px;text-align:center;padding:8px}
+.rx-time,.rx-was {color:#c2cfdd;font:700 13px/1.2 "JetBrains Mono",monospace}
+.rx-play-title {text-transform:uppercase;color:#c0fa46;font:900 33px/1 "Barlow Condensed",sans-serif}
+.rx-chances {padding:13px 19px 14px;background:#181f29;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.rx-chance {display:flex;align-items:baseline;gap:9px;font-size:16px}
+.rx-chance:nth-child(3){flex-direction:row-reverse}
+.rx-chance strong {font-size:25px;letter-spacing:-.04em;line-height:1}
+.rx-chance b {color:#95c8ff}
+.rx-chance:nth-child(3) b {color:#efb5ff}
+.rx-chance small,.rx-chance-label small {color:#b5c2d2;font-size:13px;white-space:nowrap}
+.rx-chance-label {display:flex;flex-direction:column;gap:3px;align-items:center;font:900 italic 16px/1 Inter,system-ui,sans-serif}
+.rx-chance-label span {color:#becada;font:800 11px/1.1 Inter,system-ui,sans-serif;letter-spacing:.065em;text-transform:uppercase}
+.rx-chances.rx-waiting {grid-template-columns:auto auto;justify-content:center;gap:20px}
+.rx-rail {grid-column:1/-1;display:flex;height:7px;border-radius:5px;overflow:hidden;background:#8792a2}
+.rx-rail i:first-child {background:#80baff}
+.rx-rail i:last-child {background:#e59cfc}
+.rx-positions {display:grid;grid-template-columns:1fr 1fr}
+.rx-position {min-width:0;padding:15px 20px 17px;--owner:#ffb639;background:linear-gradient(125deg,#ffaf2b0c,transparent 80%)}
+.rx-position.bruce {--owner:#4edbef;background:linear-gradient(125deg,#39d8f20d,transparent 80%);border-left:1px solid #34404e}
+.rx-owner {display:flex;gap:8px;align-items:center;justify-content:space-between;text-transform:uppercase}
+.rx-owner b {font:900 23px/1 "Barlow Condensed",sans-serif;color:var(--owner);letter-spacing:.02em}
+.rx-result {font:800 12px/1 Inter,sans-serif;letter-spacing:.04em;padding:5px 8px;border-radius:5px;background:#ffffff14;color:#ffce71}
+.rx-result:is(.won,.ahead){color:#5af2ba;background:#1a3b34}
+.rx-result:is(.lost,.behind){color:#ff8099;background:#41232f}
+.rx-bet {display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;margin:9px 0 4px}
+.rx-change {display:flex;gap:6px;font-weight:700;color:#afbdcf;align-items:baseline}
+.rx-change b {color:#fff;font-size:17px}
+.rx-need {font-size:14px;color:#d1dbe8;line-height:1.3;margin-top:5px}
+@media(max-width:615px) and (min-height:520px) {
+  .ss-ticket .rx-spotlight .rx-report {width:380px}
+  .ss-ticket .rx-report .pitch-band {grid-template-columns:23% 1fr 23%;min-height:115px}
+  .ss-ticket .rx-report .pb-tm {gap:3px;flex-direction:column}
+  .ss-ticket .rx-report .pb-tm .t-logo {width:32px;height:32px;order:-1}
+  .ss-ticket .rx-report .pb-tm > div {display:flex;align-items:center;gap:5px}
+  .ss-ticket .rx-report .pb-ab {font-size:17px}
+  .ss-ticket .rx-report .pb-sc {font-size:34px}
+  .rx-play-title {font-size:26px}
+  .rx-chances {padding:12px;gap:9px}
+  .rx-chance {display:grid;justify-items:start;gap:3px}
+  .rx-chance:nth-child(3){justify-items:end}
+  .rx-chance-label span {max-width:85px;text-align:center}
+  .rx-position {padding:13px 12px}
+  .rx-owner {gap:4px;flex-wrap:wrap}
+  .rx-owner b {font-size:21px}
+  .rx-result {padding:5px 6px;font-size:11px}
+  .rx-bet {font-size:18px}
+  .rx-change {font-size:14px;gap:5px;flex-wrap:wrap}
+  .rx-change span:first-child:not(:last-child):nth-last-child(3){width:100%}
+  .rx-change b {font-size:15px}
+}

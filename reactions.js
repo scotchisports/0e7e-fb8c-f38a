@@ -32,10 +32,12 @@
       const g = row.game;
       const teams = football ? [g.home,g.away] : g.teams;
       const legs = [row.stuLegs,row.bruLegs].map(items => items.map(x=>({
-        state:board.state(x), label:board.pick(x), index:x.leg.idx, margin:x.cushion
+        state:board.state(x), label:board.pick(x), index:x.leg.idx, margin:x.cushion,
+        position:board.position?.(x)
       })));
       games.set(row.key, {
         teams:teams.map(t=>t.ab), names:teams.map(t=>t.name), scores:teams.map(t=>Number(t.score)),
+        win:board.winChances?.(g), clock:board.clock?.(g),
         tracked, state:g.state, legs, late:football ? g.min>=85 : g.period>4 || (g.period===4 && /^[0-2]:|^0[0-2]:/.test(g.clock)),
         plays:summaries?.[g.id]?.data?.scoringPlays || g._scoringPlays
       });
@@ -68,7 +70,7 @@
     }
     return {action,team,points:delta,teamName:g.names[side]};
   }
-  function compare(previous,current,scoredKeys) {
+  function compare(previous,current,scoreEvents) {
     const changes=[], events=[];
     const names=current.players.map(p=>p.name);
     for (const [key,game] of current.games) {
@@ -76,8 +78,10 @@
       if (!old || game.state==='pre' || old.teams.join()!==game.teams.join()) continue;
       const deltas=game.scores.map((n,i)=>n-old.scores[i]);
       if (deltas.some(d=>!Number.isFinite(d) || d<0)) continue;
+      const base={key,score:scoreText(game),late:game.late,...scoringPlay(game,deltas)};
       if (deltas.some(n=>n>0)) {
-        scoredKeys.push(key);
+        if (!football && game.clock) base.report={before:old,after:game,names};
+        scoreEvents.push(base);
         markScore(key,game.teams.filter((_,i)=>deltas[i]>0));
       }
       if (!game.tracked) continue;
@@ -87,7 +91,6 @@
         const shift=leg.margin==null || from.margin==null ? 0 : leg.margin-from.margin;
         return from.state!==leg.state || shift ? [{...leg,from:from.state,shift}] : [];
       }));
-      const base={key,score:scoreText(game),late:game.late,...scoringPlay(game,deltas)};
       changes.push({base,game,moves,deltas,old});
     }
 
@@ -434,14 +437,92 @@
       closeCurrent();
     };
   }
+  // Fill the enlarged card from one score snapshot, even if another poll
+  // arrives while two simultaneous calls are waiting to play.
+  function scoreReport(copy,event) {
+    const {before,after,names}=event.report;
+    const make=(parent,tag,cls,text)=>{
+      const node=document.createElement(tag);
+      node.className=cls;
+      if (text!=null) node.textContent=text;
+      parent.append(node);
+      return node;
+    };
+    copy.classList.add('rx-report');
+    copy.querySelector('.tether-box')?.remove();
+    copy.querySelector('.swing-summary')?.remove();
+    const mid=copy.querySelector('.pb-mid');
+    if (!mid) return;
+    const action={td:'Touchdown',fg:'Field goal',safety:'Safety',one:'Extra point',two:'Two points'};
+    const heading=event.team ? event.team+' '+(action[event.action]||'score')+' +'+event.points : 'Score update';
+    mid.replaceChildren();
+    make(mid,'small','rx-time',after.clock);
+    make(mid,'strong','rx-play-title',heading);
+    make(mid,'span','rx-was','Was '+scoreText(before));
+    const sides=copy.querySelectorAll('.pb-tm');
+    sides.forEach((el,i)=>{
+      el.classList.toggle('rx-scorer',after.scores[i]>before.scores[i]);
+      el.querySelector('.pb-sc').textContent=after.scores[i];
+    });
+
+    const chances=make(copy,'section','rx-chances');
+    const wp=after.win, old=before.win;
+    const team=i=>{
+      const cell=make(chances,'div','rx-chance');
+      make(cell,'b','',after.teams[i]);
+      make(cell,'strong','',wp[i].toFixed(1)+'%');
+      if (old) make(cell,'small','', 'was '+old[i].toFixed(1)+'%');
+    };
+    if (wp) team(0);
+    const title=make(chances,'div','rx-chance-label','ESPN');
+    make(title,'span','','Game win chance');
+    if (wp) {
+      if (wp[2]) make(title,'small','','Tie '+wp[2]+'%');
+      team(1);
+      const rail=make(chances,'div','rx-rail');
+      for (const i of [0,2,1]) make(rail,'i','').style.flexGrow=wp[i];
+    } else {
+      chances.classList.add('rx-waiting');
+      make(chances,'b','',after.state==='post'?'Final score':'Awaiting latest play');
+    }
+    const picks=make(copy,'div','rx-positions');
+    for (const i of [0,1]) {
+      const cell=make(picks,'section','rx-position '+people[i]);
+      const header=make(cell,'div','rx-owner');
+      make(header,'b','',names[i]);
+      const items=after.legs[i];
+      if (!items.length) { make(cell,'strong','rx-bet','No pick'); continue; }
+      // Where a game has several selections, lead with the one that changed.
+      const leg=items.find(l=>before.legs[i].some(x=>x.index===l.index && x.state!==l.state)) || items[0];
+      const prior=before.legs[i].find(x=>x.index===leg.index);
+      const {title,value,need,status,metric}=leg.position;
+      const locked=event.acca && event.who===people[i];
+      const states={won:'Won',lost:'Lost',ahead:'Ahead',behind:'Behind',push:'Push',level:'Level',check:'Check',waiting:'Upcoming'};
+      const tone=status==='In play'?'open':leg.state;
+      make(header,'span','rx-result '+tone,locked?(event.kind==='win'?'Acca won':'Acca out'):status||states[leg.state]);
+      make(cell,'strong','rx-bet',title+(items.length>1?' +'+(items.length-1)+' more':''));
+      const from=prior?.position?.value;
+      if (value) {
+        const line=make(cell,'div','rx-change');
+        if (metric) make(line,'span','',metric);
+        if (from && from!==value) make(line,'span','',from+' →');
+        make(line,'b','',value);
+      }
+      if (need) make(cell,'div','rx-need',need);
+    }
+  }
+
   // The real tile stays in its grid slot throughout the broadcast. Animate a
   // non-interactive copy so a poll, scroll or re-sort cannot move its neighbours.
-  let spotlight;
+  let spotlight,finishZoom,zoomDone;
   function endZoom(){
+    finishZoom?.();
+    finishZoom=zoomDone=null;
     spotlight?.remove();
     spotlight=null;
   }
-  function zoomGame(key){
+  function zoomGame(event){
+    const {key}=event;
     const src=gameCard(key);
     if(!canMove() || !src?.matches('.gcard:not([hidden])') || panel.open ||
        document.hidden || document.querySelector('#mbg.open'))return;
@@ -457,10 +538,12 @@
     copy.removeAttribute('tabindex');
     copy.classList.remove('rx-changed');
     copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-    copy.style.width=start.width+'px';
+    if (event.report) scoreReport(copy,event);
+    else copy.style.width=start.width+'px';
     layer.append(copy);
     document.body.append(layer);
     spotlight=layer;
+    zoomDone=new Promise(done=>{finishZoom=done});
     const w=layer.clientWidth,h=layer.clientHeight;
     // Keep the announcer and the ticket impact in view at the same time.
     const call=banner.getBoundingClientRect();
@@ -471,7 +554,7 @@
     const bottom=!side && low?call.top:h;
     const {width,height}=copy.getBoundingClientRect();
     const scale=Math.min((w-left-28)/(width+8),(bottom-top-32)/(height+8));
-    if(scale<.8){endZoom();return}
+    if(scale<=0 || (!event.report && scale<.8)){endZoom();return}
     const tx=(w+left-width*scale)/2,ty=(bottom+top-height*scale)/2;
     const expanded=`translate3d(${tx}px,${ty}px,0) scale(${scale})`;
     const original=rect=>{
@@ -495,7 +578,7 @@
     }
     layer.onclick=shrink;
     out.onfinish=()=>{
-      if(spotlight===layer && layer.onclick)setTimeout(()=>{if(layer.onclick)shrink()},1650);
+      if(spotlight===layer && layer.onclick)setTimeout(()=>{if(layer.onclick)shrink()},event.report?5000:1650);
     };
   }
   window.addEventListener('resize',endZoom,{signal});
@@ -506,7 +589,7 @@
       source.classList.add('rx-previewing');
     } else {
       locateGame(e,src);
-      if(e.points || e.action==='scores')zoomGame(e.key);
+      if(e.points || e.action==='scores')zoomGame(e);
     }
     if(!canMove())return;
     const dest=frame.querySelector('.rx-character').getBoundingClientRect();
@@ -689,6 +772,8 @@
         words(frame,e,phase,duration);
       }
     });
+    // Calls without a roast can end well before the five-second reading time.
+    if(ticket===serial && !preview && zoomDone)await zoomDone;
     if(ticket!==serial)return;
     running=false;
     if(preview){
@@ -859,13 +944,13 @@
     const previous=last;
     last=snapshot(model,board,summaries);
     if(!previous || last.time-previous.time>120000)return;
-    const scoredKeys=[];
-    const changes=compare(previous,last,scoredKeys);
+    const scoreEvents=[];
+    const changes=compare(previous,last,scoreEvents);
     if(mode==='off')return;
     const events=changes.map(e=>compose(e));
     if(!events.length){
       // An extra point or an unpicked game may have no spoken call.
-      if(!running && scoredKeys.length)zoomGame(scoredKeys[0]);
+      if(!running && scoreEvents.length)zoomGame(scoreEvents[0]);
       return;
     }
     recent.unshift(...events);

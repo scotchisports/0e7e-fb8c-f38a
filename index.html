@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261213-2028">
+<meta name="st-build" content="20261213-2034">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2895,7 +2895,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 
 </style>
 <link data-board rel="stylesheet" href="sports.css?v=2">
-<link data-board rel="stylesheet" href="reactions.css?v=7">
+<link data-board rel="stylesheet" href="reactions.css?v=8">
 <script src="tickets.js?v=4"></script>
 </head>
 <body class="ss-ticket nfl">
@@ -2911,7 +2911,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 <script src="voice-index.js?v=3"></script>
 <script src="arena.js?v=5"></script>
 <script src="show.js?v=1"></script>
-<script src="reactions.js?v=9"></script>
+<script src="reactions.js?v=10"></script>
 <script>
 (function(){
   const session = window.sundaySession || {};
@@ -3599,12 +3599,87 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   function closeModal(){ mbg.classList.remove('open'); openModalState = null; }
   mbg.addEventListener('click', e => { if (e.target === mbg) closeModal(); });
 
+  // ESPN sends game probabilities with the most recent play. Only use a
+  // summary fallback when its score and play agree with this board update.
+  function winChances(g) {
+    if (g.state!=='in' || g.stalePlay) return null;
+    const pair = p => {
+      const home=p?.homeWinPercentage, tie=p?.tiePercentage ?? 0;
+      const away=p?.awayWinPercentage ?? (1-home-tie);
+      if (![away,home,tie].every(v=>Number.isFinite(v) && v>=0 && v<=1) ||
+          Math.abs(home+away+tie-1)>.002) return null;
+      return [away,home,tie].map(v=>Math.round(v*1000)/10);
+    };
+    const direct=pair(g.probability);
+    if (direct) return direct;
+    const data=summaryCache[g.id]?.data;
+    const teams=data?.header?.competitions?.[0]?.competitors;
+    const wp=data?.winprobability?.at(-1);
+    if (!wp || !g.playId || String(wp.playId)!==g.playId ||
+        !g.teams.every(t=>teams?.some(c=>c.team?.abbreviation===t.ab && Number(c.score)===t.score))) return null;
+    return pair(wp);
+  }
+
+  // Describe what the pick actually needs. ESPN's percentage is for the
+  // outright winner only, and can't price a handicap, total or bet builder.
+  function position(x) {
+    const {leg:l,game:g,cushion,settled}=x;
+    const props=l.props || [];
+    const parts=l.type==='prop'?[]:l.parts || [l];
+    const main=parts[0];
+    const total=g.teams[0].score+g.teams[1].score;
+    const name=p=>p.type==='total' ? (p.side==='over'?'Over ':'Under ')+p.line :
+      p.type==='ml' ? p.team+' to win' : mainCode(p);
+    let title=parts.map(name).join(' & ') || 'Player props';
+    let value=cushion==null?'':fmtSigned(cushion);
+    let need='', status=null;
+    if (main?.type==='total') {
+      value=String(total);
+      const n=main.side==='over'?Math.floor(main.line-total)+1:Math.ceil(main.line-total)-1;
+      need=main.side==='over' ? (n>0?n+' more '+(n===1?'point':'points')+' needed':'Total cleared') :
+        n<0?'Total reached':n===0?'No more points allowed':n+' more points allowed';
+    } else if (main?.type==='spread') {
+      const n=Math.floor(-main.line)+1;
+      need=main.team+(n>1?' must win by '+n+'+':n===1?' must win':n===0?' must avoid defeat':' can lose by up to '+(-n));
+    } else if (main?.type==='ml') {
+      const p=winChances(g)?.[g.teams.findIndex(t=>t.ab===main.team)];
+      need=l._earlyPaid?'Early payout triggered':p==null?main.team+' must win':p+'% chance of a '+main.team+' win';
+    }
+    if (props.length || parts.length>1) {
+      const met=[...parts,...props].filter(p=>p._st==='win').length;
+      const count=parts.length+props.length;
+      const missing=props.filter(p=>p._st!=='win');
+      title=parts.length===1?name(main)+' + props':'Bet builder';
+      value=met+'/'+count+' met';
+      status=met===count?'All met':'In play';
+      const needs=parts.filter(p=>p._st!=='win').map(name);
+      if (missing.length && !extractPlayerRows(g).hasBox) needs.push('player stats pending');
+      else for (const p of missing) {
+        const label=propShort(p);
+        needs.push(p.op==='>=' && p.line>1 ? label.replace(p.line+'+',p._live+'/'+p.line) : label);
+      }
+      need=needs.length?needs.slice(0,2).join(' · ')+(needs.length>2?' +'+(needs.length-2)+' more':''):'All targets currently met';
+      if (main?.type==='total' && main.side==='under' && main._st==='win') {
+        const left=Math.max(0,Math.ceil(main.line-total)-1);
+        need=(missing.length?needs[0]+' · ':'')+left+' pts to spare';
+      }
+    }
+    if (settled) {
+      status=null;
+      need=settled==='win' && l._earlyPaid && !props.length?'Early payout triggered':
+        settled==='win'?'Leg secured':settled==='lose'?'Leg out':'Stake returned on this leg';
+    }
+    const metric=props.length || parts.length>1?'':main?.type==='total'?'Total':value?'Margin':'';
+    return {title,value,need,status,metric};
+  }
+  const reactionBoard={...tickets,winChances,position,clock:clockMini};
+
   function getStatsData(g){
+    const chance=winChances(g);
+    const wp=chance?{away:chance[0],home:chance[1],tie:chance[2]}:null;
     const rec = summaryCache[String(g.id)], data = rec?.data || (g._box ? {boxscore:g._box} : null);
     const aw = g.teams[0], ho = g.teams[1];
     if (data) {
-      const wpArr = data.winprobability || [], wpLast = wpArr[wpArr.length-1];
-      const homeWp = wpLast && Number.isFinite(Number(wpLast.homeWinPercentage)) ? Math.round(Number(wpLast.homeWinPercentage)*100) : g.state==='post' && ho.score!==aw.score ? (ho.score>aw.score?100:0):50;
       const cur = data.drives && data.drives.current, prev = (data.drives && data.drives.previous) || [];
       const drv = cur || prev[prev.length-1];
       const lp = drv && drv.plays && drv.plays[drv.plays.length-1];
@@ -3616,12 +3691,10 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       const am = byAb[aw.ab]||{}, hm = byAb[ho.ab]||{};
       const rows = [['totalYards','Total Yards'],['netPassingYards','Passing'],['rushingYards','Rushing'],['turnovers','Turnovers'],['possessionTime','Possession']]
         .map(([k,lbl]) => ({ label:lbl, away:am[k]||'0', home:hm[k]||'0' }));
-      return { wp:{away:100-homeWp, home:homeWp}, lastPlay: lp ? lp.text : g.lastPlay, rows };
+      return { wp, lastPlay: lp ? lp.text : g.lastPlay, rows };
     }
-    const diff = aw.score - ho.score;
-    const awWp = g.state==='post'?(diff>0?100:diff<0?0:50):g.state==='pre'?50:Math.max(5,Math.min(95,Math.round(50+diff*4.5)));
     return {
-      wp: { away:awWp, home:100-awWp },
+      wp,
       lastPlay: g.lastPlay || (g.state==='pre' ? 'Kick-off scheduled · ' + clockMini(g) : 'Loading ESPN live summary…'),
       rows: [
         { label:'Total Yards', away:g.state==='pre'?0:'—', home:g.state==='pre'?0:'—' },
@@ -4033,8 +4106,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       <div><div class="pm-lbl" style="color:var(--bru)">${esc(m.bruce.name)} · ${r.bruLegs.length}</div><div style="display:flex;flex-direction:column;gap:8px">${renderLegs('bruce', r.bruLegs)}</div></div>`;
     const statsTab = `
       <div class="pm-card">
-        <div class="pm-lbl">Win Probability</div>
-        <div class="pm-wp"><span>${esc(aw.ab)} ${st.wp.away}%</span><div class="pm-wp-bar"><div style="width:${st.wp.away}%;background:#${esc(aw.color||'3b82f6')}"></div><div style="flex:1;background:#${esc(ho.color||'10b981')}"></div></div><span>${st.wp.home}% ${esc(ho.ab)}</span></div>
+        <div class="pm-lbl">ESPN · Game win probability</div>
+        ${st.wp ? `<div class="pm-wp"><span>${esc(aw.ab)} ${st.wp.away}%</span><div class="pm-wp-bar"><div style="width:${st.wp.away}%;background:#${esc(aw.color||'3b82f6')}"></div><div style="flex:1;background:#${esc(ho.color||'10b981')}"></div></div><span>${st.wp.home}% ${esc(ho.ab)}</span></div>${st.wp.tie?'Tie '+st.wp.tie+'%':''}` :
+          isPost?'Final · '+esc(aw.ab)+' '+aw.score+'–'+ho.score+' '+esc(ho.ab):g.state==='pre'?'Awaiting kick-off':'Awaiting ESPN update'}
       </div>
       ${st.lastPlay ? `<div class="pm-card"><div class="pm-lbl">Latest Play${g.dd?' · '+esc(g.dd):''}</div><div style="font-size:13px;line-height:1.45">${esc(st.lastPlay)}</div></div>` : ''}
       <div class="pm-card">
@@ -7207,6 +7281,8 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     return {
       id:String(ev.id), date:ev.date, state:st.state, completed:!!st.completed, detail:st.shortDetail||st.detail||'', name:st.name||'',
       period:Number(comp.status.period)||0, clock:comp.status.displayClock||'0:00',
+      playId:sit.lastPlay?.id ? String(sit.lastPlay.id) : null,
+      probability:sit.lastPlay?.probability || null,
       teams:[mk(away), mk(home)], possession:sit.possession?String(sit.possession):null,
       possessionText:sit.possessionText||'', redZone:!!sit.isRedZone, dd:sit.shortDownDistanceText||sit.downDistanceText||'',
       yardLine:sit.yardLine!=null?Number(sit.yardLine):null
@@ -7234,6 +7310,11 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       const nxt = byK.get(k) || byId.get(String(activeGames[i].id));
       if (nxt) { const prev = activeGames[i];
         if(prev.state==='post' && nxt.state!=='post'){seen.add(nxt.id);continue;}
+        // Don't carry an unchanged play's projection across a score change.
+        if (prev.playId && prev.playId===nxt.playId && (prev.stalePlay || prev.teams.some((t,i)=>t.score!==nxt.teams[i].score))) {
+          nxt.probability=null;
+          nxt.stalePlay=true;
+        }
         if(prev.id===nxt.id && nxt.state==='post'){
           nxt._box ||= prev._box;
           nxt._scoringPlays ||= prev._scoringPlays;
@@ -7288,7 +7369,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         await Promise.all([...needIds].map(id => fetchSummary(id, null, false)));
         render(activeGames);
       }
-      if (!signal?.aborted) window.ticketReactions?.update(lastModel, tickets, summaryCache);
+      if (!signal?.aborted) window.ticketReactions?.update(lastModel, reactionBoard, summaryCache);
     } catch (e) {
       espnOk = false;
       render(activeGames);
@@ -7418,7 +7499,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     render(activeGames);
     if (sameWeek) {
       // Regrade the last known score with the new picks before looking for new plays.
-      window.ticketReactions?.restore(previous.history,lastModel,tickets,summaryCache);
+      window.ticketReactions?.restore(previous.history,lastModel,reactionBoard,summaryCache);
       if (previous.filter) document.querySelector('[data-filter="'+CSS.escape(previous.filter)+'"]')?.click();
       if (previous.expanded) document.querySelector('[data-detail]')?.click();
     }
