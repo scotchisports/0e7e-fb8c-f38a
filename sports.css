@@ -490,3 +490,25 @@ html[data-theme=light] :is(.ticket-owner b,.swing-summary b) {color:white}
   .nfl.watching .t-head {display:none}
   .nfl.watching .swing-summary {min-height:25px;padding-block:2px}
 }
+
+/* Each slip can finish independently of the remaining fixtures. */
+.nfl .slip-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nfl .slip-metrics .pm-card {min-width:0}
+.nfl .slip-state {color:var(--person,var(--warn));font:750 12px/1.2 Inter,sans-serif}
+.nfl .slip-state.good {color:var(--win)}
+.nfl .slip-state.bad {color:var(--lose)}
+.nfl .acca-settings .acca-tally {font-size:13px;font-weight:650;margin:3px 0 10px}
+.nfl .acca-choice {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--bd);font:700 13px/1.3 Inter,sans-serif}
+.nfl .acca-choice select {max-width:100%;min-height:34px;min-width:215px;border:1px solid var(--bd-hi);border-radius:7px;padding:6px 9px;background:var(--bg);color:var(--txt);font:600 13px/1.2 Inter,sans-serif}
+@media(max-width:520px){
+  .nfl .slip-metrics {grid-template-columns:1fr 1fr}
+  .nfl .acca-choice select {width:100%}
+}
+@media(max-width:365px){
+  .nfl .ticket-pair.detailed .ticket-side {grid-template-columns:minmax(0,1fr);padding:12px}
+  .nfl .ticket-pair.detailed .ticket-top {flex-wrap:wrap}
+  .nfl .ticket-pair.detailed .ticket-metrics {grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:9px}
+  .nfl .ticket-pair.detailed .leg-phases {grid-template-columns:1fr;gap:9px}
+  .nfl .ticket-pair.detailed .leg-phase {border:0;padding:0;gap:4px}
+  .nfl .ticket-pair.detailed :is(.phase-head,.phase-counts) {flex-direction:row}
+}

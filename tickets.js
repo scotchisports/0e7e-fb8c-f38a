@@ -68,29 +68,42 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
       <span class="ticket-bars">${bars}</span>
     </span>`;
   }
+  // A won line is included in the return ceiling, but is no longer open.
+  const openLines = b => Math.max(0,b.aliveLines-b.bankedLines);
+  function lineStatus(b) {
+    const open=openLines(b), won=b.bankedLines;
+    if (b.totalLines===1) return open?'Open':won?'Won':'Out';
+    return [won?number(won)+' won':'',open?number(open)+' open':''].filter(Boolean).join(' · ') || 'Out';
+  }
   function wing(p) {
-    const finished = p.hasBets && p.legs.every(settled);
+    const pending=p.pending || [];
+    const finished = p.hasBets && p.legs.every(settled) && !pending.length;
     const now = scoreValue(p);
-    const metrics = finished
+    const left=new Set(p.legs.filter(x=>!settled(x)).map(keyOf)).size;
+    const metrics = pending.length
+      ? [['Total stake',gbp(p.totalStake)],['Banked',money(p.banked),'good'],[p.accas.length+' accas',gbp(p.accas.reduce((s,a)=>s+a.total_stake,0))],['Picks left',left,'max']]
+      : finished
       ? [['Stake',gbp(p.staked)],['Est. return',gbp(p.banked)],['Net',signed(p.banked-p.staked),p.banked>p.staked?'good':p.banked<p.staked?'bad':'']]
-      : [['Stake',gbp(p.staked)],['Banked',money(p.banked)],['If held',money(now.money)],['Max',money(p.aliveMax),'max']];
+      : [['Stake',gbp(p.staked)],['Banked',money(p.banked),p.banked?'good':''],['If held',money(now.money)],['Max',money(p.aliveMax),'max']];
     const total=p.bets.reduce((n,b)=>n+b.totalLines,0);
-    const alive=p.bets.reduce((n,b)=>n+(finished?b.bankedLines:b.aliveLines),0);
-    const kind=p.bets.length===1 && /^\d+-fold$/i.test(p.bets[0].bet.type) ? p.bets[0].bet.type : '';
-    const lines=kind ? `${kind} · ${!alive?'Out':finished?'Paid':'Alive'}` : total?`${number(alive)}/${number(total)} ${total===1?'line':'lines'} ${finished?'paid':'alive'}`:p.hasBets?'Picks only':'No picks';
+    const open=p.bets.reduce((n,b)=>n+openLines(b),0);
+    const won=p.bets.reduce((n,b)=>n+b.bankedLines,0);
+    const single=p.bets.length===1 && total===1;
+    const caption=single?p.bets[0].bet.type.replace(/^Single · /i,''):'';
+    const lines=single ? caption+' · '+lineStatus(p.bets[0]) :
+      total?lineStatus({totalLines:total,aliveLines:open+won,bankedLines:won}):p.hasBets?'Picks only':'No picks';
     const chips=p.bets.map(b=>{
-      const live=finished?b.bankedLines:b.aliveLines;
-      const label=b.bet.type.replace(/\s*\(.+\)$/,'');
-      return `<span class="fold ${!live?'out':b.bankedLines?'paid':'open'}">${esc(label)} <b>${number(live)}/${number(b.totalLines)}</b></span>`;
-    }).join('');
+      const label=b.bet.type.replace(/^Single · /i,'').replace(/\s*\(.+\)$/,'');
+      return `<span class="fold ${openLines(b)?'open':b.bankedLines?'paid':'out'}">${esc(label)} <b>${lineStatus(b)}</b></span>`;
+    }).join('')+pending.map(a=>`<span class="fold open">${gbp(a.total_stake)} · Check folds</span>`).join('');
     return `<button type="button" class="ticket-side ${p.who}" data-p="${p.who}" aria-label="Open ${esc(p.name)}’s ticket" aria-describedby="values-${p.who} summary-${p.who}">
       <span class="ticket-top">
         <span class="ticket-owner"><b>${p.who==='stu'?'S':'B'}</b>${esc(p.name)} <span class="ticket-link">↗</span></span>
-        <small class="line-total ${!total?'':!alive?'out':finished?'paid':''}">${esc(lines)}</small>
+        <small class="line-total ${!total || open?'':won?'paid':'out'}">${esc(lines)}</small>
       </span>
       <span class="ticket-metrics" id="values-${p.who}">${hasPrices(p)?metrics.map(([k,v,t])=>`<span class="${t||''}"><small>${k}</small>${v}</span>`).join(''):''}</span>
       <span class="leg-phases" id="summary-${p.who}">${legGroups(p).map(phaseStrip).join('')}</span>
-      ${chips?`<span class="ticket-lines"><small>${finished?'Paid lines':'Lines alive'}</small>${chips}</span>`:''}
+      ${chips?`<span class="ticket-lines"><small>Slips</small>${chips}</span>`:''}
     </button>`;
   }
   function summary(m,liveLabel,slipNote) {
@@ -142,6 +155,8 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     const sims=scenarios(m,r);
     if(!sims.length) return '';
     const rows=sims.filter(swingRow);
+    if(!rows.length && people.some((who,i)=>m[who].pending?.length && (i?r.bruLegs:r.stuLegs).length))
+      return '<div class="swing-summary quiet">Acca returns pending fold sizes</div>';
     if(!rows.length) return `<div class="swing-summary quiet">${football?'Next goal':'3 or 7 points'} · no change to held returns</div>`;
     const best=rows.slice().sort((a,b)=>weight(b)-weight(a))[0];
     function weight(row){ return row.changes.reduce((s,x)=>s+(x?Math.abs(x.money)+Math.abs(x.lines)*.001:0),0); }
@@ -194,16 +209,22 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
       <p>${rows.length?'Estimated change across started lines, keeping every other score and player stat fixed.':results.some(Boolean)?'Included is the part of your return on lines using this pick. Missed is the extra return if this pick alone had won. These amounts overlap across games.':'Only lines containing a selection from this game are counted.'}</p></section>`;
   }
   function slip(p) {
-    const done=p.legs.every(settled);
-    return `<section class="swing-box"><h4>Accumulator breakdown</h4>
+    return `<section class="swing-box"><h4>Bet breakdown</h4>
       ${p.bets.map(row=>{
         const standing=price(row,p.legs,p.legs.filter(canPay));
-        return `<div class="slip-bet"><div><strong>${esc(row.bet.type)}</strong><span>${number(row.aliveLines)} / ${number(row.totalLines)} ${done?'paid':'alive'}</span></div>
-          <div>${(done?[['Stake',row.totalLines,Number(row.bet.total_stake)],['Return',row.bankedLines,row.banked]]:[['Paid',row.bankedLines,row.banked],['If held',standing.lines,standing.money],['Max',row.aliveLines,row.aliveMax]]).map(([label,lines,value])=>`<span><small>${label} · ${number(lines)}</small>${hasPrices(p)?gbp(value):'—'}</span>`).join('')}</div>
-          <small>${!done && hasPrices(p)?gbp(row.bet.total_stake)+' stake · ':''}${!row.aliveLines?'Out':row.bankedLines===row.aliveLines?'Settled':row.needMore?'Needs '+row.needMore+' more '+(row.needMore===1?'leg':'legs')+' · '+row.canDrop+' spare':'Some lines already paid'}</small></div>`;
-      }).join('')}<p>Estimated gross returns include stake.${done?'':' If held excludes lines with unstarted games.'}</p></section>`;
+        const open=openLines(row), tone=open?'live':row.bankedLines?'good':'bad';
+        const stake=row.bet.total_stake;
+        const locked=[['Stake',gbp(stake)],['Return',gbp(row.banked)],['Net',signed(row.banked-stake)]];
+        const live=[['Banked',gbp(row.banked)],['If held',gbp(standing.money)],['Max',gbp(row.aliveMax)]];
+        const lost=row.totalLines-row.aliveLines;
+        const counts=row.totalLines>1 ? number(row.totalLines)+' lines · '+number(lost)+' out' : '';
+        const info=open && row.needMore?'Needs '+row.needMore+' more '+(row.needMore===1?'leg':'legs')+' · '+row.canDrop+' spare':'';
+        const details=[open && hasPrices(p)?gbp(stake)+' stake':'',counts,info,row.resultDetail].filter(Boolean).join(' · ');
+        return `<div class="slip-bet"><div><strong>${esc(row.bet.type)}</strong><b class="slip-state ${tone}">${lineStatus(row)}</b></div>
+          <div>${(open?live:locked).map(([label,value])=>`<span><small>${label}</small>${hasPrices(p)?value:'—'}</span>`).join('')}</div>
+          ${details?`<small>${esc(details)}</small>`:''}</div>`;
+      }).join('')}<p>Estimated returns include stake. Open lines exclude wins already banked.</p></section>`;
   }
-
 
   let help=false,showSlipNote=false;
   function bind(m) {
