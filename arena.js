@@ -10,31 +10,23 @@
     try { return localStorage.getItem(prefix + key) ?? fallback; } catch { return fallback; }
   }
   const audio = window.matchAudio = {
-    enabled: saved('sound', ft ? 'on' : 'off') === 'on',
     jokes: saved(ft ? 'roasts' : 'banter','on') === 'on',
-    volume: Math.min(1,Math.max(0,Number(saved('vol','.85')))),
     get awake() { return ctx?.state === 'running'; },
     unlock, play, stop, preload,
-    configure(values) {
-      Object.assign(audio, values);
-      for (const [name,key] of [['enabled','sound'],['jokes',ft ? 'roasts':'banter'],['volume','vol']]) {
-        if (!(name in values)) continue;
-        try { localStorage.setItem(prefix + key, name === 'volume' ? String(values[name]) : values[name] ? 'on' : 'off'); } catch {}
-      }
-      if (master) master.gain.setTargetAtTime(audio.volume,ctx.currentTime,.015);
-      if (audio.enabled) unlock();
-      if ('jokes' in values || 'enabled' in values) stop();
+    setJokes(on) {
+      audio.jokes = on;
+      try { localStorage.setItem(prefix + (ft ? 'roasts' : 'banter'),on ? 'on' : 'off'); } catch {}
+      stop();
       document.dispatchEvent(new Event('match-sound'));
     }
   };
-  if (!Number.isFinite(audio.volume)) audio.volume = .85;
 
   function unlock() {
     try {
-      if (!ctx) {
+      if (!ctx || ctx.state === 'closed') {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         master = ctx.createGain();
-        master.gain.value = audio.volume;
+        ctx.onstatechange = () => document.dispatchEvent(new Event('audio-state'));
         const limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value = -7;
         limiter.ratio.value = 8;
@@ -42,14 +34,21 @@
         limiter.attack.value = .003;
         limiter.release.value = .105;
         master.connect(limiter).connect(ctx.destination);
+        preload(['arena','sco/calls','afr/calls']);
       }
       if (ctx.state !== 'running') ctx.resume().catch(()=>{});
-      document.getElementById('wakeBar')?.remove();
     } catch {}
   }
-  for (const type of ['pointerdown','keydown']) {
-    window.addEventListener(type, () => { if (audio.enabled && !audio.awake) unlock(); }, true);
+  // Reloads create a fresh audio context. Try immediately, then retry on a real
+  // gesture or when returning from another app. Never toggle a saved mute flag.
+  function resume() {
+    if (!document.hidden && !audio.awake && window.ticketReactions?.live) unlock();
   }
+  for (const type of ['click','keydown','touchend']) {
+    window.addEventListener(type, resume, {capture:true,passive:true});
+  }
+  window.addEventListener('pageshow', resume);
+  document.addEventListener('visibilitychange', resume);
   async function load(bank) {
     if (!ctx) return null;
     if (cache.has(bank)) {
@@ -93,9 +92,13 @@
         const banks = [...new Set(['arena', ...groups.flat().map(c=>c.bank)])];
         let buffers = {};
         if (sound && ctx) {
-          const decoded = await Promise.race([preload(banks), new Promise(r=>setTimeout(()=>r([]),2800))]);
+          // A slow file must not discard all the recordings already downloaded.
+          const ready={};
+          const fetching=Promise.all(banks.map(async bank=>{ready[bank]=await load(bank)}));
+          const limit=document.querySelector('.rx-panel[open]') ? 10000 : 5000;
+          await Promise.race([fetching,new Promise(r=>setTimeout(r,limit))]);
           if (active !== token) return;
-          if (audio.awake) buffers = Object.fromEntries(banks.map((k,i)=>[k,decoded[i]]));
+          if (audio.awake) buffers={...ready};
         }
         const vo = sound && audio.awake;
         const now = () => vo ? ctx.currentTime : performance.now()/1000;
@@ -144,7 +147,7 @@
               const local=voices.find(v=>af ? /^af(?:-|$)/i.test(v.lang) : /scottish|scotland|en-GB-SCT/i.test(v.name+' '+v.lang));
               u.lang=af?'af-ZA':'en-GB';
               if(local)u.voice=local;
-              u.volume=audio.volume;u.rate=1.1;
+              u.rate=1.1;
               u.onend=u.onerror=()=>{if(spoken===u)spoken=null};
               speechSynthesis.speak(u);
             }

@@ -67,7 +67,7 @@
     }
     return {action,team,points:delta,teamName:g.names[side]};
   }
-  function compare(previous,current) {
+  function compare(previous,current,scoredKeys) {
     const changes=[], events=[];
     const names=current.players.map(p=>p.name);
     for (const [key,game] of current.games) {
@@ -75,7 +75,10 @@
       if (!old || game.state==='pre' || old.teams.join()!==game.teams.join()) continue;
       const deltas=game.scores.map((n,i)=>n-old.scores[i]);
       if (deltas.some(d=>!Number.isFinite(d) || d<0)) continue;
-      if (deltas.some(n=>n>0)) markScore(key,game.teams.filter((_,i)=>deltas[i]>0));
+      if (deltas.some(n=>n>0)) {
+        scoredKeys.push(key);
+        markScore(key,game.teams.filter((_,i)=>deltas[i]>0));
+      }
       if (!game.tracked) continue;
       const moves=game.legs.map((legs,i)=>legs.flatMap((leg,j)=>{
         const from=old.legs[i][j];
@@ -279,9 +282,8 @@
           `<button data-style="${style}">${style}</button>`).join('')}</div>
       </div>
       <div class="rx-mixer">
-        <button id="sndTog" aria-pressed="false">Live sound</button>
         <button id="roastTog" aria-pressed="true">Roasts</button>
-        <label>Volume<input type="range" id="sndVol" min="0" max="1" step=".05"></label>
+        <span id="rx-audio-state"></span>
       </div>
       <p role="status"></p>
     </div>
@@ -293,7 +295,13 @@
   const announcer=document.createElement('div');
   announcer.className='rx-a11y';
   announcer.setAttribute('role','status');
-  document.body.append(panel,banner,announcer);
+  const resumeSound=document.createElement('button');
+  resumeSound.type='button';
+  resumeSound.className='rx-resume';
+  resumeSound.hidden=true;
+  resumeSound.textContent='🔊 Resume sound';
+  resumeSound.onclick=audio.unlock;
+  document.body.append(panel,banner,announcer,resumeSound);
   const stage=panel.querySelector('.rx-stage');
   const source=panel.querySelector('.rx-source');
   const choices=panel.querySelector('.rx-choices');
@@ -419,12 +427,79 @@
       closeCurrent();
     };
   }
+  // The real tile stays in its grid slot throughout the broadcast. Animate a
+  // non-interactive copy so a poll, scroll or re-sort cannot move its neighbours.
+  let spotlight;
+  function endZoom(){
+    spotlight?.remove();
+    spotlight=null;
+  }
+  function zoomGame(key){
+    const src=gameCard(key);
+    if(!canMove() || !src?.matches('.gcard:not([hidden])') || panel.open ||
+       document.hidden || document.querySelector('#mbg.open'))return;
+    const start=src.getBoundingClientRect();
+    if(!start.width || !start.height)return;
+    endZoom();
+    const layer=document.createElement('div');
+    layer.className='rx-spotlight';
+    layer.setAttribute('aria-hidden','true');
+    const copy=src.cloneNode(true);
+    copy.inert=true;
+    copy.removeAttribute('data-g');
+    copy.removeAttribute('tabindex');
+    copy.classList.remove('rx-changed');
+    copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+    copy.style.width=start.width+'px';
+    layer.append(copy);
+    document.body.append(layer);
+    spotlight=layer;
+    const w=layer.clientWidth,h=layer.clientHeight;
+    // Keep the announcer and the ticket impact in view at the same time.
+    const call=banner.getBoundingClientRect();
+    const low=banner.classList.contains('rx-low');
+    const side=call.width && call.width<w*.5 && h<530;
+    const left=side?call.right:0;
+    const top=side || low?0:call.bottom;
+    const bottom=!side && low?call.top:h;
+    const {width,height}=copy.getBoundingClientRect();
+    const scale=Math.min((w-left-28)/(width+8),(bottom-top-32)/(height+8));
+    if(scale<.8){endZoom();return}
+    const tx=(w+left-width*scale)/2,ty=(bottom+top-height*scale)/2;
+    const expanded=`translate3d(${tx}px,${ty}px,0) scale(${scale})`;
+    const original=rect=>{
+      const y=Math.min(h,Math.max(-rect.height,rect.top));
+      return `translate3d(${rect.left}px,${y}px,0) scale(${rect.width/width},${rect.height/height})`;
+    };
+    const out=copy.animate([{transform:original(start)},{transform:expanded}],{
+      duration:425,easing:'cubic-bezier(.19,.83,.27,1)',fill:'forwards'
+    });
+    layer.animate([{backgroundColor:'transparent'},{backgroundColor:'rgba(4,8,14,.92)'}],{duration:340,fill:'forwards'});
+    function shrink(){
+      if(spotlight!==layer)return;
+      layer.onclick=null;
+      const dest=gameCard(key)?.getBoundingClientRect();
+      const from=getComputedStyle(copy).transform;
+      out.cancel();
+      layer.animate([{backgroundColor:getComputedStyle(layer).backgroundColor},{backgroundColor:'transparent'}],{duration:365,fill:'forwards'});
+      const back=copy.animate([{transform:from},dest?.width?{transform:original(dest)}:{opacity:0,transform:from}],
+        {duration:365,easing:'cubic-bezier(.49,0,.2,1)',fill:'forwards'});
+      back.onfinish=()=>{if(spotlight===layer)endZoom()};
+    }
+    layer.onclick=shrink;
+    out.onfinish=()=>{
+      if(spotlight===layer && layer.onclick)setTimeout(()=>{if(layer.onclick)shrink()},1650);
+    };
+  }
+  window.addEventListener('resize',endZoom);
+  reduced.addEventListener('change',endZoom);
   function launch(frame,e) {
     const src=origin(e);
     if (panel.open) {
       source.classList.add('rx-previewing');
     } else {
       locateGame(e,src);
+      if(e.points || e.action==='scores')zoomGame(e.key);
     }
     if(!canMove())return;
     const dest=frame.querySelector('.rx-character').getBoundingClientRect();
@@ -561,6 +636,7 @@
     document.fonts.ready.then(fit);
   }
   function dismiss() {
+    endZoom();
     serial++;
     audio.stop();
     source.classList.remove('rx-previewing');
@@ -646,24 +722,21 @@
         source.querySelector('b').textContent=current.score;
         panel.scrollTop=0;
         words(paint(stage,current,'Replay'),current,'still');
-        present(current,'Replay',audio.enabled);
+        present(current,'Replay',true);
       };
       return button;
     }));
   }
+  function audioState(){
+    const off=mode==='off';
+    resumeSound.hidden=off || audio.awake;
+    panel.querySelector('#rx-audio-state').textContent=off?'Live sound off':
+      audio.awake?'Sound on · Device volume':'Tap to resume sound';
+  }
   function soundUI(){
-    const enabled=audio.enabled && mode!=='off';
-    const snd=document.getElementById('sndBtn');
-    if(snd){
-      snd.classList.toggle('on',enabled);
-      snd.setAttribute('aria-pressed',String(enabled));
-      snd.textContent=(enabled?'🔊':'🔇')+' Sound';
-    }
-    panel.querySelector('#sndTog').setAttribute('aria-pressed',String(enabled));
+    audioState();
     panel.querySelector('#roastTog').setAttribute('aria-pressed',String(audio.jokes));
-    panel.querySelector('#sndVol').value=audio.volume;
     note.textContent=mode==='off'?'Live reactions and audio are off. Previews still work.':
-      !audio.volume?'Volume is at zero. Raise it to hear the call.':
       !audio.jokes?'You’ll hear the play without the roast.':
       'Shared calls alternate between Scottish English and Afrikaans.';
   }
@@ -672,6 +745,7 @@
     dismiss();
     pending=[];
     mode=style;
+    if(mode!=='off' && !audio.awake)audio.unlock();
     for(const el of panel.querySelectorAll('[data-style]'))el.setAttribute('aria-pressed',String(el.dataset.style===mode));
     choices.innerHTML=Object.entries(samples).map(([id,e])=>
       `<button data-sample="${id}" aria-label="Preview ${labels[id]}">${mascot(poses[e.bucket][0])}<span>${labels[id]}</span></button>`).join('');
@@ -683,13 +757,6 @@
   function setStyle(style){
     settings(style);
     try{localStorage.setItem(storageKey,style)}catch{}
-  }
-  function toggleSound(){
-    dismiss();
-    const enabled=mode==='off' || !audio.enabled;
-    if(mode==='off')setStyle('clean');
-    audio.configure({enabled});
-    if(panel.open)choose(selected || 'split',selected?current?.plan.pose:0);
   }
   function playPreview(sound,pose=0){
     if(selected && !(sound && current.silentPreview)){
@@ -745,16 +812,14 @@
       choose(button.dataset.sample);
       playPreview(false);
     } else if(button.dataset.style)setStyle(button.dataset.style);
-    else if(button.id==='sndTog')toggleSound();
     else if(button.id==='roastTog'){
-      audio.configure({jokes:!audio.jokes});choose(selected || 'split',selected?current?.plan.pose:0);
+      audio.setJokes(!audio.jokes);choose(selected || 'split',selected?current?.plan.pose:0);
     } else if(button===playButton){
       if(running && panel.dataset.playing==='audible'){
         dismiss();words(paint(stage,current,selected?'Preview':'Replay'),current,'still');
       } else playPreview(true);
     }
   };
-  panel.querySelector('#sndVol').oninput=e=>audio.configure({volume:Number(e.target.value)});
   panel.addEventListener('keydown',e=>{
     e.stopPropagation();
     if(e.key==='Escape' && !library.hidden){e.preventDefault();browse(false);allButton.focus()}
@@ -771,7 +836,8 @@
     url.searchParams.delete('reactions');
     window.history.replaceState(window.history.state,'',url);
   });
-  banner.querySelector('button').onclick=closeCurrent;
+  banner.querySelector('.rx-close').onclick=closeCurrent;
+  document.addEventListener('audio-state',audioState);
   window.addEventListener('storage',e=>{if(e.key===storageKey)settings(e.newValue || 'filthy')});
   document.addEventListener('match-sound',soundUI);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCurrent()});
@@ -780,16 +846,21 @@
   function next(){
     if(running || !pending.length || panel.open || document.hidden)return;
     const e=pending.shift();
-    present(e,e.acca?'Acca':'Update',audio.enabled);
+    present(e,e.acca?'Acca':'Update',true);
   }
   function update(model,board,summaries){
     const previous=last;
     last=snapshot(model,board,summaries);
     if(!previous || last.time-previous.time>120000)return;
-    const changes=compare(previous,last);
+    const scoredKeys=[];
+    const changes=compare(previous,last,scoredKeys);
     if(mode==='off')return;
     const events=changes.map(e=>compose(e));
-    if(!events.length)return;
+    if(!events.length){
+      // An extra point or an unpicked game may have no spoken call.
+      if(!running && scoredKeys.length)zoomGame(scoredKeys[0]);
+      return;
+    }
     recent.unshift(...events);
     recent.length=Math.min(recent.length,10);
     if(panel.open){fillHistory();return}
@@ -813,15 +884,17 @@
     if(!options.length){launcher.click();return}
     const e=compose(options[Math.floor(Math.random()*options.length)]);
     pending=[];
-    present(e,'Roast',audio.enabled);
+    present(e,'Roast',true);
   }
   window.ticketReactions={
     get live(){return mode!=='off'},
-    toggleSound,roast,reset(){closeCurrent();clearScores();last=null;recent.length=0},
+    roast,reset(){closeCurrent();clearScores();last=null;recent.length=0},
     update(model,board,summaries){
       try{update(model,board,summaries)}catch(error){console.warn('Match reactions unavailable',error)}
     }
   };
+  if(mode!=='off')audio.unlock();
+  audioState();
   const view=new URLSearchParams(location.search).get('reactions');
   if(view==='1' || view==='all')launcher.click();
   if(view==='all')browse(true);

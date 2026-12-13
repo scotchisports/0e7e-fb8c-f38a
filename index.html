@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261213-1921">
+<meta name="st-build" content="20261213-1934">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2150,10 +2150,6 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   .tbtn:hover{border-color:var(--bd-hi);background:var(--card2)}
   .tbtn.on{border-color:var(--win);color:var(--win)}
 
-  /* Non-blocking mobile audio wake chip (only if sound was left ON across visits) */
-  .wake-bar{margin-bottom:12px;padding:8px 14px;border-radius:10px;background:var(--win-soft);border:1px solid rgba(16,185,129,.35);
-    color:var(--win);font:700 12px/1 'Inter',sans-serif;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
-
   /* ================= H1 SLIM TELEMETRY RIBBON HERO ================= */
   .ribbon{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 18px;margin-bottom:20px;
     display:grid;grid-template-columns:1fr 136px 1fr;gap:16px;align-items:center}
@@ -2202,7 +2198,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   @keyframes flWin{0%{box-shadow:0 0 0 3px var(--win),0 0 34px rgba(16,185,129,.55)}100%{box-shadow:none}}
   @keyframes flLose{0%{box-shadow:0 0 0 3px var(--lose),0 0 34px rgba(244,63,94,.55)}100%{box-shadow:none}}
 
-  .pitch-band{display:grid;grid-template-columns:86px 1fr 86px;background:var(--turf);border-bottom:1px solid var(--bd);min-height:60px}
+  .pitch-band{display:grid;grid-template-columns:86px minmax(0,1fr) 86px;background:var(--turf);border-bottom:1px solid var(--bd);min-height:60px}
   .pitch-band.rz{background:var(--rz-turf)}
   .pb-tm{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px;color:#fff;background:var(--tc,#233);position:relative}
   .pb-tm::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.35));pointer-events:none}
@@ -2212,14 +2208,30 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   .pb-ab{font:800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.05em}
   .pb-sc{font:800 24px/1 'Barlow Condensed',sans-serif;color:rgba(255,255,255,.7)}
   .pb-sc.lead{color:#fff}
-  .poss-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#fde047;margin-left:3px;vertical-align:middle}
-  .pb-mid{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px}
-  .pb-meta{display:flex;justify-content:space-between;align-items:center;font:700 10px/1 'JetBrains Mono',monospace;color:var(--mut);gap:4px}
-  .pb-meta .clk{color:var(--txt);white-space:nowrap}
-  .pb-meta .clk.wh{color:#fff;background:#dc2626;padding:2px 6px;border-radius:4px}
-  .pb-meta .clk.rz{color:var(--lose)}
-  .pb-bar{height:5px;border-radius:99px;background:rgba(148,163,184,.25);position:relative}
-  .pb-ball{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#f59e0b;border:2px solid var(--turf);transform:translate(-50%,-50%);box-shadow:0 0 8px #f59e0b}
+  .pb-tm.has-ball{padding:2px 5px 19px}
+  .pb-tm .pb-possession{
+    position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:4px;
+    height:17px;background:#ffd24b;color:#161506;box-shadow:0 -1px 0 #0005;
+    font:900 11px/1 Inter,system-ui,sans-serif;letter-spacing:.065em
+  }
+  .pb-mid{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:4px 10px;font:700 11px/1 'JetBrains Mono',monospace}
+  .pb-meta{display:flex;justify-content:space-between;color:var(--mut);gap:3px;white-space:nowrap}
+  .pb-mid .clk{align-self:center;color:var(--txt);font-size:12px;white-space:nowrap}
+  .pb-mid .clk.wh{color:#fff;background:#b91c1c;padding:2px 5px;border-radius:4px}
+  .pb-mid .clk.rz{color:var(--lose)}
+  .pb-bar{height:4px;border-radius:99px;background:rgba(148,163,184,.28);position:relative;--gold:#ffd24b}
+  [data-theme=light] .pb-bar{--gold:#956100}
+  .pb-bar::before,.pb-bar::after{content:"";position:absolute;background:var(--gold)}
+  .pb-bar::before{inset:0 calc(100% - var(--yard)) 0 0;border-radius:inherit;opacity:.78}
+  .pb-bar::after{top:50%;left:var(--yard);width:11px;height:12px;transform:translate(-50%,-50%);clip-path:polygon(0 0,100% 50%,0 100%,18% 50%)}
+  .pb-bar.home::before{inset:0 0 0 var(--yard)}
+  .pb-bar.home::after{transform:translate(-50%,-50%) scaleX(-1)}
+  @media(max-width:405px){
+    .pitch-band{grid-template-columns:76px minmax(0,1fr) 76px}
+    .pb-mid{padding-inline:6px;font-size:10px}
+    .pb-mid .clk{font-size:11px}
+    .pb-tm{gap:3px}
+  }
 
   .tether-box{padding:11px 14px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
   .t-head{display:grid;grid-template-columns:82px 1fr 56px;align-items:center;gap:8px;font:700 9px/1 'JetBrains Mono',monospace;color:var(--dim)}
@@ -2882,7 +2894,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 
 </style>
 <link rel="stylesheet" href="sports.css?v=1">
-<link rel="stylesheet" href="reactions.css?v=5">
+<link rel="stylesheet" href="reactions.css?v=6">
 <script src="tickets.js?v=3"></script>
 </head>
 <body class="ss-ticket nfl">
@@ -2896,9 +2908,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 <div class="mbg" id="mbg"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 <script src="voice-index.js?v=3"></script>
-<script src="arena.js?v=3"></script>
+<script src="arena.js?v=4"></script>
 <script src="show.js?v=1"></script>
-<script src="reactions.js?v=6"></script>
+<script src="reactions.js?v=7"></script>
 <script>
 (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -6780,7 +6792,6 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   function render(games){
     const m = evaluate(games);
     lastModel = m;
-    const soundOn = !!window.matchAudio?.enabled && window.ticketReactions?.live;
     syncWakeLock(m.liveGames.length > 0);
 
     const s = m.stu, b = m.bruce;
@@ -6805,29 +6816,38 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       </div>`;
     };
 
+    const ballBadge = team => `<span class="pb-possession" role="img" aria-label="${esc(team.name || team.ab)} have the ball">
+      <svg width="19" height="16" viewBox="0 0 24 20" aria-hidden="true">
+        <g transform="rotate(-33 12 10)">
+          <path fill="currentColor" d="M0 10Q4 2 12 2T24 10Q20 18 12 18T0 10"/>
+          <path stroke="#ffd24b" stroke-width="1.35" fill="none" d="M5 4v12M19 4v12M7.5 10h9M9 8v4m3-4v4m3-4v4"/>
+        </g>
+      </svg>BALL</span>`;
     const liveCard = r => {
       const g = r.game, aw = g.teams[0], ho = g.teams[1];
       const lead = aw.score === ho.score ? -1 : (aw.score > ho.score ? 0 : 1);
-      const poss = g.teams.findIndex(t => String(t.id) === String(g.possession));
-      const yl = Number.isFinite(g.yardLine) ? Math.max(6, Math.min(94, 100 - g.yardLine)) : 50;
+      const clock = clockMini(g), half = clock === 'HALF';
+      // ESPN can keep the last yard line through the break. Only an explicit team ID means possession.
+      const poss = half || !g.possession ? -1 : g.teams.findIndex(t => String(t.id) === String(g.possession));
+      const yl = poss >= 0 && Number.isFinite(g.yardLine) ? Math.max(5, Math.min(95, 100 - g.yardLine)) : null;
       const tdL = zoomPct(-7).toFixed(1), tdR = zoomPct(7).toFixed(1);
-      const clkCls = r.witching ? 'wh' : (g.redZone ? 'rz' : '');
-      const clkTxt = r.witching ? 'SWEAT · ' + clockMini(g) : (g.redZone ? 'RZ · ' + clockMini(g) : clockMini(g));
+      const rz = !half && g.redZone;
+      const clkCls = r.witching ? 'wh' : (rz ? 'rz' : '');
+      const clkTxt = (r.witching ? 'SWEAT · ' : rz ? 'RZ · ' : '') + clock;
       return `<article class="gcard ${r.witching?'witching':''}" data-g="${esc(r.key)}">
-        <div class="pitch-band ${g.redZone?'rz':''}">
-          <div class="pb-tm" style="--tc:#${esc(aw.color||'233')}">
-            ${logoImg(aw)}<div><div class="pb-ab">${esc(aw.ab)}${poss===0?'<span class="poss-dot"></span>':''}</div><div class="pb-sc ${lead===0?'lead':''}">${aw.score}</div></div>
+        <div class="pitch-band ${rz?'rz':''}">
+          <div class="pb-tm${poss===0?' has-ball':''}" style="--tc:#${esc(aw.color||'233')}">
+            ${logoImg(aw)}<div><div class="pb-ab">${esc(aw.ab)}</div><div class="pb-sc ${lead===0?'lead':''}">${aw.score}</div></div>
+            ${poss===0 ? ballBadge(aw) : ''}
           </div>
           <div class="pb-mid">
-            <div class="pb-meta">
-              <span>${esc(g.possessionText || '')}</span>
-              <span class="clk ${clkCls}">${esc(clkTxt)}</span>
-              <span>${esc(g.dd || '')}</span>
-            </div>
-            <div class="pb-bar"><span class="pb-ball" style="left:${yl}%"></span></div>
+            <span class="clk ${clkCls}">${esc(clkTxt)}</span>
+            ${yl == null ? '' : `<div class="pb-bar ${poss===1?'home':''}" style="--yard:${yl}%" aria-hidden="true"></div>`}
+            ${!half && (g.possessionText || g.dd) ? `<div class="pb-meta"><span>${esc(g.possessionText || '')}</span><span>${esc(g.dd || '')}</span></div>` : ''}
           </div>
-          <div class="pb-tm" style="--tc:#${esc(ho.color||'233')}">
-            <div style="text-align:right"><div class="pb-ab">${poss===1?'<span class="poss-dot" style="margin:0 3px 0 0"></span>':''}${esc(ho.ab)}</div><div class="pb-sc ${lead===1?'lead':''}">${ho.score}</div></div>${logoImg(ho)}
+          <div class="pb-tm${poss===1?' has-ball':''}" style="--tc:#${esc(ho.color||'233')}">
+            <div style="text-align:right"><div class="pb-ab">${esc(ho.ab)}</div><div class="pb-sc ${lead===1?'lead':''}">${ho.score}</div></div>${logoImg(ho)}
+            ${poss===1 ? ballBadge(ho) : ''}
           </div>
         </div>
         <div class="tether-box">
@@ -6952,7 +6972,6 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
       ? `PREVIEW · ${DEMO_MODE.toUpperCase()}`
       : games.length && games.every(x=>x.state==='post') ? `NFL · Week ${WEEK.espn_week} · Final results`
       : (espnOk === false ? `WEEK ${WEEK.espn_week||12} · saved scores, retrying` : (lastUpdStr ? `WEEK ${WEEK.espn_week||12} · updated ${lastUpdStr} · ${POLL_SECONDS}s` : `WEEK ${WEEK.espn_week||12} · syncing…`));
-    const needWake = soundOn && !window.matchAudio?.awake;
 
     const betGames = m.games.filter(r => r.hasStu || r.hasBru);
     const allBetFinal = betGames.length > 0 && betGames.every(r => r.game.state === 'post');
@@ -7107,13 +7126,10 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         </nav>
         <div class="tools">
           <button type="button" class="tbtn" id="shareBtn">↗ Share</button>
-          <button type="button" class="tbtn ${soundOn?'on':''}" id="sndBtn">${soundOn?'🔊 Sound':'🔇 Sound'}</button>
           <button type="button" class="tbtn" aria-label="Fullscreen" id="fsBtn" title="Fullscreen (F)">⛶</button>
           <button type="button" class="tbtn" id="themeBtn">${theme==='dark'?'☀ Light':'☾ Dark'}</button>
         </div>
       </header>
-
-      ${needWake ? `<div class="wake-bar" id="wakeBar"><span>🔊 Tap anywhere to wake game sound for this tab</span><span>TAP</span></div>` : ''}
 
       ${viewBodyHtml}
     `;
@@ -7122,12 +7138,6 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     document.getElementById('themeBtn').onclick = () => { theme = theme==='dark'?'light':'dark'; localStorage.setItem('st_theme', theme); applyTheme(); render(activeGames); };
     document.getElementById('shareBtn').onclick = () => openSharePopup(m);
     document.getElementById('fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
-    const wake = document.getElementById('wakeBar');
-    if (wake) wake.onclick = () => window.matchAudio?.unlock();
-    const sndBtn = document.getElementById('sndBtn');
-    sndBtn.setAttribute('aria-pressed', String(soundOn));
-    sndBtn.title = 'Toggle live audio · volume and voice in Reactions';
-    sndBtn.onclick = () => window.ticketReactions?.toggleSound();
 
     tickets.bind(m);
     document.querySelectorAll('[data-p]').forEach(el => el.onclick = () => openPlayerPopup(m, el.dataset.p));
@@ -7149,7 +7159,6 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     if (e.key === 'Escape') closeModal();
     else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }
     else if (e.key === 'r' || e.key === 'R') { if (!DEMO_MODE) poll(); }
-    else if (e.key === 's' || e.key === 'S') document.getElementById('sndBtn')?.click();
   });
 
 
