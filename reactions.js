@@ -299,7 +299,13 @@
   resumeSound.type='button';
   resumeSound.className='rx-resume';
   resumeSound.hidden=true;
-  resumeSound.textContent='🔊 Resume sound';
+  resumeSound.setAttribute('aria-label','Resume sound for live calls and roasts');
+  resumeSound.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="20" fill="#101807"/>
+    <path d="M8 16h5l7-6v20l-7-6H8Z" fill="#c0fa46"/>
+    <path d="M24 15q5 5 0 10m4-14q9 9 0 18" fill="none" stroke="#c0fa46" stroke-width="2.5" stroke-linecap="round"/>
+  </svg><span>Click for sound<small>Live calls and roasts are muted</small></span>
+  <span class="rx-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`;
   resumeSound.onclick=audio.unlock;
   document.body.append(panel,banner,announcer,resumeSound);
   const stage=panel.querySelector('.rx-stage');

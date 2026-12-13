@@ -355,9 +355,29 @@ body:has(.rx-panel[open]) {overflow:hidden}
 }
 
 .rx-resume {
-  position:fixed;z-index:9500;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));
-  font:800 13px/1 Inter,system-ui,sans-serif;border:2px solid #101807;
-  background:#c0fa46;color:#101807;padding:12px 16px;border-radius:24px;box-shadow:0 4px 24px #0006;
+  position:fixed;z-index:9500;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:center;gap:15px;min-width:min(360px,95vw);
+  padding:12px 20px;border-radius:18px;border:3px solid #efffbc;
+  font:900 28px/.95 "Barlow Condensed",Impact,sans-serif;letter-spacing:.015em;text-transform:uppercase;text-align:left;
+  background:#c0fa46;color:#101807;box-shadow:0 0 0 4px #101807,0 8px 30px 6px #000b;
+}
+.rx-resume:hover,.rx-resume:focus-visible {background:#d8ff81}
+.rx-resume svg {width:44px;flex:none}
+.rx-resume small {display:block;font:700 12px/1.2 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-top:4px}
+.rx-wave {display:flex;gap:3px;align-items:center;height:32px}
+.rx-wave i {width:4px;background:currentColor;border-radius:6px;height:100%}
+.rx-wave i:nth-child(even) {height:70%;animation-delay:-.35s}
+.rx-wave i:first-child,.rx-wave i:last-child {height:42%;animation-delay:-.6s}
+@media(prefers-reduced-motion:no-preference){
+  .rx-resume {animation:rx-wake .95s .25s ease-in-out infinite alternate}
+  .rx-wave i {animation:rx-wave .65s ease-in-out infinite alternate}
+  @keyframes rx-wave {to{transform:scaleY(.35)}}
+  @keyframes rx-wake {to{box-shadow:0 0 0 4px #101807,0 0 0 10px #c0fa464d,0 0 32px 6px #c0fa4670,0 8px 26px #000a}}
+}
+@media(max-width:480px){
+  .rx-resume {min-width:min(332px,92vw);padding:10px;gap:10px;font-size:24px}
+  .rx-resume small {font-size:11px}
+  .rx-resume svg {width:36px}
 }
 #rx-audio-state {color:#dce5ed}
 

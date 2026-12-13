@@ -311,3 +311,182 @@ html[data-theme=light] :is(.ticket-owner b,.swing-summary b) {color:white}
  .ss-ticket .ticket-filters {flex-wrap:wrap}
  .ss-ticket .sec-h {min-height:18px}
 }
+
+/* Sunday Ticket – group legs by game phase, independent of the bet result. */
+.nfl .ticket-pair {gap:12px;background:var(--bg)}
+.nfl .ticket-side {
+  display:grid;grid-template-columns:minmax(122px,24%) 1fr;align-items:center;
+  gap:12px;padding:14px 17px;border-radius:15px;
+}
+.nfl .ticket-top {display:grid;justify-content:start;gap:5px;grid-column:1;min-width:0}
+.nfl .ticket-owner {gap:7px;font-size:24px}
+.line-total.out {color:var(--lose)}
+.line-total.paid {color:var(--win)}
+.nfl .ticket-owner b {width:24px;height:24px;font-size:13px;border-radius:6px}
+.nfl .ticket-link {color:var(--person);font-size:16px}
+.line-total {font:650 12px/1.2 Inter,sans-serif;color:var(--person);font-variant-numeric:tabular-nums}
+.nfl .ticket-metrics {grid-column:2;font-size:clamp(17px,1.52vw,25px);gap:9px}
+.nfl .ticket-metrics small {font-size:10px}
+.nfl .ticket-side .ticket-lines {display:none}
+.nfl .ticket-pair.detailed .ticket-lines {display:flex;grid-column:1/-1}
+.leg-phases {
+  display:grid;grid-column:1/-1;grid-template-columns:1.22fr 2.22fr 1fr;
+  gap:12px;padding-top:10px;border-top:1px solid var(--bd);align-self:stretch
+}
+.leg-phase {display:flex;flex-direction:column;gap:7px;justify-content:space-between;min-width:0}
+.leg-phase+.leg-phase {border-left:1px solid var(--bd-hi);padding-left:12px}
+.phase-head,.phase-head b,.phase-counts,.slip-phase h4 b {display:flex;align-items:center;gap:6px}
+.phase-head,.phase-counts {justify-content:space-between;flex-wrap:wrap;gap:4px 9px}
+.phase-head b,.slip-phase h4 b {
+  font:750 11px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.055em;color:var(--mut)
+}
+.phase-head strong {font-size:13px;color:var(--txt);font-variant-numeric:tabular-nums}
+.phase-in b:before {content:"";width:7px;height:7px;border-radius:50%;background:var(--win);box-shadow:0 0 8px var(--win-soft)}
+.phase-in b {color:var(--txt)}
+.phase-counts {font:650 12px/1.25 Inter,sans-serif;letter-spacing:-.01em;justify-content:start}
+.phase-counts span {white-space:nowrap}
+.leg-phase .ticket-bars {gap:4px;height:6px;margin-top:auto}
+.leg-phase .ticket-bars i {height:100%}
+.leg-phase .ticket-bars i.pre {background:color-mix(in srgb,var(--mut) 35%,transparent)}
+.leg-phase .leg-won {background:repeating-linear-gradient(120deg,var(--win) 0 5px,var(--win-bd) 5px 7px)}
+.leg-phase.empty .ticket-bars {border:1px dashed var(--bd-hi);border-radius:6px}
+.leg-phase.empty {opacity:.67}
+.nfl .board-tools {display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding-block:10px}
+.nfl .board-tools :is(.ticket-filters,.ticket-help,.sec-h) {margin:0}
+.nfl .board-tools .ticket-help {margin-left:auto;gap:5px 14px}
+.nfl .board-tools .ticket-filters {gap:5px}
+.nfl .board-tools button[data-slip-info] {color:var(--stu);text-decoration:none}
+.nfl .board-tools button[aria-expanded=true] {text-decoration:underline}
+.nfl .board-tools .ticket-filters button {font-size:12px;min-height:29px;padding:5px 10px}
+.nfl #slip-note {border-left:3px solid var(--stu);color:var(--txt)}
+.nfl .board-tools .ticket-help [data-detail] {display:inline}
+.nfl .legs-title {font:800 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.slip-phase {display:grid;gap:5px}
+.slip-phase h4 {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 2px 6px;font:600 12px/1.3 Inter,sans-serif;color:var(--mut)}
+.slip-phase h4 b {color:var(--txt);font-size:12px}
+.slip-leg {display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:9px 11px;border-radius:9px;background:var(--card2);font:600 12px/1.35 Inter,sans-serif}
+.slip-match {font-variant-numeric:tabular-nums}
+.slip-leg small {display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.slip-result {font-weight:800;text-align:right}
+.slip-result.pre,.phase-pre .slip-match {color:var(--mut)}
+.slip-result small {font-weight:550}
+.slip-phase.phase-post .slip-leg {border-left:3px solid var(--dim)}
+.slip-phase.phase-pre .slip-leg {border:1px dashed var(--bd-hi);background:transparent}
+@media(max-width:1150px){
+  .nfl .ticket-side {padding:12px}
+  .leg-phases {gap:8px;grid-template-columns:1.25fr 2.25fr 1fr}
+  .leg-phase+.leg-phase {padding-left:8px}
+  .phase-counts {gap:3px 6px;font-size:11px}
+  .nfl .board-tools {column-gap:10px}
+  .nfl .board-tools .ticket-help {font-size:11px;gap:4px 9px}
+  .nfl .board-tools .ticket-filters button {padding:5px 7px;font-size:11.5px}
+}
+@media(max-width:979px){
+  .nfl .ticket-top,.nfl .ticket-metrics {grid-column:1/-1}
+  .nfl .ticket-side {grid-template-columns:1fr}
+  .nfl .ticket-top {display:flex;justify-content:space-between}
+  .nfl .board-tools .ticket-help {margin-left:0}
+  .leg-phases {grid-template-columns:1.25fr 1.6fr 1.05fr}
+  .phase-head {flex-direction:column;align-items:start}
+  .phase-counts {flex-direction:column;align-items:start}
+}
+@media(max-width:760px){
+  .nfl .board-tools {align-items:baseline;gap:8px}
+  .nfl .board-tools .ticket-help {width:100%;justify-content:space-between}
+  .nfl .board-tools .ticket-filters {width:100%;order:2;flex-wrap:nowrap}
+  .nfl .board-tools .sec-h {order:3}
+  .nfl .ticket-pair:not(.detailed) .ticket-side {align-items:stretch}
+  .nfl .ticket-pair:not(.detailed) .ticket-top {flex-direction:column;align-items:stretch;gap:5px}
+  .nfl .ticket-pair:not(.detailed) .ticket-link {display:block;font-size:14px;margin-left:auto}
+  .nfl .line-total {font-size:11px}
+  .nfl .ticket-pair:not(.detailed) .leg-phases {grid-template-columns:1fr;gap:8px;padding-top:8px;margin-top:auto}
+  .nfl .ticket-pair:not(.detailed) .leg-phase {padding:0;border:0;gap:4px}
+  .nfl .ticket-pair:not(.detailed) .phase-head {flex-direction:row;gap:3px 7px}
+  .nfl .ticket-pair:not(.detailed) .phase-counts {flex-direction:row;gap:2px 6px}
+  .nfl .phase-head b {gap:4px;font-size:10px;letter-spacing:.02em}
+  .nfl .phase-head strong {font-size:11px}
+  .nfl .phase-counts {font-size:10.5px}
+  .nfl .ticket-side .ticket-bars {height:5px;gap:2px}
+  .nfl .ticket-side .ticket-bars i {height:100%}
+  .nfl .ticket-pair.detailed .ticket-top {align-items:center}
+  .nfl .ticket-pair.detailed .ticket-metrics {grid-template-columns:repeat(4,1fr);font-size:15px;gap:4px}
+}
+@media(max-width:540px){
+  .slip-leg {grid-template-columns:1fr auto;gap:4px 8px}
+  .slip-match {display:flex;gap:9px;align-items:baseline;font-size:11px;color:var(--mut)}
+  .slip-result {grid-row:1/3;grid-column:2}
+  .slip-phase h4,.slip-phase h4 b {font-size:11px}
+  .nfl .mbg {padding:9px}
+  .nfl .board-tools button[data-slip-info] {order:3}
+}
+@media(min-width:980px){
+  .nfl .ticket-pair {position:sticky;top:0;z-index:20;padding-block:6px;box-shadow:0 4px 8px -5px var(--bg)}
+  .nfl [data-g] {scroll-margin-top:140px}
+  /* Reserve a single row for controls and size the three rows of games to the viewport. */
+  .nfl.watching {
+    --mast-h:clamp(40px,5.6dvh,60px);
+    --tools-h:clamp(41px,5.8dvh,60px);
+    --row-gap:clamp(9px,1.4dvh,16px);
+    --tile-h:clamp(153px,calc(24dvh - 24px),224px)
+  }
+  .nfl.watching .wrap,.nfl.watching .ss-inner {width:min(1740px,calc(100% - 3.4vw));max-width:none;padding-top:0}
+  .nfl.watching .ss-inner {min-height:var(--mast-h)}
+  .nfl.watching .ss-word {font-size:26px}
+  .nfl.watching .ss-word svg {width:29px;height:26px}
+  .nfl.watching .hdr {display:flex;min-height:var(--tools-h);margin:0;gap:8px}
+  .nfl.watching .brand {display:flex;gap:10px}
+  .nfl.watching .title {font-size:clamp(24px,2.25vw,32px)}
+  .nfl.watching .view-nav {padding:3px}
+  .nfl.watching .hdr :is(.vtab,.tbtn) {min-height:29px;padding:5px 10px;font-size:12px}
+  .nfl.watching .ticket-side {row-gap:clamp(7px,1.1dvh,13px);padding-block:clamp(9px,1.35dvh,16px)}
+  .nfl.watching .leg-phases {padding-top:clamp(7px,1.05dvh,11px)}
+  .nfl.watching .board-tools {padding:3px 0 11px}
+  .nfl.watching .live-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--row-gap);align-items:stretch;grid-auto-rows:minmax(var(--tile-h),auto)}
+  .nfl.watching .gcard {min-width:0}
+  .nfl.watching .tether-box {padding:7px 13px;gap:6px;flex:auto;justify-content:space-evenly}
+  .nfl.watching .t-lanes {gap:clamp(4px,1dvh,10px)}
+  .nfl.watching .swing-summary {min-height:34px;padding:7px 13px}
+  .nfl.watching .ticket-pair {padding:4px 0 7px}
+  .nfl.watching .pb-tm .t-logo {width:26px;height:26px}
+  .nfl.watching .l-code {font-size:12px}
+  .nfl.watching .t-head,.nfl.watching .lane {grid-template-columns:88px minmax(0,1fr) 76px}
+  .nfl.watching .t-guides {left:96px;right:84px}
+}
+@media(min-width:980px) and (max-width:1199px){
+  .nfl.watching .t-head,.nfl.watching .lane {grid-template-columns:80px minmax(0,1fr) 60px}
+  .nfl.watching .t-guides {left:88px;right:68px}
+  .nfl.watching .l-code {font-size:11px}
+  .nfl.watching .tether-box {padding-inline:9px}
+  .nfl.watching .pitch-band {grid-template-columns:76px minmax(0,1fr) 76px}
+  .nfl.watching .pb-mid {padding-inline:7px;font-size:10px}
+  .nfl.watching .ss-inner {gap:15px}
+  .nfl.watching .status-txt {font-size:11px}
+  .nfl.watching .hdr :is(.vtab,.tbtn) {padding:5px 7px;font-size:11.5px}
+  .nfl.watching .board-tools .ticket-help [data-detail] {display:none}
+}
+@media(min-width:980px) and (max-height:854px){
+  .nfl.watching .ticket-side {padding-block:8px;row-gap:6px}
+  .nfl.watching .leg-phases {padding-top:6px}
+  .nfl.watching .ticket-owner {font-size:21px}
+  .nfl.watching .ticket-owner b {width:21px;height:21px}
+  .nfl.watching .ticket-top {gap:3px}
+  .nfl.watching .ticket-metrics {font-size:clamp(16px,1.45vw,21px)}
+  .nfl.watching .ticket-metrics small {margin-bottom:2px}
+  .nfl.watching .leg-phase {gap:5px}
+  .nfl.watching .board-tools {padding:2px 0 9px}
+  .nfl.watching .tether-box {padding-block:4px;gap:4px}
+  .nfl.watching .lane {height:20px}
+  .nfl.watching .t-lanes {gap:5px}
+  .nfl.watching .swing-summary {min-height:30px;padding-block:4px}
+}
+@media(min-width:980px) and (max-height:750px){
+  .nfl.watching {--tile-h:149px;--row-gap:9px}
+  .nfl.watching .lane {height:18px}
+  .nfl.watching .t-lanes,.nfl.watching .tether-box {gap:3px}
+  .nfl.watching .swing-summary {min-height:28px;padding-block:3px}
+}
+@media(min-width:980px) and (max-height:704px){
+  .nfl.watching {--tile-h:134px}
+  .nfl.watching .t-head {display:none}
+  .nfl.watching .swing-summary {min-height:25px;padding-block:2px}
+}

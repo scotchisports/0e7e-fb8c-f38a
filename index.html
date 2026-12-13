@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261213-1934">
+<meta name="st-build" content="20261213-2010">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2893,9 +2893,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
   }
 
 </style>
-<link rel="stylesheet" href="sports.css?v=1">
-<link rel="stylesheet" href="reactions.css?v=6">
-<script src="tickets.js?v=3"></script>
+<link rel="stylesheet" href="sports.css?v=2">
+<link rel="stylesheet" href="reactions.css?v=7">
+<script src="tickets.js?v=4"></script>
 </head>
 <body class="ss-ticket nfl">
 <header class="ss-mast"><div class="ss-inner">
@@ -2910,7 +2910,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
 <script src="voice-index.js?v=3"></script>
 <script src="arena.js?v=4"></script>
 <script src="show.js?v=1"></script>
-<script src="reactions.js?v=7"></script>
+<script src="reactions.js?v=8"></script>
 <script>
 (function(){
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4180,7 +4180,31 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     mbg.classList.add('open');
   }
 
+  function slipLegs(p){
+    return tickets.legGroups(p).filter(group=>group.legs.length).map(({id,title,hint,legs})=>`
+      <section class="slip-phase phase-${id}">
+        <h4><b>${title} · ${legs.length}</b><span>${hint}</span></h4>
+        ${legs.map(x=>{
+          const g=x.game, result=tickets.state(x);
+          const matchup=g?g.teams.map(t=>t.ab).join(' @ '):x.leg.gameKey;
+          const score=g && id!=='pre'?g.teams.map(t=>t.ab+' '+t.score).join(' – '):matchup;
+          const label=esc(legShort(x.leg));
+          const when=g ? clockMini(g) : 'Time TBC';
+          const tag=tickets.names[result];
+          const note=id==='pre' ? 'Not started' : id==='post' && result!=='check'
+            ? x.note.replace(/^(WON|LOST|PUSH)\s*/,'').replace(/^\(EP\)/,'Early payout')
+            : x.note.replace(/^(Up|Down) /,'');
+          return `<div class="slip-leg">
+            <span class="slip-match">${esc(score)}<small>${esc(when)}</small></span>
+            <strong>${label}</strong>
+            <span class="slip-result ${tickets.mapper[result]}">${tag}${note && note.toLowerCase()!==tag.toLowerCase() ? `<small>${esc(note)}</small>`:''}</span>
+          </div>`;
+        }).join('')}
+      </section>`).join('');
+  }
+
   function openPlayerPopup(m, who){
+    const y=openModalState?.kind==='player' && openModalState.key===who ? modal.scrollTop : 0;
     openModalState = { kind:'player', key:who };
     modal.classList.remove('wide');
     const p = m[who], col = who === 'stu' ? 'var(--stu)' : 'var(--bru)';
@@ -4200,12 +4224,10 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         ${who === "stu" && WEEK.players?.stu?.slip_note ? `<div class="pm-card" style="font-size:13px;line-height:1.5;border-left:3px solid var(--stu)">${esc(WEEK.players.stu.slip_note)}</div>` : ''}
         ${tickets.slip(p)}
         ${p.tally.manual ? `<div style="font-size:11px;color:#c084fc;padding:8px 10px;border-radius:8px;background:rgba(168,85,247,.12)">${p.tally.manual} custom special leg${p.tally.manual>1?'s':''} marked Check (excluded from Banked until confirmed, still included in Max Alive).</div>` : ''}
-        <div class="pm-lbl">All ${p.legs.length} Legs (${p.tally.landing}/${p.tally.started||p.tally.total} landing)</div>
-        <div style="display:flex;flex-direction:column;gap:5px">${p.legs.map(x => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;background:var(--card2);font-size:12px">
-            <strong>${esc(legShort(x.leg))}</strong><span class="pm-pill ${x.status}">${esc(x.note)}</span>
-          </div>`).join('')}</div>
+        <h3 class="legs-title">All ${p.legs.length} legs</h3>
+        ${slipLegs(p)}
       </div>`;
+    modal.scrollTop=y;
     modal.querySelector('#mClose').onclick = closeModal;
     mbg.classList.add('open');
   }
@@ -7094,12 +7116,10 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     };
 
     const showPreTable = m.liveGames.length === 0 && m.upcomingGames.length > 0;
+    const liveLabel = m.liveGames.length ? `<div class="sec-h live-heading"><span class="dot"></span> <span>Live · ${m.liveGames.length}</span>${whCount?`<span class="wh-pill">Witching hour · ${whCount}</span>`:''}</div>` : '';
     const liveBodyHtml = `
-      ${tickets.summary(m)}
-      ${WEEK.players?.stu?.slip_note ? `<div class="pm-card" style="font-size:13px;line-height:1.5;border-left:3px solid var(--stu)">${esc(WEEK.players.stu.slip_note)}</div>` : ''}
-
+      ${tickets.summary(m,liveLabel,WEEK.players?.stu?.slip_note)}
       ${showPreTable ? renderPreGameSlate() : m.liveGames.length ? `
-        <div class="sec-h"><span class="dot"></span><span>Live · ${m.liveGames.length}</span>${whCount?`<span class="wh-pill">Witching hour · ${whCount}</span>`:''}</div>
         <section class="live-grid">${m.liveGames.map(liveCard).join('')}</section>` : ''}
 
       ${m.finalGames.length ? `<div class="sec-h" style="justify-content:space-between"><span>Finished · ${m.finalGames.length}</span><span style="font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.75">Tap a game for ticket impact and scoring plays</span></div><section class="fin-tbl"><div class="ft-head"><span>Game</span><span class="ft-h-pl"><i style="background:var(--stu)"></i>${esc(s.name)}</span><span class="ft-h-pl"><i style="background:var(--bru)"></i>${esc(b.name)}</span><span style="text-align:right">Finish</span></div>${m.finalGames.map(finishedRow).join('')}</section>` : ''}
@@ -7112,6 +7132,7 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
         ? renderScoutView()
         : liveBodyHtml;
 
+    document.body.classList.toggle('watching',activeView==='live' && m.liveGames.length>0);
     document.getElementById('app').innerHTML = `
       <header class="hdr">
         <div class="brand">
@@ -7153,6 +7174,9 @@ const BAKED_SCOUT = {"key":"2026-reg-13","standings":{"BUF":{"w":10,"l":1,"t":0,
     }
   }
 
+  document.addEventListener('fullscreenchange',()=>{
+    if(document.fullscreenElement && document.body.classList.contains('watching'))window.scrollTo(0,0);
+  });
   document.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea') return;

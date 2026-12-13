@@ -35,43 +35,76 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
   const money = n => n>=1e6 ? '£'+(n/1e6).toFixed(2)+'m' : n>=10000 ? '£'+(n/1000).toFixed(1)+'k' : gbp(n);
   function scoreValue(p, legs=p.legs) { return totals(p,legs,legs.filter(canPay)); }
 
-  function wing(p) {
-    const c = {};
-    const bars = p.legs.map(x=>{
+  // Use the game's phase for grouping, independently of a leg settling early.
+  // Only sort the display copy. The original indices are used to price combinations.
+  const phases=[
+    ['post','Finished','Final scores'],
+    ['in','Live','Scores can still change'],
+    ['pre','Upcoming','Not started · UK kick-offs']
+  ];
+  function legGroups(p) {
+    return phases.map(([id,title,hint])=>{
+      const legs=p.legs.filter(x=>(x.game?.state || 'pre')===id).sort((a,b)=>
+        (Date.parse(a.game?.date)-Date.parse(b.game?.date)) ||
+        (a.game?.teams[1].ab || '').localeCompare(b.game?.teams[1].ab || ''));
+      return {id,title,hint,legs};
+    });
+  }
+  function phaseStrip({id,title,legs}) {
+    const c={};
+    const bars=legs.map(x=>{
       const s=state(x);
       c[s]=(c[s]||0)+1;
-      return `<i class="${mapper[s]}" title="${esc(pick(x))} · ${names[s]}"></i>`;
+      const g=x.game;
+      const matchup=g ? g.teams.map(t=>t.ab).join(' @ ')+' · ' : '';
+      const text=matchup+pick(x)+' · '+names[s]+(id==='pre' && g?' · '+x.note+' UK':'');
+      return `<i class="${mapper[s]} leg-${s}" title="${esc(text)}"></i>`;
     }).join('');
+    const counts=['won','lost','push','ahead','level','behind','check'].filter(k=>c[k])
+      .map(k=>`<span class="${mapper[k]}">${c[k]} ${k==='check'?'to check':names[k].toLowerCase()}</span>`).join('');
+    return `<span class="leg-phase phase-${id}${legs.length?'':' empty'}">
+      <span class="phase-head"><b>${title} <strong>${legs.length}</strong></b>
+        <span class="phase-counts">${counts}</span></span>
+      <span class="ticket-bars">${bars}</span>
+    </span>`;
+  }
+  function wing(p) {
     const finished = p.hasBets && p.legs.every(settled);
-    const won = c.won || 0;
     const now = scoreValue(p);
     const metrics = finished
       ? [['Stake',gbp(p.staked)],['Est. return',gbp(p.banked)],['Net',signed(p.banked-p.staked),p.banked>p.staked?'good':p.banked<p.staked?'bad':'']]
       : [['Stake',gbp(p.staked)],['Banked',money(p.banked)],['If held',money(now.money)],['Max',money(p.aliveMax),'max']];
-    const counts = ['won','lost','push','ahead','level','behind','check','waiting'].filter(k=>c[k])
-      .map(k=>`<span class="${mapper[k]}">${c[k]} ${names[k].toLowerCase()}</span>`).join('');
+    const total=p.bets.reduce((n,b)=>n+b.totalLines,0);
+    const alive=p.bets.reduce((n,b)=>n+(finished?b.bankedLines:b.aliveLines),0);
+    const kind=p.bets.length===1 && /^\d+-fold$/i.test(p.bets[0].bet.type) ? p.bets[0].bet.type : '';
+    const lines=kind ? `${kind} · ${!alive?'Out':finished?'Paid':'Alive'}` : total?`${number(alive)}/${number(total)} ${total===1?'line':'lines'} ${finished?'paid':'alive'}`:p.hasBets?'Picks only':'No picks';
     const chips=p.bets.map(b=>{
-      const live=b.aliveLines;
+      const live=finished?b.bankedLines:b.aliveLines;
       const label=b.bet.type.replace(/\s*\(.+\)$/,'');
       return `<span class="fold ${!live?'out':b.bankedLines?'paid':'open'}">${esc(label)} <b>${number(live)}/${number(b.totalLines)}</b></span>`;
     }).join('');
-    return `<button type="button" class="ticket-side ${p.who}" data-p="${p.who}" aria-label="Open ${esc(p.name)}’s ticket">
+    return `<button type="button" class="ticket-side ${p.who}" data-p="${p.who}" aria-label="Open ${esc(p.name)}’s ticket" aria-describedby="values-${p.who} summary-${p.who}">
       <span class="ticket-top">
-        <span class="ticket-owner"><b>${p.who==='stu'?'S':'B'}</b>${esc(p.name)} <small>${p.hasBets?won+'/'+p.legs.length+' won':'No picks'}</small></span>
-        <span class="ticket-link">View slip <strong>↗</strong></span>
+        <span class="ticket-owner"><b>${p.who==='stu'?'S':'B'}</b>${esc(p.name)} <span class="ticket-link">↗</span></span>
+        <small class="line-total ${!total?'':!alive?'out':finished?'paid':''}">${esc(lines)}</small>
       </span>
-      <span class="ticket-metrics">${hasPrices(p)?metrics.map(([k,v,t])=>`<span class="${t||''}"><small>${k}</small>${v}</span>`).join(''):''}</span>
-      <span class="ticket-bars">${bars}</span>
-      <span class="ticket-counts">${counts}</span>
+      <span class="ticket-metrics" id="values-${p.who}">${hasPrices(p)?metrics.map(([k,v,t])=>`<span class="${t||''}"><small>${k}</small>${v}</span>`).join(''):''}</span>
+      <span class="leg-phases" id="summary-${p.who}">${legGroups(p).map(phaseStrip).join('')}</span>
       ${chips?`<span class="ticket-lines"><small>${finished?'Paid lines':'Lines alive'}</small>${chips}</span>`:''}
     </button>`;
   }
-  function summary(m) {
-    const all=m.stu.legs.concat(m.bruce.legs);
-    const final=all.length && all.every(settled);
+  function summary(m,liveLabel,slipNote) {
     return `<section class="ticket-pair${expanded?' detailed':''}" aria-label="Full tickets">${wing(m.stu)}${wing(m.bruce)}</section>
-      <div class="ticket-help"><button type="button" data-detail aria-expanded="${expanded}">${expanded?'Hide folds':'Show folds'}</button><span>${football?'Full matchday · ':''}${final?'Estimated returns include stake. Game amounts can overlap.':'If held counts lines where every game has started. Max includes remaining games.'}</span> <button type="button" data-help aria-expanded="false">How it works</button></div>
-      <div class="ticket-notes" hidden>Each line is one combination of picks. A lost leg only knocks out lines that use it. A push counts at odds of 1.00. Alive includes paid lines. Banked counts completed lines. If held includes only combinations where all games have started and all selections are currently met or level. Max assumes all unresolved picks come in. Included is the return on lines using a pick. Missed is what that single pick would have added had it won. These figures overlap across games. Returns are estimated from your saved odds and stakes. Check the bookmaker for settlement.</div>`;
+      <div class="board-tools">
+        ${liveLabel}
+        <div class="ticket-help">
+          <button type="button" data-detail aria-expanded="${expanded}">${expanded?'Hide folds':'Show folds'}</button>
+          ${slipNote?`<button type="button" data-slip-info aria-expanded="false" aria-controls="slip-note">${esc(m.stu.name)} · ${esc(m.stu.bets.length===1?m.stu.bets[0].bet.type.replace(/^Single · /i,'')+' only':'Partial totals')} <span>ⓘ</span></button>`:''}
+          <button type="button" data-help aria-expanded="false" aria-controls="ticket-guide">How it works</button>
+        </div>
+      </div>
+      ${slipNote?`<div class="ticket-notes" id="slip-note" hidden>${esc(slipNote)}</div>`:''}
+      <div class="ticket-notes" id="ticket-guide" hidden>Finished games show final results. Live legs can still change unless marked won or lost. Upcoming games haven’t started. Each bar represents one leg. A lost leg only knocks out lines that use it. A push counts at odds of 1.00. Banked counts completed lines. If held includes only combinations where all games have started and all selections are currently met or level. Max assumes all unresolved picks come in. Included is the return on lines using a pick. Missed is what that single pick would have added had it won. These figures overlap across games. Returns are estimated from saved odds and stakes. Check the bookmaker for settlement.</div>`;
   }
 
   // Compare both whole tickets with only this game's score changed.
@@ -172,7 +205,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
   }
 
 
-  let help=false;
+  let help=false,showSlipNote=false;
   function bind(m) {
     const root=document.getElementById('app');
     const board=root.querySelector('.ticket-pair');
@@ -185,12 +218,18 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
       detail.textContent=expanded?'Hide folds':'Show folds';
       board.classList.toggle('detailed',expanded);
     };
+    const notice=root.querySelector('[data-slip-info]');
     const showHelp=()=>{
       btn.setAttribute('aria-expanded',String(help));
-      root.querySelector('.ticket-notes').hidden=!help;
+      root.querySelector('#ticket-guide').hidden=!help;
+      if(notice){
+        notice.setAttribute('aria-expanded',String(showSlipNote));
+        root.querySelector('#slip-note').hidden=!showSlipNote;
+      }
     };
     showHelp();
-    btn.onclick=()=>{help=!help;showHelp()};
+    if(notice)notice.onclick=()=>{showSlipNote=!showSlipNote;help=false;showHelp()};
+    btn.onclick=()=>{help=!help;showSlipNote=false;showHelp()};
     const rows=football?m.rows:m.games;
     const byKey=new Map(rows.map(r=>[r.key,r]));
     const tests={
@@ -211,8 +250,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     const available=Object.keys(tests).filter(k=>rows.some(tests[k]));
     if(!available.includes(selected)) selected='all';
     nav.innerHTML=available.map(k=>`<button type="button" title="${tips[k]}" data-filter="${k}">${labels[k]} <b>${rows.filter(tests[k]).length}</b></button>`).join('');
-    const first=root.querySelector('.ticket-notes');
-    first.after(nav);
+    root.querySelector('.ticket-help').before(nav);
     for(const card of cards) {
       if(card.matches('.gcard')) card.insertAdjacentHTML('beforeend',impact(m,byKey.get(card.dataset.g)));
       card.tabIndex=0;
@@ -225,16 +263,16 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
       for(const el of root.querySelectorAll('.live-grid,.mini-grid,.fin-tbl')) {
         const n=el.querySelectorAll('[data-g]:not([hidden])').length;
         el.hidden=!n;
-        const title=el.previousElementSibling;
+        const title=el.matches('.live-grid')?root.querySelector('.live-heading'):el.previousElementSibling;
         if(title && title.matches('.sec-h')) {
-          title.hidden=!n;
+          title.hidden=!n && !el.matches('.live-grid');
           title.classList.toggle('filtered',selected!=='all');
-          title.dataset.visible=n+(football?' matches':' games')+' shown';
+          title.dataset.visible=el.matches('.live-grid')?'Live · '+n:n+' games shown';
         }
       }
     }
     nav.onclick=e=>{const button=e.target.closest('button');if(button){selected=button.dataset.filter;apply()}};
     apply();
   }
-  return { summary, breakdown, slip, bind, finalNote, state, pick };
+  return { summary, breakdown, slip, bind, finalNote, state, pick, legGroups, names, mapper };
 }
