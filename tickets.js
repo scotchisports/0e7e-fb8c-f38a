@@ -32,7 +32,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
   }
   const hasPrices = p => p.bets.length && p.bets.every(b=>!b.bet.stakeUnknown) && (!football || p.hasStakes);
   const canPay = x => ['won','push','ahead','level'].includes(state(x));
-  const money = n => n>=10000 ? '£'+(n/1000).toFixed(1)+'k' : gbp(n);
+  const money = n => n>=1e6 ? '£'+(n/1e6).toFixed(2)+'m' : n>=10000 ? '£'+(n/1000).toFixed(1)+'k' : gbp(n);
   function scoreValue(p, legs=p.legs) { return totals(p,legs,legs.filter(canPay)); }
 
   function wing(p) {
@@ -167,7 +167,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
         const standing=price(row,p.legs,p.legs.filter(canPay));
         return `<div class="slip-bet"><div><strong>${esc(row.bet.type)}</strong><span>${number(row.aliveLines)} / ${number(row.totalLines)} ${done?'paid':'alive'}</span></div>
           <div>${(done?[['Stake',row.totalLines,Number(row.bet.total_stake)],['Return',row.bankedLines,row.banked]]:[['Paid',row.bankedLines,row.banked],['If held',standing.lines,standing.money],['Max',row.aliveLines,row.aliveMax]]).map(([label,lines,value])=>`<span><small>${label} · ${number(lines)}</small>${hasPrices(p)?gbp(value):'—'}</span>`).join('')}</div>
-          <small>${!done && hasPrices(p)?gbp(row.bet.total_stake)+' stake · ':''}${!row.aliveLines?'Out':row.bankedLines===row.aliveLines?'Settled':row.needMore?'Needs '+row.needMore+' more legs · '+row.canDrop+' spare':'Some lines already paid'}</small></div>`;
+          <small>${!done && hasPrices(p)?gbp(row.bet.total_stake)+' stake · ':''}${!row.aliveLines?'Out':row.bankedLines===row.aliveLines?'Settled':row.needMore?'Needs '+row.needMore+' more '+(row.needMore===1?'leg':'legs')+' · '+row.canDrop+' spare':'Some lines already paid'}</small></div>`;
       }).join('')}<p>Estimated gross returns include stake.${done?'':' If held excludes lines with unstarted games.'}</p></section>`;
   }
 
