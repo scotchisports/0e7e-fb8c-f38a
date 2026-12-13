@@ -4,13 +4,16 @@
   const ft = !!document.querySelector('meta[name="ct-build"]');
   const prefix = ft ? 'ct_' : 'st_';
   const roster = window.ticketVoice;
+  const session = window.sundaySession;
+  const signal = session?.controller.signal;
   const cache = new Map();
-  let ctx, master, active, spoken;
+  let ctx=session?.previous?.context, master, active, spoken;
   function saved(key, fallback) {
     try { return localStorage.getItem(prefix + key) ?? fallback; } catch { return fallback; }
   }
   const audio = window.matchAudio = {
     jokes: saved(ft ? 'roasts' : 'banter','on') === 'on',
+    get context() { return ctx; },
     get awake() { return ctx?.state === 'running'; },
     unlock, play, stop, preload,
     setJokes(on) {
@@ -23,32 +26,45 @@
 
   function unlock() {
     try {
-      if (!ctx || ctx.state === 'closed') {
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!master || ctx.state === 'closed') {
+        if (!ctx || ctx.state==='closed') ctx = new (window.AudioContext || window.webkitAudioContext)();
         master = ctx.createGain();
-        ctx.onstatechange = () => document.dispatchEvent(new Event('audio-state'));
+        ctx.addEventListener('statechange',()=>document.dispatchEvent(new Event('audio-state')),{signal});
+        // Give speech a little more presence on small speakers. Leave the crowd
+        // behind it and round off only the peaks where the two sounds overlap.
+        const presence = ctx.createBiquadFilter();
+        presence.type='peaking';
+        presence.frequency.value=2500;
+        presence.Q.value=.85;
+        presence.gain.value=2.4;
         const limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value = -7;
         limiter.ratio.value = 8;
         limiter.knee.value = 5;
         limiter.attack.value = .003;
-        limiter.release.value = .105;
-        master.connect(limiter).connect(ctx.destination);
+        limiter.release.value = .075;
+        const output=ctx.createWaveShaper();
+        output.curve=Float32Array.from({length:4097},(_,i)=>{
+          const x=(i/2048-1)*1.25, v=Math.abs(x);
+          return v<.75 ? x : Math.sign(x)*(.75+.18*Math.tanh((v-.75)/.18));
+        });
+        output.oversample='2x';
+        master.connect(presence).connect(limiter).connect(output).connect(ctx.destination);
+        signal?.addEventListener('abort',()=>{stop();output.disconnect()},{once:true});
         preload(['arena','sco/calls','afr/calls']);
       }
       if (ctx.state !== 'running') ctx.resume().catch(()=>{});
     } catch {}
   }
-  // Reloads create a fresh audio context. Try immediately, then retry on a real
-  // gesture or when returning from another app. Never toggle a saved mute flag.
+  // A new tab may need one gesture. In-page updates reuse the running context.
   function resume() {
     if (!document.hidden && !audio.awake && window.ticketReactions?.live) unlock();
   }
   for (const type of ['click','keydown','touchend']) {
-    window.addEventListener(type, resume, {capture:true,passive:true});
+    window.addEventListener(type, resume, {capture:true,passive:true,signal});
   }
-  window.addEventListener('pageshow', resume);
-  document.addEventListener('visibilitychange', resume);
+  window.addEventListener('pageshow', resume,{signal});
+  document.addEventListener('visibilitychange', resume,{signal});
   async function load(bank) {
     if (!ctx) return null;
     if (cache.has(bank)) {
@@ -128,7 +144,7 @@
             say:vo && fallback ? text : null});
           if (i===2) fx(plan.finish,t,.41);
           for (const c of clips) {
-            if (!fallback) queue(c,t,1);
+            if (!fallback) queue(c,t,plan.language==='afr'?1.6:1.45);
             t+=c.duration+.045;
           }
           if (i===2 && plan.custom) t+=.8;

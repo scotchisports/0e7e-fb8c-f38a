@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const football = !!document.querySelector('meta[name="ct-build"]');
+  const signal = window.sundaySession?.controller.signal;
   const audio = window.matchAudio;
   const voices = window.ticketVoice;
   let nextShared='sco';
@@ -497,8 +498,8 @@
       if(spotlight===layer && layer.onclick)setTimeout(()=>{if(layer.onclick)shrink()},1650);
     };
   }
-  window.addEventListener('resize',endZoom);
-  reduced.addEventListener('change',endZoom);
+  window.addEventListener('resize',endZoom,{signal});
+  reduced.addEventListener('change',endZoom,{signal});
   function launch(frame,e) {
     const src=origin(e);
     if (panel.open) {
@@ -843,11 +844,11 @@
     window.history.replaceState(window.history.state,'',url);
   });
   banner.querySelector('.rx-close').onclick=closeCurrent;
-  document.addEventListener('audio-state',audioState);
-  window.addEventListener('storage',e=>{if(e.key===storageKey)settings(e.newValue || 'filthy')});
-  document.addEventListener('match-sound',soundUI);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCurrent()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCurrent()});
+  document.addEventListener('audio-state',audioState,{signal});
+  window.addEventListener('storage',e=>{if(e.key===storageKey)settings(e.newValue || 'filthy')},{signal});
+  document.addEventListener('match-sound',soundUI,{signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)closeCurrent()},{signal});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCurrent()},{signal});
 
   function next(){
     if(running || !pending.length || panel.open || document.hidden)return;
@@ -892,7 +893,14 @@
     pending=[];
     present(e,'Roast',true);
   }
+  signal?.addEventListener('abort',()=>{clearScores();endZoom()},{once:true});
   window.ticketReactions={
+    get busy(){return running || !!spotlight || !banner.hidden || !!pending.length},
+    get history(){return {recent,nextShared}},
+    restore(history,model,board,summaries){
+      if (history) { recent.push(...history.recent);nextShared=history.nextShared; }
+      last=snapshot(model,board,summaries);
+    },
     get live(){return mode!=='off'},
     roast,reset(){closeCurrent();clearScores();last=null;recent.length=0},
     update(model,board,summaries){
