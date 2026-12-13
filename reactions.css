@@ -168,6 +168,13 @@ body:has(.rx-panel[open]) {overflow:hidden}
 .rx-helmet {background-position:0 99%}
 .rx-cry {background-position:49% 99%}
 .rx-devil {background-position:99.5% 99%}
+/* Keep the score and controls still as the mascot leaves the game. */
+:where([data-g],.rx-source) {position:relative}
+.rx-game-edge {
+  position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;
+  border:3px solid var(--lime,#c0fa46);
+  box-shadow:inset 0 0 0 1px #20360099,inset 0 0 15px #c0fa4638;
+}
 .rx-flight {position:fixed;top:0;left:0;pointer-events:none;z-index:9010;will-change:transform}
 .rx-a11y {position:absolute;clip-path:inset(100%);overflow:hidden;width:1px;height:1px}
 .rx-console,.rx-mixer,.rx-mixer label,.rx-panel .rx-play,.rx-source {display:flex;align-items:center}

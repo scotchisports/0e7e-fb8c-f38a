@@ -339,9 +339,34 @@
     el.animate([{boxShadow:'inset 0 0 0 3px #d9ff51,0 0 18px #b2ff4588',filter:'brightness(1.42)'},
       {boxShadow:'inset 0 0 0 1px #d9ff5100',filter:'brightness(1)'}],{duration:820,easing:'ease-out'});
   }
+  let clearHighlight;
+  function highlightGame(src) {
+    if (!src) return;
+    const duration=1500;
+    const edge=document.createElement('span');
+    edge.className='rx-game-edge';
+    edge.setAttribute('aria-hidden','true');
+    src.append(edge);
+    // The board can replace its cards as fresh stats arrive mid-call.
+    const key=src.dataset.g;
+    const redraw=new MutationObserver(()=>{
+      if (!edge.isConnected) {
+        document.querySelector(`[data-g="${CSS.escape(key)}"]`)?.append(edge);
+      }
+    });
+    if (key) redraw.observe(document.getElementById('app'),{childList:true});
+    if (canMove()) edge.animate([{opacity:1,offset:.72},{opacity:0}],{duration,fill:'forwards'});
+    clearHighlight=()=>{
+      clearTimeout(timer);
+      redraw.disconnect();
+      edge.remove();
+      clearHighlight=null;
+    };
+    const timer=setTimeout(clearHighlight,duration);
+  }
   function launch(frame,e) {
     const src=origin(e);
-    ping(src);
+    highlightGame(src);
     if(!canMove())return;
     const dest=frame.querySelector('.rx-character').getBoundingClientRect();
     const rect=src?.getBoundingClientRect();
@@ -477,6 +502,7 @@
   function dismiss() {
     serial++;
     audio.stop();
+    clearHighlight?.();
     running=false;
     banner.hidden=true;
     banner.querySelector('.rx-stage').replaceChildren();
