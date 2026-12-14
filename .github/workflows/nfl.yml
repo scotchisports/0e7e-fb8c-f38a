@@ -1,0 +1,46 @@
+name: Refresh NFL form and odds
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 7,19 * * *'
+      timezone: Europe/London
+
+permissions:
+  contents: write
+concurrency:
+  group: nfl-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install beautifulsoup4==4.14.3
+      - name: Build snapshot from public fixtures and prices
+        run: |
+          if git ls-remote --exit-code --heads origin nfl-data; then
+            git fetch --depth=1 origin refs/heads/nfl-data
+            git show FETCH_HEAD:form.json > "$RUNNER_TEMP/previous.json"
+          else
+            cp nfl/form.json "$RUNNER_TEMP/previous.json"
+          fi
+          python nfl/refresh.py "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/form.json"
+      - name: Publish the snapshot separately from the site
+        run: |
+          if git cat-file -e FETCH_HEAD:form.json 2>/dev/null; then
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan nfl-data
+          fi
+          cp "$RUNNER_TEMP/form.json" form.json
+          git add -- form.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh NFL data for $(date +%F)"
+          git push origin HEAD:refs/heads/nfl-data
