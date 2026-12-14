@@ -43,7 +43,7 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
   const label=n=>n>18?'PO'+(n-18):'W'+n;
   const dateKey=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'America/New_York'});
   let data=null, requested=0, history={}, range='', through=0, rounds=[];
-  const sortMode={}, focus={};
+  const sortMode={}, focus={}, completed={};
   const raw='https://raw.githubusercontent.com/scotchisports/0e7e-fb8c-f38a/nfl-data/form.json';
   async function read(url) {
     try {
@@ -54,7 +54,7 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
          !Array.isArray(d.games) || !d.games.every(g=>g && typeof g.day==='string' && g.home && g.away &&
            Number.isInteger(g.week) && (!g.score || Array.isArray(g.score) && g.score.length===2 && g.score.every(Number.isFinite)) &&
            (!g.ml || Array.isArray(g.ml) && g.ml.length===2)))return;
-      if(!data || d.statsAt>data.statsAt || (d.statsAt===data.statsAt && url===raw)){
+      if(!data || d.statsAt>data.statsAt || (d.statsAt===data.statsAt && url.startsWith(raw))){
         data=d;redraw();
       }
     }catch(e){if(!signal.aborted)console.warn('NFL comparison feed unavailable',e.message)}
@@ -67,6 +67,10 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
     }
     through=seasonRound(scope)-(pre?1:0);
     const prior=weeks.filter(w=>+w.season===+scope.season && seasonRound(w)<=through);
+    for(const who of players){
+      const done=prior.find(w=>w.players[who].legItems.length && w.players[who].legItems.every(x=>['win','lose','level'].includes(x.settled)));
+      completed[who]=done?seasonRound(done):null;
+    }
     rounds=prior.map(seasonRound);
     range=prior.length?[...new Set([label(seasonRound(prior.at(-1))),label(seasonRound(prior[0]))])].join('–'):'';
     history=Object.fromEntries(players.map(who=>[who,sideHistory(prior,who)]));
@@ -80,8 +84,8 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
     if(!g)return '—';
     const i=Number(g.home===l.team);
     if(l.type==='spread')return Number.isFinite(g.spread)?signed(i?-g.spread:g.spread):'—';
-    if(!g.ml?.every(n=>Number.isFinite(n) && Math.abs(n)>=100))return '—';
-    return Math.round(100*share(american(g.ml[i]),american(g.ml[1-i])))+'%';
+    const pct=winShare(x);
+    return pct==null?'—':Math.round(100*pct)+'%';
   }
   function form(team){
     const games=(data?.games||[]).filter(g=>g.week<=through && g.score && (g.home===team || g.away===team))
@@ -190,7 +194,44 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
     return players.filter(who=>flag(history[who][team])).map(who=>
       `<span class="bias-warning">${names[who]} · ${esc(team)} ${record(history[who][team])}</span>`).join('');
   }
-  function compare(g,open){
+  // Only weeks strictly before the selected Scout slate can inform the next round.
+  function lesson(who,scope){
+    const picked=Object.values(history[who]).flatMap(t=>t.legs);
+    const recent=scope==='next'?completed[who]:through;
+    const legs=scope==='season'?picked:picked.filter(x=>x.round===recent);
+    if(!legs.length)return '';
+    const ml=legs.filter(x=>x.leg.type==='ml');
+    const spreads=legs.filter(x=>x.leg.type==='spread');
+    const miss=spreads.flatMap(x=>{
+      const own=x.game?.teams.find(t=>t.ab===x.leg.team), other=x.game?.teams.find(t=>t.ab===x.leg.opp);
+      if(!own || !other || x.game.state!=='post' || x.settled!=='lose' || own.score<=other.score || x.leg.line>=0)return [];
+      return [{team:x.leg.team,by:own.score-other.score,need:Math.floor(-x.leg.line)+1}];
+    });
+    const spreadCount=picked.filter(x=>x.leg.type==='spread').length;
+    const useSpread=!ml.length || (spreads.length>0 && spreadCount>picked.length/2);
+    const picks=useSpread?spreads:ml;
+    const wins=picks.filter(x=>x.settled==='win').length;
+    const refs=ml.map(winShare).filter(Number.isFinite);
+    const benchmark=refs.length===ml.length?refs.reduce((a,b)=>a+b,0).toFixed(1):null;
+    const tag=scope==='season'?range:label(recent);
+    const headline=useSpread?miss.length?miss.length+' won but missed the spread':wins+' of '+picks.length+' spreads covered':
+      wins+' wins'+(benchmark!=null?' · '+benchmark+' expected':' from '+ml.length+' picks');
+    const detail=useSpread?miss.length?miss.map(m=>esc(m.team)+' won by '+m.by+', needed '+m.need).join(' · '):'Check the winning margin':
+      benchmark!=null?ml.length+' outright picks · nflverse market estimate':'Market comparison unavailable';
+    const tips=useSpread?'Check the margin':'Check the price';
+    return `<details class="wk-lesson" data-keep="lesson-${who}-${tag}-${scope}"><summary>
+      <span class="wk-owner bias-${who}">${scope==='next'?names[who]+' · '+tag:useSpread?'Spreads':'Winners'}</span>
+      <b>${headline}</b><span class="wk-trail">${scope==='next'?tips:useSpread?miss.map(m=>esc(m.team)).slice(0,3).join(' · '):ml.length+' picks'} ▾</span>
+      </summary><div class="wk-explain">${detail}${useSpread?'':' · Based on margin-free prices'}</div></details>`;
+  }
+  function winShare(x){
+    const l=x.leg;
+    const g=data?.games.find(g=>g.week===x.round && g.score && [g.home,g.away].sort().join('|')===l.gameKey);
+    if(!g?.ml?.every(n=>Number.isFinite(n) && Math.abs(n)>=100))return null;
+    const i=Number(g.home===l.team);
+    return share(american(g.ml[i]),american(g.ml[1-i]));
+  }
+  function bookInfo(g,open){
     const teams=[g.away.ab,g.home.ab];
     const match=data?.games.find(x=>x.week===through+1 && x.away===teams[0] && x.home===teams[1] && x.day===dateKey(g.date));
     const age=Date.now()-Date.parse(match?.at);
@@ -198,6 +239,30 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
     const books=open && !stale && age>=-300000?Object.entries(match?.books||{}).filter(([,q])=>
       Array.isArray(q?.moneyline) && q.moneyline.length===2 && q.moneyline.every(n=>Number.isFinite(n)&&n>1)):[];
     const pct=books.length?100*books.reduce((p,[,q])=>p+share(...q.moneyline),0)/books.length:0;
+    const lines=books.map(([,q])=>q.spread).filter(Number.isFinite).sort((a,b)=>a-b);
+    const m=Math.floor(lines.length/2);
+    const median=lines.length>=2?(lines[m]+lines[lines.length-1-m])/2:null;
+    return {match,books,pct,median,stale,teams};
+  }
+  function priceHint(g,leg,info) {
+    if(!leg || leg.mkt!=='side')return '';
+    const id=leg.id.split(':').pop();
+    const home=id.startsWith('h');
+    if(id.endsWith('ml')){
+      const implied=(100/leg.odds).toFixed(1);
+      const share=info.books.length?(home?100-info.pct:info.pct).toFixed(1):'—';
+      return `<span class="wk-price">Break-even ${implied}%${info.books.length?' · Market '+share+'%':''}</span>`;
+    }
+    if(!id.endsWith('sp'))return '';
+    const line=home?g.curHomeSp:g.curAwaySp;
+    if(!Number.isFinite(line))return '';
+    const margin=line<0?'Win by '+(Math.floor(-line)+1)+'+':line<=1?'Win outright':'Can lose by '+(Math.ceil(line)-1);
+    const market=info.median==null?null:home?-info.median:info.median;
+    const tougher=market!=null && line<market;
+    return `<span class="wk-price ${tougher?'harder':''}">${margin}${market==null?'':' · '+(tougher?'Tougher · ':'')+'Median '+signed(market)}</span>`;
+  }
+  function compare(g,open){
+    const {teams,match,books,stale,pct}=bookInfo(g,open);
     const n=books.length;
     const title=n?n+(n===1?' book':' books')+' · Win share':!open?'Pre-game prices closed':stale?'Prices expired':'No matched prices';
     const records=teams.map(team=>players.flatMap(who=>{
@@ -218,7 +283,7 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
       </summary>
       ${n?`<div class="market-table">
         ${row('Winner',esc(teams[0]),esc(teams[1]),esc(teams[0])+' line','Total')}${prices}
-      </div><div class="bias-note">${link(sources.odds,'Covers')} · Win share averages two-way odds after removing each book’s margin. Gap in percentage points. UK prices may differ. Stacker uses ESPN.</div>`:
+      </div><div class="bias-note">${link(sources.odds,'Covers')} · Win share averages two-way odds after removing each book’s margin. Gap in percentage points. UK prices may differ. Select the price feed in the stacker.</div>`:
       `<div class="bias-note">${link(sources.odds,'Covers')}${stale?' · Last checked '+stamp(match.at):''}</div>`}
       <div class="bias-forms">${teams.map(form).join('')||'<span class="muted">No prior results</span>'}</div>
       <div class="bias-note">${link(sources.results,'nflverse')} · Wins and spread covers, oldest first. = Push or tie. ${data?stamp(data.statsAt):''}</div>
@@ -228,5 +293,6 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
       ${records.flat().map(({who,r})=>`<div class="bias-sub"><span class="bias-${who}">${names[who]}</span> ${summary(r)}</div>${evidence(r)}`).join('')}
       ${note()}</details>`:''}`;
   }
-  return {prepare,panel,bind,compare,watch,warning};
+  function reload(){requested=Date.now();return read(raw+'?v='+Math.floor(requested/60000))}
+  return {prepare,panel,bind,compare,watch,warning,lesson,bookInfo,priceHint,reload};
 }

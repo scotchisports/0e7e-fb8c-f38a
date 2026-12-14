@@ -1,6 +1,6 @@
 // Reprice saved selections in slip order. Each round robin uses at most
 // one selection from each fixture, including weeks with alternative markets.
-function replayAcca(player, row, custom) {
+function ticketPricing(player,row) {
   const items = row.bet.only ? row.bet.only.map(i => player.legItems[i]) : player.legItems;
   if (!items.length || items.some(x => !x || !(x.leg.odds >= 1))) return null;
   const byGame = new Map();
@@ -37,6 +37,13 @@ function replayAcca(player, row, custom) {
     });
     return stats;
   }
+  return {price,linesFor,n,games,pennies};
+}
+
+function replayAcca(player,row,custom) {
+  const pricing=ticketPricing(player,row);
+  if(!pricing)return null;
+  const {price,linesFor,n,games,pennies}=pricing;
   const original={label:row.bet.type, money:Math.round(row.banked*100), count:row.totalLines, paid:row.wonLines,
     open:Math.max(0,row.aliveLines-row.wonLines), actual:true};
   const rows=[original];
@@ -73,14 +80,79 @@ function replayAcca(player, row, custom) {
   return {rows,original,pennies,n};
 }
 
+// The weekly replay reallocates only accas built from the same selections.
+// Singles and slips with other selections retain their recorded returns.
+function weeklyReplay(player,percent=50) {
+  const rows=player.betItems;
+  const stake=Math.round(100*player.staked), back=Math.round(100*player.returned);
+  const pending=rows.filter(r=>r.aliveLines>r.wonLines);
+  const top=rows.filter(r=>r.banked>0).sort((a,b)=>b.banked-a.banked)[0];
+  const state={stake,back,pending,top,unknown:player.hasUnknownStake || rows.some(r=>r.stakeUnknown),alternatives:[]};
+  if(state.unknown || !stake || pending.length)return state;
+  const source=rows.filter(r=>r.staked && r.bet.folds>=3).sort((a,b)=>b.bet.folds-a.bet.folds)[0];
+  if(!source)return state;
+  const ids=row=>[...(row.bet.only || player.legItems.map((_,i)=>i))].sort((a,b)=>a-b).join(',');
+  const key=ids(source);
+  const pool=rows.filter(r=>r.bet.folds>=2 && ids(r)===key);
+  const budget=pool.reduce((v,r)=>v+Math.round(100*r.staked),0);
+  const keep=Math.round(100*rows.filter(r=>!pool.includes(r)).reduce((v,r)=>v+r.banked,0));
+  const pricing=ticketPricing(player,source);
+  if(!pricing || pricing.games.flat().some(x=>!['win','lose','level'].includes(x.settled)))return state;
+  const {games,price,linesFor,n}=pricing;
+  const fullStake=Math.round(budget*percent/100);
+  const full=price(linesFor(games,n),fullStake);
+  if(!full)return state;
+  for(const [k,label] of [[2,'Doubles'],[3,'Trebles'],[4,'4-folds']]){
+    if(k>=n)break;
+    const small=price(linesFor(games,k),budget-fullStake);
+    if(small)state.alternatives.push({label,back:full.money+small.money+keep});
+  }
+  return {...state,n,budget,fullStake,keep};
+}
+
+
 function createDebrief({perspective,esc,gbp,logoImg,legShort,redraw}) {
   const choices=new Map(), folds=new Map(), selected=new Map();
   const money=n=>gbp(Math.abs(n));
   const signed=n=>(n<-.004?'−':n>.004?'+':'')+money(n);
   const tone=n=>n<-.004?'negative':n>.004?'positive':'';
+  const percentages=new Map();
+  function cover(state) {
+    const {stake,back,pending,unknown,top}=state;
+    const pendingLabel=pending.length?pending.length+' open slip'+(pending.length===1?'':'s'):'';
+    if(unknown || !stake)return `<div class="wk-cover"><small>${unknown?'Partial week · stake missing':'No stakes logged'}</small></div>`;
+    const covered=back>=stake, scale=Math.max(stake*1.23,back);
+    const title=covered?(pending.length?'Already covered':'Stake covered'):pending.length?'In progress':'Below stake';
+    return `<div class="wk-cover">
+      <div class="wk-title"><strong class="${covered?'positive':pending.length?'amber':'negative'}">${title}</strong>
+        <span>${pendingLabel || (top?esc(top.bet.type)+' · '+money(top.banked)+' back':'No paid lines')}</span></div>
+      <div class="wk-meter ${covered?'paid':''}" role="img" aria-label="${money(back/100)} returned against ${money(stake/100)} staked" style="--stake:${100*stake/scale}%;--fill:${100*back/scale}%"><i></i></div>
+    </div>`;
+  }
+  function weekChart(state,key,p){
+    const {stake,back,n,budget,fullStake,alternatives:alts}=state;
+    if(!alts.length)return '';
+    const pct=percentages.get(key)??50;
+    const rows=[{label:'As placed',back},...alts];
+    const scale=Math.max(stake*1.15,...rows.map(r=>r.back));
+    const none=rows.every(r=>r.back<stake);
+    return `<section class="week-replay">
+      <div class="wk-title"><h3>${esc(p.name)} · Week replay</h3>
+        <select data-week-share="${key}" aria-label="${esc(p.name)} full acca share">${[25,50,75].map(v=>`<option value="${v}" ${pct===v?'selected':''}>${v}% on ${n}-fold</option>`).join('')}</select></div>
+      <div class="wk-row"><small>${money(stake/100)} stake</small><small>Break-even</small><small>Est. back</small><small>Week net</small></div>
+      ${rows.map((r,i)=>`<div class="wk-row ${i===0?'actual':''}"><span>${i?'+ ':''}${r.label}</span>
+        <div class="wk-meter ${r.back>=stake?'paid':''}" style="--fill:${100*r.back/scale}%;--stake:${100*stake/scale}%"><i></i></div>
+        <span>${money(r.back/100)}</span><b class="${tone((r.back-stake)/100)}">${signed((r.back-stake)/100)}</b></div>`).join('')}
+      <div class="wk-foot">${none?'<strong>No version covered the stake</strong>':rows.slice(1).every(r=>r.back<stake)?'<strong>Only the original covered</strong>':''}
+        <span>${money(fullStake/100)} full acca · ${money((budget-fullStake)/100)} smaller folds${budget<stake?' · '+money((stake-budget)/100)+' unchanged':''}</span></div>
+    </section>`;
+  }
+
   function card(p,an) {
     const key=an.weeks[0].id+p.who, single=an.isSingle, net=p.returned-p.staked;
     const priced=p.staked>0;
+    const state=single?weeklyReplay(an.weeks[0].players[p.who],percentages.get(key)):null;
+    const chart=state?weekChart(state,key,p):'';
     const hit=p.won+p.lost ? Math.round(p.won*100/(p.won+p.lost)) : null;
     const total=p.legs.length || 1;
     const bands=[['win',p.won],['lose',p.lost],['push',p.push],['wait',p.open]];
@@ -90,7 +162,7 @@ function createDebrief({perspective,esc,gbp,logoImg,legShort,redraw}) {
       const arc=count?`<circle class="arc-${status}" cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${Math.max(.15,len-(len===100?0:.8))} 100" stroke-dashoffset="${-offset}"/>`:'';
       offset+=len;return arc;
     }).join('');
-    const netLabel=p.open?'Net so far':'Net';
+    const netLabel=p.open?'Banked less stake':single?'Week net':'Net';
     const focus=selected.get(key), detail=single?p.legs[focus]:null;
     const strip=single ? `<div class="reel-teams">${p.legs.map((x,i)=>{
       const state=x.settled||'open', name=legShort(x.leg)+' · '+({win:'Won',lose:'Lost',level:'Push',open:'Open'})[state];
@@ -103,8 +175,10 @@ function createDebrief({perspective,esc,gbp,logoImg,legShort,redraw}) {
         <div class="reel-net"><small>${netLabel}${p.unloggedWeeks.length?' · part':''}</small><strong class="${tone(net)}">${priced?signed(net):'—'}</strong></div>
       </div>
       <div class="reel-values"><span>Staked <b>${priced?money(p.staked):'—'}</b></span><span>Back <b>${priced?money(p.returned):'—'}</b></span><span>ROI <b class="${tone(net)}">${priced?(net>0?'+':'')+Math.round(net/p.staked*100)+'%':'—'}</b></span></div>
-      ${strip}${perspective.panel(p.who)}</div>
-      ${single?replay(an.weeks[0].players[p.who],key,p):history(an,p)}
+      ${state?cover(state):''}${strip}
+      ${perspective.lesson(p.who,single?'week':'season')}${perspective.panel(p.who)}</div>
+      ${chart}
+      ${single?(chart?`<details class="wk-slip" data-keep="slip-${key}"><summary data-name="${esc(p.name)}">Individual slip replay</summary>${replay(an.weeks[0].players[p.who],key,p)}</details>`:replay(an.weeks[0].players[p.who],key,p)):history(an,p)}
     </article>`;
   }
   function history(an,p){
@@ -148,10 +222,11 @@ function createDebrief({perspective,esc,gbp,logoImg,legShort,redraw}) {
     perspective.prepare(an.seasonCtx.weeks,an.weeks[0]);
     return `<div class="reel-duo">${card(an.stu,an)}${card(an.bruce,an)}</div>
       ${an.isSingle?`<div class="reel-caption"><span><i></i> Stake marker · Estimated returns</span><details data-keep="method"><summary>How splits work</summary>
-        Each replay uses the selected slip’s stake and original pick order. Groups split it equally. The 50 / 50 row puts half on the full acca and half on doubles. Fold rows cover every combination, one pick per game. Spare pennies go to the first lines. Pushes pay at 1.00. Only completed lines count. Replays exclude boosts and bookmaker minimums. Some prices and fold sizes are inferred.</details></div>`:''}`;
+        Week replay pools accas with the same selections as the longest acca. The chosen share stays on the full acca. Each alternative spreads the rest over all smaller folds of that size. Other slips stay unchanged. The marker shows total stake. The individual replay changes one slip only. Groups split it equally. The 50 / 50 row puts half on the full acca and half on doubles. Fold rows cover every combination, one pick per game. Spare pennies go to the first lines. Pushes pay at 1.00. Only completed lines count. Replays exclude boosts and bookmaker minimums. Some prices and fold sizes are inferred.</details></div>`:''}`;
   }
   function bind(root) {
     perspective.bind(root);
+    for (const el of root.querySelectorAll('[data-week-share]')) el.onchange=()=>{percentages.set(el.dataset.weekShare,Number(el.value)); redraw()};
     for (const el of root.querySelectorAll('[data-review-leg]')) el.onclick=()=>{
       const key=el.dataset.reviewLeg, i=Number(el.dataset.index);
       if (selected.get(key)===i) selected.delete(key); else selected.set(key,i);

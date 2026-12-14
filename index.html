@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261214-2154">
+<meta name="st-build" content="20261214-2213">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2616,11 +2616,12 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 </style>
 <link data-board rel="stylesheet" href="sports.css?v=4">
 <link data-board rel="stylesheet" href="reactions.css?v=8">
-<link data-board rel="stylesheet" href="review.css?v=2">
+<link data-board rel="stylesheet" href="review.css?v=3">
 <script src="tickets.js?v=6"></script>
-<script src="perspective.js?v=1"></script>
-<script src="debrief.js?v=2"></script>
-<script src="scout.js?v=2"></script>
+<script src="perspective.js?v=2"></script>
+<script src="debrief.js?v=3"></script>
+<script src="heat.js?v=1"></script>
+<script src="scout.js?v=3"></script>
 </head>
 <body class="ss-ticket nfl">
 <header class="ss-mast"><div class="ss-inner">
@@ -6150,7 +6151,8 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         ? renderScoutView()
         : liveBodyHtml;
 
-    const savedScroll=['#fixture-list','.sc-watch-list','#bias-list','#draft-list','.review .rv-switch'].flatMap(selector=>{
+    const editingBudget=document.activeElement?.id==='heat-budget'?document.activeElement.value:null;
+    const savedScroll=['#sc-stack','#fixture-list','.sc-watch-list','#bias-list','#draft-list','.review .rv-switch'].flatMap(selector=>{
       const el=document.querySelector(selector);
       return el ? [[selector,el.scrollLeft,el.scrollTop]] : [];
     });
@@ -6191,9 +6193,15 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     document.querySelectorAll('[data-g]').forEach(el => el.onclick = () => openGamePopup(m, el.dataset.g));
     document.querySelectorAll('[data-preflt]').forEach(el => el.onclick = () => { preFilter = el.dataset.preflt; render(activeGames); });
     bindViewEvents(m);
+    const budgetField=document.getElementById('heat-budget');
+    if(editingBudget!=null && budgetField){
+      budgetField.value=editingBudget;
+      budgetField.focus({preventScroll:true});
+      budgetField.dispatchEvent(new Event('input'));
+    }
     for (const [selector,left,top] of savedScroll) {
       const element=document.querySelector(selector);
-      if (element) {element.scrollLeft=left;if(selector==='#draft-list')element.scrollTop=top}
+      if (element) {element.scrollLeft=left;if(selector==='#draft-list'||selector==='#sc-stack')element.scrollTop=top}
     }
 
     // Seamlessly refresh any currently open Game or Brother popup when 30s poll ticks!

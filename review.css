@@ -407,3 +407,131 @@ body.reviewing .rx-resume{display:none}
 .rv .bias-note .bias-info{padding:3px 0;border:0;line-height:1.6}
 .rv .bias-note .bias-info summary{font-size:11px;list-style:inside disclosure-closed;color:var(--txt)}
 .rv .bias-note .bias-info[open] summary{list-style:inside disclosure-open}
+
+/* Week totals and same-budget comparisons */
+.wk-cover,.review .wk-lesson{margin:0 21px 13px}
+.wk-title,.wk-lesson summary,.wk-pinned,.wk-share button{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.wk-cover{font-size:12px}
+.wk-cover .wk-title span{color:var(--mut);text-align:right}
+.wk-meter{position:relative;height:8px;border-radius:8px;background:var(--bd);margin:7px 0}
+.wk-meter i{display:block;width:var(--fill);height:100%;border-radius:inherit;background:var(--who)}
+.wk-meter.paid i{background:var(--win)}
+.wk-meter::after{content:'';position:absolute;left:clamp(1px,var(--stake),calc(100% - 1px));top:-3px;bottom:-3px;transform:translateX(-50%);width:2px;background:var(--txt);border-radius:3px;box-shadow:0 0 2px var(--bg)}
+.wk-lesson{border-radius:8px;background:var(--card2);font-size:12px;overflow:hidden}
+.wk-lesson summary{padding:9px 11px;list-style:none;flex-wrap:wrap;gap:3px 10px}
+.wk-lesson summary::-webkit-details-marker{display:none}
+.wk-owner{font-size:10px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.wk-trail{font-size:11px;color:var(--mut);margin-left:auto}
+.wk-explain{font-size:11px;color:var(--mut);font-weight:550}
+.wk-lesson .wk-explain{padding:0 11px 10px}
+.week-replay{padding:15px 20px 12px;border-top:var(--rule);background:color-mix(in srgb,var(--bg) 22%,var(--card))}
+.week-replay .wk-title{margin-bottom:10px}
+.week-replay .wk-title h3{font-size:21px}
+.week-replay .wk-title select{padding:7px 8px;font-size:11px}
+.wk-row{display:grid;align-items:center;gap:12px;grid-template-columns:1fr minmax(0,1.4fr) .95fr 1fr;min-height:36px}
+.wk-row:nth-child(2){min-height:23px;align-items:start}
+.wk-row+.wk-row{border-top:var(--rule)}
+.wk-row>:nth-child(n+3){text-align:right}
+.wk-row>:first-child,.wk-row>:nth-child(n+3){overflow-wrap:anywhere}
+.wk-row.actual{color:var(--who);font-weight:800}
+.wk-foot{border-radius:7px;background:var(--card2);margin-top:7px;padding:9px;display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;color:var(--mut);font-size:11px}
+.wk-foot strong{color:var(--txt)}
+.wk-slip{border-top:var(--rule);background:var(--card)}
+.wk-slip>summary{padding:12px 20px;color:var(--mut);font-size:12px}
+.wk-slip>summary:hover{color:var(--txt)}
+.sc-panel .wk-lesson{padding:0;border-top:0;margin-bottom:4px}
+.sc-panel .wk-lesson summary{padding:7px 10px}
+.wk-coach:not(:empty){margin-bottom:12px}
+.rv .sc-market button.sc-price{flex-wrap:wrap;gap:4px 8px}
+.sc-market .wk-price{flex:1 0 100%;color:var(--mut);text-align:left;font-weight:600;font-size:10px}
+.sc-market .wk-price.harder{color:var(--warn)}
+.wk-pins{border-top:var(--rule);margin-top:12px;padding-top:10px;line-height:1.4}
+.wk-pins .wk-title{flex-wrap:wrap;margin-bottom:6px}
+.rv #pin-slip{font-size:11px;padding:5px 9px}
+.sc-stack .wk-pinned details{margin:0;flex:1;padding:5px 0;border:none;font-size:11px;color:var(--mut)}
+.wk-pinned details summary{color:var(--txt)}
+.wk-pinned button{font-size:11px;color:var(--mut)}
+.wk-pinned button:hover{color:var(--lose)}
+.wk-share{padding:7px 10px;margin-top:5px;border-radius:8px;background:var(--bg)}
+.wk-share button{width:100%;font-size:11px;padding:5px 0;gap:6px;text-align:left}
+.wk-share span{color:var(--warn);text-align:right}
+.wk-share button:hover{color:var(--accent)}
+@media(max-width:1130px){
+ .wk-cover,.review .wk-lesson{margin-inline:13px}
+ .week-replay{padding-inline:13px}
+ .wk-row{font-size:12px;gap:7px}
+}
+@media(max-width:905px){
+ .week-replay,.wk-slip{border:var(--rule);border-left:3px solid var(--who);border-radius:13px;background:var(--card);overflow:hidden}
+ .wk-slip{order:1}
+ .wk-slip>summary:before{color:var(--who);content:attr(data-name) ' · '}
+ .wk-slip>summary{padding:11px}
+}
+@media(max-width:540px){
+ .wk-cover,.review .wk-lesson{margin:0 10px 9px}
+ .wk-cover,.wk-lesson,.sc-panel .wk-lesson summary{font-size:11px}
+ .wk-trail,.wk-owner{font-size:9px}
+ .wk-lesson summary,.sc-panel .wk-lesson summary{padding:7px 8px;gap:4px 7px}
+ .week-replay{padding:11px 10px}
+ .week-replay .wk-title{flex-wrap:wrap}
+ .week-replay .wk-title h3{font-size:18px}
+ .week-replay .wk-title select{font-size:10px;padding:6px}
+ .wk-row{grid-template-columns:1.15fr minmax(0,1fr) .96fr 1.08fr;gap:5px;font-size:11px;min-height:33px}
+ .wk-row small{font-size:8px;letter-spacing:.01em}
+ .wk-foot{font-size:10px}
+ .sc-market .wk-price{font-size:9px}
+}
+@media(max-width:365px){
+ .wk-row{font-size:10px;grid-template-columns:1fr .95fr 1fr 1.14fr}
+ .week-replay .wk-title h3{font-size:16px}
+ .wk-row small{letter-spacing:0}
+}
+
+/* Fixed-budget acca planner */
+.heat-config{margin:13px 0 10px}
+.heat-inputs,.heat-source{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.heat-inputs>*{min-width:0}
+.heat-money,.heat-step{display:flex;align-items:center;border-radius:9px;border:var(--rule);margin-top:5px;background:var(--bg);height:40px}
+.heat-money{font-size:17px;color:var(--mut);gap:4px;padding-left:12px}
+.heat-money:focus-within{border-color:var(--accent)}
+.heat-money input{background:none;padding:0;width:100%;min-width:0;color:var(--txt);font:800 18px/1 Inter,sans-serif;border:0;outline:none;appearance:textfield}
+.heat-money input:invalid{color:var(--lose)}
+.heat-money input::-webkit-inner-spin-button{appearance:none}
+.heat-step{justify-content:space-between;overflow:hidden}
+.heat-step output{font-size:18px;font-weight:800}
+.heat-step button{font-size:21px;background:var(--card2);width:31%;height:100%}
+.heat-step button:hover:not(:disabled){color:var(--accent)}
+.heat-config .sc-presets{grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 16px}
+.heat-config .sc-presets button{padding:6px 2px;font-size:11px}
+.heat-config .wk-title{font-size:11px}
+.heat-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 12px}
+.heat-scale button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:5px;padding:7px 0;font-size:10px;font-weight:750;border:var(--rule);border-radius:8px;background:var(--bg);white-space:nowrap;color:var(--mut)}
+.heat-scale button svg{color:var(--pepper)}
+.heat-scale button:is([aria-pressed=true],:hover){background:color-mix(in srgb,var(--pepper) 16%,var(--bg));border-color:var(--pepper);color:var(--txt)}
+.heat-scale button[aria-pressed=true]{box-shadow:inset 0 -3px var(--pepper)}
+.heat-source select{width:100%;font-size:11px;padding:7px}
+.heat-time,.heat-note{font-size:10px;color:var(--mut);margin-top:6px}
+.heat-config .sc-settings{margin-top:8px}
+.sc-stack #heat-build{background:var(--accent);color:var(--bg);font-size:12px}
+.heat-break,.heat-scenario{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.heat-break{font-size:11px;color:var(--mut);margin:7px 0 10px}
+.heat-break b{color:var(--txt);margin-left:3px}
+.heat-result{background:var(--bg);border-radius:10px;padding:12px 10px}
+.heat-bar{height:7px;border-radius:6px;background:linear-gradient(90deg,var(--pepper) var(--portion),var(--bru) var(--portion))}
+.heat-scenario{font-size:12px;padding-top:6px}
+.heat-scenario small{font-size:8px;letter-spacing:.03em;margin-left:3px}
+.heat-scenario b{font-variant-numeric:tabular-nums}
+.heat-result .heat-scenario:first-of-type b{font-size:15px}
+.heat-scenario + .heat-scenario{color:var(--mut);font-size:11px}
+.heat-note{border-top:var(--rule);margin-top:9px;padding-top:7px}
+.sc-stack .sc-empty{min-height:95px}
+.sc-stack .sc-empty-art{height:55px}
+.sc-stack .sc-empty-art i{height:41px;width:30px}
+.sc-stack .sc-slips{max-height:250px}
+@media(min-width:791px){
+ .sc-stack{max-height:calc(100dvh - 20px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bd-hi) transparent}
+}
+@media(max-width:1210px) and (min-width:1081px),(max-width:365px){
+ .heat-scale button{font-size:9px}
+ .heat-break{font-size:10px}
+}

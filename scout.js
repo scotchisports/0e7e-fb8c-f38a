@@ -11,13 +11,37 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   const status = ()=>week()+' · '+(s.error || (s.loading||s.enriching?'Updating ESPN':s.updated?'ESPN · '+time(s.updated)+' UK':'ESPN'));
   const btn = (id,label,disabled=false)=>`<button class="rv-btn" id="${id}" ${disabled?'disabled':''}>${label}</button>`;
   let slate=[], preview=null, undo=null, skip=false, mode='ml', marketTab='odds', railTop=0;
+  const planner=createHeatControls({gbp,esc,time});
+  let book='bet365',heat=1,num=12;
+  try{
+    const prefs=JSON.parse(localStorage.getItem('st_heat')||'{}');
+    if(prefs.book==='espn')book='espn';
+    if(Number.isInteger(prefs.heat) && SCOUT_HEAT[prefs.heat])heat=prefs.heat;
+    if(Number.isInteger(prefs.num)&&prefs.num>=2 && prefs.num<=16)num=prefs.num;
+  }catch{}
+  function remember(){
+    try{localStorage.setItem('st_heat',JSON.stringify({book,heat,num}))}catch{}
+  }
   const flagged = g=>g.qbs.length || !g.report;
   const pickFor = g=>s.slip.find(x=>x.gameId===g.id);
 
   function prepare(g){
     const home=g.home.ab, away=g.away.ab, title=marketName(g);
+    const info=perspective.bookInfo(g,isOpen(g));
+    const offer=info.books.find(([key])=>key.toLowerCase()==='bet365')?.[1];
+    const quoteTime=offer?info.match.at:null;
+    const use365=book==='bet365';
+    const modelBase=g;
+    if(use365){
+      const sp=offer?.spread,tot=offer?.total;
+      g={...g,provider:'bet365',awayDec:offer?.moneyline[0],homeDec:offer?.moneyline[1],
+        awaySpDec:offer?.spreadPrices?.[0],homeSpDec:offer?.spreadPrices?.[1],
+        overDec:offer?.totalPrices?.[0],underDec:offer?.totalPrices?.[1],
+        curAwaySp:sp,curHomeSp:sp!=null?-sp:null,curTot:tot,
+        totalDiff:tot!=null?g.modelTotal-tot:0};
+    }
     const make=(suffix,label,odds,mkt,valid=true)=>valid && odds>1 && Number.isFinite(odds)?
-      {id:g.id+':'+suffix,gameId:g.id,gameTitle:title,label,odds,mkt}:null;
+      {id:g.id+':'+suffix,gameId:g.id,gameTitle:title,label,odds,mkt,source:book,at:use365?quoteTime:s.updated}:null;
     const prices=[
       [make('aml',away+' ML',g.awayDec,'side'),make('hml',home+' ML',g.homeDec,'side')],
       [make('asp',away+' '+sign(g.curAwaySp),g.awaySpDec,'side',g.curAwaySp!=null),
@@ -28,9 +52,9 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const report=[away,home].every(ab=>Array.isArray(g.injuries?.[ab])) && g.reportTime && Date.now()-g.reportTime<86400000;
     const fpi=[g.fpiAway,g.fpiHome].every(x=>Number.isFinite(x)&&x>=0&&x<=100) && g.fpiAway+g.fpiHome>0;
     const numbers=!!((g.tsA.totalPointsPerGame||g.stA.gp) && (g.tsH.totalPointsPerGame||g.stH.gp));
-    const builders=g.curTot!=null && g.curAwaySp!=null && numbers && report ?
+    const builders=modelBase.curTot!=null && modelBase.curAwaySp!=null && numbers && report ?
       g.combos.filter(c=>!c.title.includes('null')).map(c=>({id:c.id,gameId:g.id,gameTitle:title,mkt:'bb',label:c.title,odds:c.odds,isEst:true})):[];
-    return {...g,prices,qbs,report,fpi,numbers,builders};
+    return {...g,prices,qbs,report,fpi,numbers,builders,quoteTime};
   }
 
   function sample(n) {
@@ -88,8 +112,10 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const ab=[g.away.ab,g.home.ab], percentages=[g.fpiAway,g.fpiHome];
     const stats=[['Points / game',g.stA.ppg,g.stH.ppg],['Allowed / game',g.stA.papg,g.stH.papg],['Passing yards',g.tsA.passingYardsPerGame,g.tsH.passingYardsPerGame],['Rushing yards',g.tsA.rushingYardsPerGame,g.tsH.rushingYardsPerGame],['Days rest',g.restAway,g.restHome]];
     const chosen=preview===null?pickFor(g):sample(preview).find(x=>x.gameId===g.id);
-    const option=leg=>leg?`<button class="sc-price" data-pick="${esc(leg.id)}" aria-pressed="${leg.id===chosen?.id}" ${isOpen(g) && preview===null?'':'disabled'}>
-      <span>${leg.id===chosen?.id?'✓ ':''}${esc(leg.label)}</span><b>${leg.isEst?'~':''}${format(leg.odds)}</b></button>`:'<span class="sc-no-odds">—</span>';
+    const info=perspective.bookInfo(g,isOpen(g));
+    const reflects=leg=>leg.id===chosen?.id && leg.label===chosen.label && leg.source===chosen.source;
+    const option=leg=>leg?`<button class="sc-price" data-pick="${esc(leg.id)}" aria-pressed="${reflects(leg)}" ${isOpen(g) && preview===null?'':'disabled'}>
+      <span>${reflects(leg)?'✓ ':''}${esc(leg.label)}</span><b>${leg.isEst?'~':''}${format(leg.odds)}</b>${isOpen(g)?perspective.priceHint(g,leg,info):''}</button>`:'<span class="sc-no-odds">—</span>';
     const rows=g.prices.map((pair,i)=>`<div class="sc-market">${option(pair[0])}<small>${['Winner','Spread','Total'][i]}</small>${option(pair[1])}</div>`).join('');
     const full=g.reportTime?time(g.reportTime)+' UK':'Pending';
     return `<article class="sc-focus sc-panel" id="sc-match">
@@ -100,15 +126,17 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
         <div><i style="flex:${g.fpiAway}"></i><i style="flex:${g.fpiHome}"></i></div>`:'<span>ESPN projection unavailable</span>'}</div>
       ${perspective.compare(g,isOpen(g))}
       <div class="sc-qbs">${ab.map(k=>`<div><small>${esc(k)} · QB report</small>${playerReport(g,k)}</div>`).join('')}</div>
+      <div class="wk-coach">${perspective.lesson('stu','next')}${perspective.lesson('bruce','next')}</div>
       <div class="sc-title sc-odds-head"><div class="rv-switch">${[['odds','Markets'],['combos','Builders'],['teams','Team stats']].map(([id,t])=>`<button data-market="${id}" aria-pressed="${marketTab===id}">${t}</button>`).join('')}</div>
       <small>${!isOpen(g)?'Closed':marketTab==='odds'?esc(g.provider||'ESPN'):marketTab==='combos'?'Model estimates':'Season'}</small></div>
+      ${marketTab==='odds' && book==='bet365' && isOpen(g) && !g.quoteTime?'<div class="sc-warn">No fresh bet365 quote. ESPN is available in the stacker.</div>':''}
       ${preview!==null && marketTab!=='teams'?'<div class="sc-warn">Preview · Use picks or cancel to edit</div>':''}
       ${marketTab==='odds'?rows:marketTab==='combos'?`<div class="sc-combos">${g.builders.map(option).join('')||'<div class="sc-empty">No builder data</div>'}</div>`:
         stats.map(([name,left,right])=>`<div class="sc-stat"><b>${left??'—'}</b>${name}<b>${right??'—'}</b></div>`).join('')}
       <div class="sc-match-meta">
         <span><small>Model total</small><b>${g.numbers?g.modelTotal:'—'}</b></span>
-        <span><small>O/U move</small><b>${g.openTot??'—'} → ${g.curTot??'—'}</b></span>
-        <span><small>${esc(ab[0])} spread</small><b>${g.openAwaySp!=null?sign(g.openAwaySp):'—'} → ${g.curAwaySp!=null?sign(g.curAwaySp):'—'}</b></span>
+        ${book==='bet365'?`<span><small>Total</small><b>${g.curTot??'—'}</b></span><span><small>bet365 · Covers</small><b>${g.quoteTime?time(g.quoteTime):'—'}</b></span>`:`<span><small>O/U move</small><b>${g.openTot??'—'} → ${g.curTot??'—'}</b></span>
+        <span><small>${esc(ab[0])} spread</small><b>${g.openAwaySp!=null?sign(g.openAwaySp):'—'} → ${g.curAwaySp!=null?sign(g.curAwaySp):'—'}</b></span>`}
       </div>
       <details data-keep="report-${esc(g.id)}"><summary>Players &amp; injuries <small>${esc(full)}</small></summary>
         <div class="sc-report">${ab.map(k=>`<div><h3>${esc(k)}</h3>${[['passingYards','Pass'],['rushingYards','Rush'],['receivingYards','Rec']].map(([cat,label])=>{
@@ -121,39 +149,93 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
 
   function totals(legs){
     const odds=legs.length && legs.every(x=>Number.isFinite(x.odds)&&x.odds>1) && new Set(legs.map(x=>x.gameId)).size===legs.length ? legs.reduce((p,x)=>p*x.odds,1):null;
-    return {odds,payout:odds?s.stake*odds:null};
+    return {odds};
   }
+  // Local comparisons are deliberately separate from the saved draft and live tickets.
+  const pinKey=()=>['st_scout_pins',s.season,s.stage,s.week].join('_');
+  const samePick=(a,b)=>a.gameId===b.gameId && a.label===b.label && a.mkt===b.mkt;
+  const duplicate=(pin,legs)=>pin.length===legs.length && legs.every(l=>pin.some(x=>samePick(x,l)));
+  function snapshots(){
+    try{
+      const pins=JSON.parse(localStorage.getItem(pinKey())||'[]');
+      return pins.filter(pin=>Array.isArray(pin) && pin.length && pin.every(x=>x && typeof x.label==='string' && typeof x.gameId==='string'));
+    }catch{return []}
+  }
+  function updatePins(index){
+    const pins=snapshots();
+    if(index!=null)pins.splice(index,1);
+    else if(s.slip.length && !pins.some(pin=>duplicate(pin,s.slip))){
+      pins.push(s.slip.map(({gameId,gameTitle,label,mkt})=>({gameId,gameTitle,label,mkt})));
+    }
+    try {localStorage.setItem(pinKey(),JSON.stringify(pins));redraw()}
+    catch{toast('Could not keep this comparison on this device','var(--warn)')}
+  }
+  function overlap(legs,draft){
+    const pins=snapshots();
+    const pinned=pins.some(pin=>duplicate(pin,legs));
+    const slips=pinned || !legs.length?pins:[...pins,legs];
+    const matches=new Map();
+    for(const slip of slips)for(const x of slip){
+      const group=matches.get(x.gameId)||[];
+      group.push(x);matches.set(x.gameId,group);
+    }
+    const shared=[...matches.values()].filter(group=>group.length>=2).map(group=>{
+      const count=Math.max(...group.map(a=>group.filter(b=>samePick(a,b)).length));
+      const first=group.find(a=>group.filter(b=>samePick(a,b)).length===count);
+      return `<button data-game="${esc(first.gameId)}"><b>${esc(count>1?first.label:first.gameTitle)}</b>
+        <span>${count>1?count+' slips · same pick':group.length+' slips · same game'}</span></button>`;
+    });
+    if(!pins.length && (!legs.length || draft))return '';
+    return `<section class="wk-pins">
+      <div class="wk-title"><small>Compare slips · This device</small>
+        ${draft?'':`<button id="pin-slip" class="rv-btn" ${pinned || !legs.length?'disabled':''}>${pinned?'Pinned ✓':'Pin slip +'}</button>`}</div>
+      ${!pins.length?'<div class="wk-explain">Pin this draft, then change picks to see overlap.</div>':''}
+      ${pins.map((pin,i)=>`<div class="wk-pinned"><details data-keep="pin-${esc(pinKey())}-${i}"><summary>Slip ${i+1} · ${pin.length} ${pin.length===1?'pick':'picks'}</summary>
+        ${pin.map(x=>`<div>${esc(x.gameTitle)} · ${esc(x.label)}</div>`).join('')}</details>
+        <button data-unpin="${i}" aria-label="Unpin slip ${i+1}">Remove</button></div>`).join('')}
+      ${slips.length>=2?`<div class="wk-share"><small>${shared.length?shared.length+' shared '+(shared.length===1?'game':'games'):'No shared games'} · ${slips.length} slips</small>${shared.join('')}</div>`:''}
+    </section>`;
+  }
+
   function stack(){
     const draft=preview!==null, legs=draft?sample(preview):s.slip, n=legs.length;
-    const {odds,payout}=totals(legs);
+    const {odds}=totals(legs);
     const known=legs.map(x=>slate.find(g=>g.id===x.gameId)).filter(Boolean);
     const warnings=known.filter(flagged).length;
     const isClosed=known.some(g=>!isOpen(g)) || known.length!==n;
     const label=draft?'Preview':'Acca stacker';
+    const savedMismatch=legs.some(leg=>{
+      if(leg.isEst)return false;
+      const quote=slate.find(g=>g.id===leg.gameId)?.prices.flat().find(x=>x?.id===leg.id);
+      return !quote || leg.source!==book || leg.odds!==quote.odds || leg.label!==quote.label;
+    });
+    const blocked=draft && n<preview?'short':isClosed || savedMismatch;
     return `<aside class="sc-panel sc-stack" id="sc-stack"><div class="sc-title"><h3>${label}</h3><strong>${n===1?'Single':n?n+'-fold':'0 picks'}</strong></div>
-      <div class="sc-presets">${[5,10,13].map(size=>`<button data-draft="${size}" aria-pressed="${preview===size}">${size}-fold</button>`).join('')}</div>
-      <div class="sc-title sc-settings"><select aria-label="Preview method" id="stack-method"><option value="ml" ${mode==='ml'?'selected':''}>ESPN win %</option><option value="tot" ${mode==='tot'?'selected':''}>Model totals</option></select>
-        <label><input type="checkbox" id="no-qb" ${skip?'checked':''}> Skip QB flags</label></div>
-      ${draft?`<div class="sc-draft"><span>${n<preview?n+' of '+preview+' available':n+' games'}</span>${btn('discard-preview','Cancel')}${btn('apply-preview',s.slip.length?'Replace picks':'Use picks',!n||isClosed)}</div>`:''}
+      ${planner.controls({budget:s.stake,heat,book,slate,num,preview,skip,mode})}
+      ${savedMismatch?'<div class="sc-warn">Saved picks differ from current quotes. Review prices before comparing returns.</div>':''}
+      <div id="heat-chart" data-blocked="${blocked}">${planner.chart(legs,s.stake,heat,blocked)}</div>
+      ${draft?`<div class="sc-draft"><span>${n<preview?n+' of '+preview+' available':n+' games'}</span>${btn('discard-preview','Cancel')}${btn('apply-preview',s.slip.length?'Replace picks':'Use picks',!n||isClosed||n!==preview)}</div>`:''}
       ${n?`<div class="sc-slips" id="draft-list">${legs.map(x=>{
         const game=slate.find(g=>g.id===x.gameId);
-        return `<div><button class="sc-jump" data-game="${esc(x.gameId)}"><span>${esc(x.gameTitle||'Game')} ${game&&flagged(game)?'<b class="amber">'+(game.qbs.length?'QB':'?')+'</b>':''}</span>
+        return `<div><button class="sc-jump" data-game="${esc(x.gameId)}"><span>${esc(x.gameTitle||'Game')} · ${x.isEst?'Model':x.source==='bet365'?'bet365':'ESPN'} ${game&&flagged(game)?'<b class="amber">'+(game.qbs.length?'QB':'?')+'</b>':''}</span>
           <strong>${esc(x.label)}</strong>${perspective.warning(x)}</button><b>${x.isEst?'~':''}${format(x.odds)}</b>${draft?'':`<button data-remove="${esc(x.id)}" aria-label="Remove ${esc(x.label)}">×</button>`}</div>`;
       }).join('')}</div>`:`<div class="sc-empty"><div class="sc-empty-art" aria-hidden="true"><i></i><i></i><i></i></div>${draft?'No eligible games':'Pick a market or preview a fold'}</div>`}
       ${warnings||isClosed||n&&!odds?`<div class="sc-warn">${[warnings?warnings+' QB flags or missing reports':'',isClosed?'Check closed fixtures':'',n&&!odds?'Check duplicate games or prices':''].filter(Boolean).join(' · ')}</div>`:''}
-      <div class="sc-payout"><span><small>Est. odds</small><b>${odds?format(odds)+'×':'—'}</b></span><span><small>Est. return</small><b>${payout?gbp(payout):'—'}</b></span></div>
-      <div class="sc-stakes">${[5,10,20,50].map(v=>`<button data-stake="${v}" aria-pressed="${s.stake===v}">£${v}</button>`).join('')}</div>
       ${draft?'':`<div class="sc-actions">${undo?btn('undo-stack','Undo'):''}${btn('clear-stack','Clear',!n)}${btn('copy-stack','Copy picks',!n)}</div>`}
-      <details data-keep="draft-info"><summary>How it works</summary>One pick per game. A new pick replaces the previous one for that game. Previews put games without reported QB flags first. Winner previews use the higher ESPN win chance. Totals rank the gap between the line and the average of the two attacks and opposing defences. No boosts. Builder prices are estimates. Drafts stay on this device.</details>
+      ${overlap(legs,draft)}
+      <details data-keep="draft-info"><summary>How the split works</summary>
+        Heat sets the full acca’s share of the budget. The rest is split over every double, with spare pennies going to the first pairs. All picks can lose. One miss assumes all other legs win. Estimates exclude boosts, payout caps and minimum stakes.
+        <br>Winner previews rank ESPN win chances. Totals use the model gap. Games without QB flags come first. bet365 snapshots via Covers update twice daily and may differ in the UK. Drafts stay on this device.</details>
     </aside>`;
   }
   function render(games){
     slate=games.map(prepare);
+    if(slate.length)num=Math.min(num,Math.max(2,slate.length));
     const opts=s.stage==='playoffs'?Object.entries(stages):Array.from({length:18},(_,i)=>[i+1,'Week '+(i+1)]);
     const controls=`<div class="rv-tools"><div class="rv-switch"><button data-stage="reg" aria-pressed="${s.stage==='reg'}">Regular season</button><button data-stage="playoffs" aria-pressed="${s.stage==='playoffs'}">Playoffs</button></div>
       <select id="scWeekSel" aria-label="Scout week">${opts.map(([v,label])=>`<option value="${v}" ${s.week===Number(v)?'selected':''}>${esc(label)}</option>`).join('')}</select>
       <span class="sc-meta">${s.error?'Saved · '+(s.updated?time(s.updated):'Offline'):slate.length+' games · UK'}</span>
-      ${btn('scRefreshBtn',s.loading||s.enriching?'Updating…':'↻ Refresh ESPN',s.loading||s.enriching)}
+      ${btn('scRefreshBtn',s.loading||s.enriching?'Updating…':'↻ Refresh data',s.loading||s.enriching)}
       ${slate.length?btn('to-stack','Stacker · '+s.slip.length):''}</div>`;
     if(!slate.length) return `<div class="rv scout">${controls}<div class="sc-empty sc-panel">${s.loading?'Loading ESPN…':esc(s.error||'No fixtures listed')}</div></div>`;
     const g=slate.find(x=>x.id===s.activeId)||slate[0];s.activeId=g.id;
@@ -180,10 +262,11 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     if(matchMedia('(max-width: 790px)').matches)document.getElementById('sc-match')?.scrollIntoView({block:'start'});
   }
   async function copy() {
-    const {payout}=totals(s.slip);
+    const chart=document.getElementById('heat-chart');
+    const plan=chart?.dataset.blocked==='false' && document.getElementById('heat-budget')?.validity.valid && heatPlan(s.slip,s.stake,SCOUT_HEAT[heat][1]);
     const text=['scotchisports · '+week()+' · '+s.slip.length+' picks',
-      ...s.slip.map(x=>[x.gameTitle,x.label,format(x.odds)+(x.isEst?' est.':'')].join(' · ')),
-      'Stake '+gbp(s.stake)+(payout?' · Est. return '+gbp(payout)+' (no boost)':'')].join('\n');
+      ...s.slip.map(x=>[x.gameTitle,x.label,format(x.odds),x.isEst?'Model':x.source==='bet365'?'bet365 via Covers':'ESPN'].join(' · ')),
+      'Budget '+gbp(s.stake)+(plan && !plan.tooSmall?' · Full '+gbp(plan.full/100)+' · Doubles '+gbp(plan.rest/100):' · Split unavailable')].join('\n');
     try {await navigator.clipboard.writeText(text);toast('Picks copied','var(--win)')}
     catch{toast('Clipboard unavailable','var(--warn)')}
   }
@@ -191,7 +274,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const on=(sel,fn,type='onclick')=>root.querySelectorAll(sel).forEach(el=>el[type]=()=>fn(el));
     on('[data-stage]',el=>{if(s.stage!==el.dataset.stage)setWeek(el.dataset.stage,el.dataset.stage==='playoffs'?1:firstWeek)});
     on('#scWeekSel',el=>setWeek(s.stage,Number(el.value)),'onchange');
-    on('#scRefreshBtn',refresh);
+    on('#scRefreshBtn',()=>{perspective.reload();refresh()});
     const rail=root.querySelector('#fixture-list');
     if(!rail)return;
     rail.scrollTop=railTop;rail.onscroll=()=>{if(rail.isConnected)railTop=rail.scrollTop};
@@ -210,23 +293,39 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       const game=slate.find(g=>g.id===s.activeId);
       const item=[...game.prices.flat(),...game.builders].find(x=>x?.id===el.dataset.pick);
       if (!item || !isOpen(game))return;
-      const added=!s.slip.some(x=>x.id===item.id);
+      const added=!s.slip.some(x=>x.id===item.id && x.label===item.label && x.source===item.source && x.odds===item.odds);
       const kept=s.slip.filter(x=>x.gameId!==game.id);
       if(added)kept.push(item);
       commit(kept);
       if(matchMedia('(max-width: 1080px)').matches)toast((added?'Added':'Removed')+' · '+kept.length+' picks','var(--win)');
     });
     on('#to-stack',()=>root.querySelector('#sc-stack')?.scrollIntoView());
-    on('[data-draft]',el=>{preview=Number(el.dataset.draft);redraw()});
+    const build=count=>{num=count;preview=count;remember();redraw()};
+    on('[data-draft]',el=>build(Number(el.dataset.draft)));
+    on('[data-step-legs]',el=>build(num+Number(el.dataset.stepLegs)));
+    on('#heat-build',()=>{if(root.querySelector('#heat-budget').reportValidity())build(num)});
+    on('[data-heat]',el=>{heat=Number(el.dataset.heat);remember();redraw()});
+    on('#heat-book',el=>{book=el.value;remember();redraw()},'onchange');
+    on('#heat-budget',el=>{
+      const valid=el.validity.valid && Number.isSafeInteger(Math.round(el.valueAsNumber*100));
+      const budget=valid?el.valueAsNumber:NaN;
+      if(valid){s.stake=budget;try{localStorage.setItem('st_scout_stake',String(budget))}catch{}}
+      el.setAttribute('aria-invalid',String(!valid));
+      const legs=preview===null?s.slip:sample(preview);
+      const state=root.querySelector('#heat-chart').dataset.blocked;
+      const blocked=state==='short'?state:state==='true';
+      root.querySelector('#heat-chart').innerHTML=planner.chart(legs,budget,heat,blocked);
+    },'oninput');
     on('#no-qb',el=>{skip=el.checked;redraw()},'onchange');
     on('#stack-method',el=>{mode=el.value;redraw()},'onchange');
     on('#discard-preview',()=>{preview=null;redraw()});
-    on('#apply-preview',()=>{const picks=sample(preview);if(picks.length)commit(picks)});
+    on('#apply-preview',()=>{const picks=sample(preview);if(picks.length===preview)commit(picks)});
     on('[data-remove]',el=>commit(s.slip.filter(x=>x.id!==el.dataset.remove)));
     on('#clear-stack',()=>commit([]));
     on('#undo-stack',()=>{if(undo){s.slip=undo;undo=null;save();redraw()}});
-    on('[data-stake]',el=>{s.stake=Number(el.dataset.stake);try{localStorage.setItem('st_scout_stake',String(s.stake))}catch{}redraw()});
     on('#copy-stack',copy);
+    on('#pin-slip',()=>updatePins());
+    on('[data-unpin]',el=>updatePins(Number(el.dataset.unpin)));
   }
   return {render,bind,status};
 }
