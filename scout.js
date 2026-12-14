@@ -1,5 +1,5 @@
 // Pre-game view. The preview is separate from the locally saved picks.
-function createScout({state:s,esc,gbp,logoImg,toast,stages,save,refresh,redraw,firstWeek}) {
+function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refresh,redraw,firstWeek}) {
   const logo = t=>logoImg(t,'sc-logo');
   const format = value=>Number.isFinite(value)?value.toFixed(2):'—';
   const sign = n=>n>0?'+'+n:String(n).replace('-','−');
@@ -98,6 +98,7 @@ function createScout({state:s,esc,gbp,logoImg,toast,stages,save,refresh,redraw,f
       <div class="sc-matchup">${team(g,'away')}<span>@</span>${team(g,'home')}</div>
       <div class="sc-prob">${g.fpi?`<b>${percentages[0].toFixed(1)}%</b><span>ESPN win probability</span><b>${percentages[1].toFixed(1)}%</b>
         <div><i style="flex:${g.fpiAway}"></i><i style="flex:${g.fpiHome}"></i></div>`:'<span>ESPN projection unavailable</span>'}</div>
+      ${perspective.compare(g,isOpen(g))}
       <div class="sc-qbs">${ab.map(k=>`<div><small>${esc(k)} · QB report</small>${playerReport(g,k)}</div>`).join('')}</div>
       <div class="sc-title sc-odds-head"><div class="rv-switch">${[['odds','Markets'],['combos','Builders'],['teams','Team stats']].map(([id,t])=>`<button data-market="${id}" aria-pressed="${marketTab===id}">${t}</button>`).join('')}</div>
       <small>${!isOpen(g)?'Closed':marketTab==='odds'?esc(g.provider||'ESPN'):marketTab==='combos'?'Model estimates':'Season'}</small></div>
@@ -137,7 +138,7 @@ function createScout({state:s,esc,gbp,logoImg,toast,stages,save,refresh,redraw,f
       ${n?`<div class="sc-slips" id="draft-list">${legs.map(x=>{
         const game=slate.find(g=>g.id===x.gameId);
         return `<div><button class="sc-jump" data-game="${esc(x.gameId)}"><span>${esc(x.gameTitle||'Game')} ${game&&flagged(game)?'<b class="amber">'+(game.qbs.length?'QB':'?')+'</b>':''}</span>
-          <strong>${esc(x.label)}</strong></button><b>${x.isEst?'~':''}${format(x.odds)}</b>${draft?'':`<button data-remove="${esc(x.id)}" aria-label="Remove ${esc(x.label)}">×</button>`}</div>`;
+          <strong>${esc(x.label)}</strong>${perspective.warning(x)}</button><b>${x.isEst?'~':''}${format(x.odds)}</b>${draft?'':`<button data-remove="${esc(x.id)}" aria-label="Remove ${esc(x.label)}">×</button>`}</div>`;
       }).join('')}</div>`:`<div class="sc-empty"><div class="sc-empty-art" aria-hidden="true"><i></i><i></i><i></i></div>${draft?'No eligible games':'Pick a market or preview a fold'}</div>`}
       ${warnings||isClosed||n&&!odds?`<div class="sc-warn">${[warnings?warnings+' QB flags or missing reports':'',isClosed?'Check closed fixtures':'',n&&!odds?'Check duplicate games or prices':''].filter(Boolean).join(' · ')}</div>`:''}
       <div class="sc-payout"><span><small>Est. odds</small><b>${odds?format(odds)+'×':'—'}</b></span><span><small>Est. return</small><b>${payout?gbp(payout):'—'}</b></span></div>
@@ -156,7 +157,7 @@ function createScout({state:s,esc,gbp,logoImg,toast,stages,save,refresh,redraw,f
       ${slate.length?btn('to-stack','Stacker · '+s.slip.length):''}</div>`;
     if(!slate.length) return `<div class="rv scout">${controls}<div class="sc-empty sc-panel">${s.loading?'Loading ESPN…':esc(s.error||'No fixtures listed')}</div></div>`;
     const g=slate.find(x=>x.id===s.activeId)||slate[0];s.activeId=g.id;
-    return `<div class="rv scout">${controls}${qbWatch()}<div class="sc-workspace">${rail()}${gameView(g)}${stack()}</div></div>`;
+    return `<div class="rv scout">${controls}${qbWatch()}${perspective.watch(slate,g.id)}<div class="sc-workspace">${rail()}${gameView(g)}${stack()}</div></div>`;
   }
   function commit(legs) {
     undo=s.slip;
@@ -194,7 +195,11 @@ function createScout({state:s,esc,gbp,logoImg,toast,stages,save,refresh,redraw,f
     const rail=root.querySelector('#fixture-list');
     if(!rail)return;
     rail.scrollTop=railTop;rail.onscroll=()=>{if(rail.isConnected)railTop=rail.scrollTop};
-    on('[data-game]',el=>focusGame(el.dataset.game,rail.contains(el)));
+    on('[data-game]',el=>{
+      focusGame(el.dataset.game,rail.contains(el));
+      const picks=root.querySelector('.bias-match');
+      if(picks && el.hasAttribute('data-bias-game'))picks.open=true;
+    });
     on('[data-filter-game]',el=>{s.filter=el.dataset.filterGame;railTop=0;redraw()});
     on('[data-step-game]',el=>{
       const i=slate.findIndex(g=>g.id===s.activeId);

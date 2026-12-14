@@ -292,3 +292,118 @@ body.reviewing .rx-resume{display:none}
  .review .rv-switch button{padding:7px 4px;font-size:10px}
  .reel-week{font-size:11px}
 }
+
+/* One set of team records for the recap and the pre-game board. */
+.bias-box{padding:12px 20px 15px;border-top:var(--rule)}
+.bias-heading,.bias-pair button,.bias-watch,.bias-watch button,.bias-sub,.bias-all>details>summary,.bias-match>summary,.bias-source,.bias-form{display:flex;align-items:center;gap:8px}
+.bias-heading{margin-bottom:9px}
+.rv .bias-heading h3,.bias-watch h3{font-size:19px;white-space:nowrap}
+.rv .bias-heading button,.bias-source span:last-child{margin-left:auto;font-size:12px;color:var(--accent);font-weight:800}
+.bias-logo{width:27px;height:25px;object-fit:contain}
+.bias-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rv .bias-pair button,.rv .bias-watch button{padding:5px 10px;border:var(--rule);background:var(--bg);border-radius:8px;white-space:nowrap}
+.bias-pair button b{font-size:16px;margin-left:auto}
+.bias-pair button span{font-size:18px;color:var(--mut)}
+.bias-pair button[aria-expanded=true] span{transform:rotate(90deg)}
+.rv .bias-pair button:is(:hover,[aria-expanded=true]),.rv .bias-watch button:is(:hover,[aria-pressed=true]){border-color:var(--who,var(--accent));background:var(--card2)}
+.bias-all>summary{display:none}
+.bias-all>details{border-top:var(--rule)}
+.bias-all>details:first-of-type{margin-top:10px}
+.bias-all>details>summary{padding:7px 0;font-size:13px}
+.bias-all>details>summary::after{content:'+';color:var(--mut);font-size:15px}
+.bias-all>details[open]>summary::after{content:'−'}
+.bias-all>details>summary strong{min-width:36px}
+.bias-all>details>summary:hover{background:var(--card2)}
+.bias-run,.bias-form>span{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.bias-run{margin-left:auto}
+.bias-run i,.bias-form i{font:800 10px/19px Inter,sans-serif;background:color-mix(in srgb,currentColor 13%,transparent);width:18px;border-radius:4px;text-align:center}
+.bias-games,.market-table{background:var(--bg);border-radius:8px;padding:5px 10px;font-size:12px}
+.bias-games>div,.market-table>div{display:grid;grid-template-columns:.7fr 1.1fr 1.4fr 1fr .45fr;gap:4px;align-items:center;padding:6px 0}
+.bias-games>div+div,.market-table>div+div{border-top:var(--rule)}
+.bias-games>div>:last-child{text-align:right}
+.bias-games>div>:nth-child(4){text-align:center;color:var(--mut)}
+.bias-note{font:500 11px/1.5 Inter,sans-serif;color:var(--mut);padding:9px 0 4px}
+.bias-note a{color:var(--txt);text-decoration:underline;text-underline-offset:2px}
+.bias-form{flex-wrap:wrap;justify-content:space-between;gap:6px 9px;margin:8px 0;font:600 11px/1 Inter,sans-serif;color:var(--mut)}
+.bias-form i{width:16px;line-height:17px}
+.bias-watch{background:var(--card);border:var(--rule);padding:8px 17px;gap:20px;margin:-5px 0 14px;border-radius:12px}
+.bias-watch>div:first-child{flex:none}
+.bias-watch small{display:block;margin-top:4px}
+#bias-list{display:flex;gap:7px;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--bd-hi) transparent}
+.bias-watch button{font-size:12px;flex:none}
+.bias-watch b{font-size:14px}
+.bias-stu{color:var(--stu)}
+.bias-bruce{color:var(--bru)}
+.bias-watch button span,.bias-sub span{font-size:11px}
+.sc-slips .bias-warning{color:var(--lose);font-size:11px;margin-top:2px}
+.sc-panel .market-check{margin-top:7px;border:none;padding:0}
+.market-check summary,.bias-match>summary,.bias-all summary{list-style:none}
+.market-check summary::-webkit-details-marker,.bias-match>summary::-webkit-details-marker,.bias-all summary::-webkit-details-marker{display:none}
+.market-check .sc-prob i{background:repeating-linear-gradient(110deg,currentColor 0 4px,transparent 4px 6px);color:var(--stu);height:6px}
+.market-check .sc-prob i+i{color:var(--bru)}
+.bias-source{font-size:10px;color:var(--mut);margin:6px 0 8px;gap:4px;justify-content:space-between;flex-wrap:wrap}
+.bias-source strong{color:var(--txt)}
+.bias-source span:last-child{font-size:11px;margin:0}
+.market-table>div{grid-template-columns:1.7fr .65fr .65fr .9fr .7fr;text-align:right}
+.market-table>div:first-child{color:var(--mut);font-size:10px;text-transform:uppercase}
+.market-table>div>span:first-child{text-align:left;overflow-wrap:anywhere}
+.market-table>div:not(:first-child) b:first-of-type{color:var(--stu)}
+.market-table>div:not(:first-child) b:last-of-type{color:var(--bru)}
+.bias-forms{display:flex;gap:4px;flex-direction:column}
+.bias-forms .bias-form{margin:4px 0}
+.sc-panel .bias-match{padding:9px 0 0}
+.bias-match>summary{flex-wrap:wrap;justify-content:space-between;gap:6px}
+.bias-match>summary>span{display:flex;gap:6px;flex-wrap:wrap}
+.bias-match>summary>span>span{color:var(--mut);font-size:11px}
+.bias-sub{margin:10px 0 4px}
+.sc-focus .sc-qbs{margin:12px 0}
+@media(max-width:1100px){
+ .bias-box{padding:11px 13px}
+ .bias-watch{padding:8px 10px;gap:12px}
+ .bias-source{font-size:9px}
+}
+@media(max-width:790px){
+ .bias-watch{gap:8px}
+ .bias-watch h3{font-size:17px}
+ .bias-watch small{font-size:8px;max-width:85px;line-height:1.4}
+ .rv .bias-watch button{padding:4px 7px;gap:5px}
+ .bias-watch button span{font-size:10px}
+}
+@media(max-width:480px){
+ .bias-box{padding:9px 10px}
+ .bias-heading{margin-bottom:6px}
+ .bias-heading small,.bias-games small{font-size:8px;letter-spacing:.03em}
+ .rv .bias-heading h3{font-size:17px}
+ .rv .bias-heading button{font-size:11px}
+ .bias-logo{width:21px;height:21px}
+ .rv .bias-pair button{padding:4px 7px;gap:5px;font-size:12px}
+ .bias-pair button b{font-size:14px}
+ .bias-games,.market-table{font-size:10px;padding:4px 6px}
+ .bias-games>div{grid-template-columns:.55fr 1.25fr 1.45fr .9fr .4fr;gap:2px}
+ .bias-form small{width:100%}
+ .bias-run i{font-size:9px;width:14px}
+ .bias-run{gap:2px}
+ .bias-match>summary>small{width:100%}
+ .bias-source strong{order:3;text-align:center;width:100%}
+ .bias-source span:last-child{font-size:10px}
+}
+.rv .bias-heading select{padding:4px 6px;font-size:11px}
+.bias-frequency{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);gap:5px;margin:6px 0 9px}
+.bias-frequency b{color:var(--txt)}
+.bias-all.solo>details>summary{display:none}
+.bias-all.solo>details{border:0;margin-top:9px}
+.bias-all.solo .bias-note{padding-top:3px}
+@media(max-width:510px){
+ .rv .bias-heading select{font-size:10px;padding:4px 2px}
+ .bias-heading{gap:6px}
+ .bias-frequency{font-size:10px}
+}
+@media(max-width:365px){
+ .bias-heading h3{font-size:15px}
+ .bias-heading small span{display:none}
+ .bias-heading{gap:4px}
+}
+
+.rv .bias-note .bias-info{padding:3px 0;border:0;line-height:1.6}
+.rv .bias-note .bias-info summary{font-size:11px;list-style:inside disclosure-closed;color:var(--txt)}
+.rv .bias-note .bias-info[open] summary{list-style:inside disclosure-open}

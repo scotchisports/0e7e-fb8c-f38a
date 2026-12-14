@@ -73,7 +73,7 @@ function replayAcca(player, row, custom) {
   return {rows,original,pennies,n};
 }
 
-function createDebrief({esc,gbp,logoImg,legShort,redraw}) {
+function createDebrief({perspective,esc,gbp,logoImg,legShort,redraw}) {
   const choices=new Map(), folds=new Map(), selected=new Map();
   const money=n=>gbp(Math.abs(n));
   const signed=n=>(n<-.004?'−':n>.004?'+':'')+money(n);
@@ -103,7 +103,7 @@ function createDebrief({esc,gbp,logoImg,legShort,redraw}) {
         <div class="reel-net"><small>${netLabel}${p.unloggedWeeks.length?' · part':''}</small><strong class="${tone(net)}">${priced?signed(net):'—'}</strong></div>
       </div>
       <div class="reel-values"><span>Staked <b>${priced?money(p.staked):'—'}</b></span><span>Back <b>${priced?money(p.returned):'—'}</b></span><span>ROI <b class="${tone(net)}">${priced?(net>0?'+':'')+Math.round(net/p.staked*100)+'%':'—'}</b></span></div>
-      ${strip}</div>
+      ${strip}${perspective.panel(p.who)}</div>
       ${single?replay(an.weeks[0].players[p.who],key,p):history(an,p)}
     </article>`;
   }
@@ -145,11 +145,13 @@ function createDebrief({esc,gbp,logoImg,legShort,redraw}) {
     </section>`;
   }
   function render(an) {
+    perspective.prepare(an.seasonCtx.weeks,an.weeks[0]);
     return `<div class="reel-duo">${card(an.stu,an)}${card(an.bruce,an)}</div>
       ${an.isSingle?`<div class="reel-caption"><span><i></i> Stake marker · Estimated returns</span><details data-keep="method"><summary>How splits work</summary>
         Each replay uses the selected slip’s stake and original pick order. Groups split it equally. The 50 / 50 row puts half on the full acca and half on doubles. Fold rows cover every combination, one pick per game. Spare pennies go to the first lines. Pushes pay at 1.00. Only completed lines count. Replays exclude boosts and bookmaker minimums. Some prices and fold sizes are inferred.</details></div>`:''}`;
   }
   function bind(root) {
+    perspective.bind(root);
     for (const el of root.querySelectorAll('[data-review-leg]')) el.onclick=()=>{
       const key=el.dataset.reviewLeg, i=Number(el.dataset.index);
       if (selected.get(key)===i) selected.delete(key); else selected.set(key,i);

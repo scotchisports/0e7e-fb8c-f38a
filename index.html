@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261214-1833">
+<meta name="st-build" content="20261214-2154">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2616,10 +2616,11 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 </style>
 <link data-board rel="stylesheet" href="sports.css?v=4">
 <link data-board rel="stylesheet" href="reactions.css?v=8">
-<link data-board rel="stylesheet" href="review.css?v=1">
+<link data-board rel="stylesheet" href="review.css?v=2">
 <script src="tickets.js?v=6"></script>
-<script src="debrief.js?v=1"></script>
-<script src="scout.js?v=1"></script>
+<script src="perspective.js?v=1"></script>
+<script src="debrief.js?v=2"></script>
+<script src="scout.js?v=2"></script>
 </head>
 <body class="ss-ticket nfl">
 <header class="ss-mast"><div class="ss-inner">
@@ -4160,7 +4161,9 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   }
   let activeView = previous?.view || initViewFromUrl();
   let debriefScope = 'current';
-  const review = createDebrief({esc,gbp,logoImg,legShort,redraw:()=>render(activeGames)});
+  const perspective = createPerspective({esc,logoImg,signal,season:Number(WEEK.season||2026),
+    redraw:()=>{if(activeView==='debrief'||activeView==='scout')render(activeGames)}});
+  const review = createDebrief({perspective,esc,gbp,logoImg,legShort,redraw:()=>render(activeGames)});
   let debriefFilter = 'losses';
   let debriefAutopsyOpen = false;
 
@@ -4423,7 +4426,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         '2.10+':     { w:0, l:0 }
       },
       bestHit: null, worstChalk: null, sickestBeat: null, earlyPayoutSaves: [],
-      teamStats: {}
+      teamStats: sideHistory(weeks,who)
     });
 
     const res = {
@@ -4456,10 +4459,6 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
             }
             acc.markets[mb][x.settled === 'win' ? 'w' : 'l']++;
             if (acc.bands[ob]) acc.bands[ob][x.settled === 'win' ? 'w' : 'l']++;
-
-            // Track team involvement
-            const ts = acc.teamStats[x.leg.team] || (acc.teamStats[x.leg.team] = { team: x.leg.team, w:0, l:0, legs:[] });
-            ts[x.settled === 'win' ? 'w' : 'l']++; ts.legs.push(x);
 
             if (x.settled === 'win' && x.leg.odds != null) {
               if (!acc.bestHit || x.leg.odds > acc.bestHit.leg.odds) acc.bestHit = x;
@@ -4527,14 +4526,11 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 
   function detectRecurringPatterns(allWeeks){
     const out = [];
-    const teamMap = { stu:{}, bruce:{} }, mktMap = { stu:{}, bruce:{} };
+    const teamMap = {stu:sideHistory(allWeeks,'stu'),bruce:sideHistory(allWeeks,'bruce')}, mktMap = { stu:{}, bruce:{} };
     for (const wk of allWeeks) {
       for (const who of ['stu', 'bruce']) {
         for (const x of wk.players[who].legItems) {
           if (x.settled !== 'win' && x.settled !== 'lose') continue;
-          const tm = x.leg.team;
-          const rec = teamMap[who][tm] || (teamMap[who][tm] = { team:tm, w:0, l:0, legs:[] });
-          rec[x.settled==='win'?'w':'l']++; rec.legs.push(x);
           const mb = marketBucket(x.leg);
           const mrec = mktMap[who][mb] || (mktMap[who][mb] = { mb, w:0, l:0 });
           mrec[x.settled==='win'?'w':'l']++;
@@ -5703,11 +5699,12 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   }
 
   const scoutView=createScout({
-    state:scoutState, esc,gbp,logoImg,toast:showToast,stages:PLAYOFF_LABELS,
+    perspective,state:scoutState, esc,gbp,logoImg,toast:showToast,stages:PLAYOFF_LABELS,
     save:saveLabSlip,refresh:()=>ensureScoutLoaded(true),redraw:()=>render(activeGames),
     firstWeek:defScoutWeek.week
   });
   function renderScoutView(){
+    perspective.prepare(getAllWeeks(lastModel),scoutState,true);
     return scoutView.render(enrichScoutSlate(scoutState.games,scoutState.standings||{}));
   }
 
@@ -6153,7 +6150,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         ? renderScoutView()
         : liveBodyHtml;
 
-    const savedScroll=['#fixture-list','.sc-watch-list','#draft-list','.review .rv-switch'].flatMap(selector=>{
+    const savedScroll=['#fixture-list','.sc-watch-list','#bias-list','#draft-list','.review .rv-switch'].flatMap(selector=>{
       const el=document.querySelector(selector);
       return el ? [[selector,el.scrollLeft,el.scrollTop]] : [];
     });
