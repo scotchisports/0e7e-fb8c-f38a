@@ -70,19 +70,21 @@ def quote(cell, market):
     if market == "moneyline":
         if not 0.95 < sum(1/p for p in prices) < 1.25:
             return None
-        return prices
+        return {"moneyline": prices}
     lines = []
-    for side in sides:
+    for i, side in enumerate(sides):
         text = side.get_text(" ", strip=True).replace("−", "-")
         match = re.match(r"^(?:[ouOU]\s*)?([+-]?\d+(?:\.\d+)?)\s", text)
+        if market == "total" and not text.lower().startswith("ou"[i]):
+            return None
         if not match:
             return None
         lines.append(float(match[1]))
     a, h = lines
     if market == "spread" and a == -h and abs(a) < 50:
-        return a
+        return {market: a, market+"Prices": prices}
     if market == "total" and 10 < a == h < 100:
-        return a
+        return {market: a, market+"Prices": prices}
 
 
 def markets(html, games, now):
@@ -114,7 +116,7 @@ def markets(html, games, now):
                 if value is None or not book or len(book) > 42:
                     continue
                 key = (game["day"], *teams)
-                result.setdefault(key, {}).setdefault(book, {})[market] = value
+                result.setdefault(key, {}).setdefault(book, {}).update(value)
     return result
 
 
