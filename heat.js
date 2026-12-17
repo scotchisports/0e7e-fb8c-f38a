@@ -1,9 +1,34 @@
-// The heat setting moves a fixed budget between the full acca and all doubles.
-// It never changes the picks, assigns a probability, or adds to the stake.
+// The heat setting picks how big a price the full acca chases and how the fixed
+// budget is split between the full acca and all doubles. Mild keeps the likeliest
+// leg in each game; hotter tiers swap in bigger prices until the acca reaches the aim.
+// Columns: name, % of budget on the full acca, colour, aimed acca odds (0 = no aim).
 const SCOUT_HEAT=[
-  ['Extra mild',10,'#6abd68'],['Mild',25,'#b8cc3a'],['Medium',50,'#ffaf35'],
-  ['Hot',75,'#ff713d'],['Extra hot',90,'#ee4055']
+  ['Mild',90,'#6abd68',0],['Medium',90,'#b8cc3a',300],['Hot',95,'#ffaf35',1000],
+  ['Extra hot',100,'#ff713d',3000],['Super extra hot',100,'#ee4055',10000]
 ];
+
+// Upgrade one game at a time, always taking the move that adds the most price
+// for the least lost chance, until the combined odds reach the aim.
+// games: [{base:{leg,p},options:[{leg,p}]}], one entry per game.
+function heatLegs(games,aim){
+  const picks=games.map(g=>({options:g.options,cur:g.base}));
+  let odds=picks.reduce((v,x)=>v*x.cur.leg.odds,1);
+  while(aim && odds<aim){
+    let best=null;
+    const need=Math.log(aim/odds);
+    for(const x of picks)for(const o of x.options){
+      if(!(o.leg.odds>x.cur.leg.odds) || !(o.p>0))continue;
+      const gain=Math.min(Math.log(o.leg.odds/x.cur.leg.odds),need);
+      const cost=Math.max(Math.log(x.cur.p/o.p),1e-6);
+      const score=gain/cost;
+      if(!best || score>best.score)best={x,o,score};
+    }
+    if(!best)break;
+    odds*=best.o.leg.odds/best.x.cur.leg.odds;
+    best.x.cur=best.o;
+  }
+  return picks.map(x=>x.cur.leg);
+}
 
 function heatPlan(legs,budget,percent){
   const cents=Math.round(budget*100),n=legs.length;
@@ -11,8 +36,8 @@ function heatPlan(legs,budget,percent){
      !n||legs.some(l=>!(l.odds>1)||!Number.isFinite(l.odds))||new Set(legs.map(l=>l.gameId)).size!==n)return null;
   const odds=legs.reduce((v,l)=>v*l.odds,1);
   const full=n<3?cents:Math.round(cents*percent/100),rest=cents-full;
-  const count=n<3?0:n*(n-1)/2;
-  if(!full || rest<count)return {tooSmall:true,count};
+  const count=n<3||percent>=100?0:n*(n-1)/2;
+  if(!full || count && rest<count)return {tooSmall:true,count};
   const unit=count?Math.floor(rest/count):0;
   const lost=Array(n).fill(0);
   let pairs=0,k=0;
@@ -26,6 +51,8 @@ function heatPlan(legs,budget,percent){
   return {cents,full,rest,odds,count,unit,extra:count?rest%count:0,all,
     low:pairs-Math.max(...lost),high:pairs-Math.min(...lost)};
 }
+
+const heatAim=i=>SCOUT_HEAT[i][3]?'Aim '+SCOUT_HEAT[i][3].toLocaleString('en-GB')+'x':'Favourites';
 
 function createHeatControls({gbp,esc,time}){
   const pepper=`<svg viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
@@ -44,9 +71,9 @@ function createHeatControls({gbp,esc,time}){
         <output id="heat-count">${num}</output><button aria-label="More legs" data-step-legs="1" ${num>=max?'disabled':''}>+</button>
       </div></div></div>
       <div class="sc-presets">${[5,10,12,13].map(size=>`<button data-draft="${size}" aria-pressed="${num===size}" ${size>max?'disabled':''}>${size}-fold</button>`).join('')}</div>
-      <div class="wk-title"><small>Acca heat</small><b style="color:${SCOUT_HEAT[heat][2]}">${SCOUT_HEAT[heat][1]}% on full acca</b></div>
+      <div class="wk-title"><small>Acca heat</small><b style="color:${SCOUT_HEAT[heat][2]}">${heatAim(heat)} · ${SCOUT_HEAT[heat][1]}% on acca</b></div>
       <div class="heat-scale" role="group" aria-label="Budget share on the full acca">
-        ${SCOUT_HEAT.map(([name,pct,colour],i)=>`<button style="--pepper:${colour}" data-heat="${i}" aria-label="${name}, ${pct}% on full acca" aria-pressed="${heat===i}">${pepper}${name}</button>`).join('')}
+        ${SCOUT_HEAT.map(([name,pct,colour],i)=>`<button style="--pepper:${colour}" data-heat="${i}" aria-label="${name}: ${heatAim(i)}, ${pct}% on full acca" aria-pressed="${heat===i}">${pepper}${name}</button>`).join('')}
       </div>
       <div class="heat-source"><select id="heat-book" aria-label="Odds source"><option value="bet365" ${book==='bet365'?'selected':''}>bet365</option><option value="espn" ${book==='espn'?'selected':''}>ESPN feed</option></select>
         <select aria-label="Preview method" id="stack-method"><option value="ml" ${mode==='ml'?'selected':''}>ESPN win %</option><option value="tot" ${mode==='tot'?'selected':''}>Model totals</option></select>
@@ -57,7 +84,7 @@ function createHeatControls({gbp,esc,time}){
     </div>`;
   }
   function chart(legs,budget,heat,closed){
-    const [,pct,colour]=SCOUT_HEAT[heat],n=legs.length;
+    const [,pct,colour,aim]=SCOUT_HEAT[heat],n=legs.length;
     if(!Number.isFinite(budget)||budget<=0)return '<div class="sc-warn">Enter a positive amount in pounds and pence.</div>';
     if(closed==='short')return '<div class="sc-warn">Too few eligible games. Reduce the leg count or check the filters.</div>';
     const p=heatPlan(legs,budget,pct);
@@ -70,10 +97,12 @@ function createHeatControls({gbp,esc,time}){
     const cash=c=>gbp(c/100);
     return `<div class="heat-result" style="--pepper:${colour}">
       <div class="heat-bar" style="--portion:${100*p.full/p.cents}%"></div>
-      <div class="heat-break"><span>${n===1?'Single':n+'-fold'} <b>${cash(p.full)}</b></span>${p.count?`<span>${p.count} doubles <b>${cash(p.rest)}</b></span>`:'<span>Heat starts at 3 legs</span>'}</div>
+      <div class="heat-break"><span>${n===1?'Single':n+'-fold'} <b>${cash(p.full)}</b></span>${p.count?`<span>${p.count} doubles <b>${cash(p.rest)}</b></span>`:`<span>${n<3?'Doubles start at 3 legs':'No doubles'}</span>`}</div>
+      <div class="heat-scenario"><span>Acca odds</span><b>${p.odds<100?p.odds.toFixed(1):Math.round(p.odds).toLocaleString('en-GB')}x</b></div>
+      ${aim && p.odds<aim*0.8?`<div class="sc-warn">Short of the ${aim.toLocaleString('en-GB')}x aim. Add legs or preview again.</div>`:''}
       <div class="heat-scenario"><span>All ${n} win <small>Est. back</small></span><b>${cash(p.all)}</b></div>
       <div class="heat-scenario"><span>One misses</span><b>${cash(p.low)}${p.low!==p.high?' – '+cash(p.high):''}</b></div>
-      <div class="heat-note">${p.high<p.cents?'One miss leaves a loss.':p.low<p.cents?'One miss can leave a loss.':'More misses can still lose the stake.'} Full stake at risk.</div>
+      <div class="heat-note">${!p.count?'One miss loses everything.':p.high<p.cents?'One miss leaves a loss.':p.low<p.cents?'One miss can leave a loss.':'More misses can still lose the stake.'} Full stake at risk.</div>
     </div>`;
   }
   return {controls,chart};
