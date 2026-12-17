@@ -14,6 +14,10 @@ from bs4 import BeautifulSoup
 
 GAMES = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 COVERS = "https://www.covers.com/sport/football/nfl/odds"
+PICKS = "https://www.covers.com/sport/football/nfl/matchup/{}/picks"
+# Player markets kept from each Covers game page, by its link slug.
+PROP_KINDS = {"passingyards": "pass", "passingtouchdowns": "ptd", "rushingyards": "rush",
+              "receivingyards": "rec", "receptionsmade": "recs", "scoreatouchdown": "td"}
 EAST = ZoneInfo("America/New_York")
 ALIASES = {"JAC": "JAX", "WAS": "WSH", "LA": "LAR"}
 
@@ -117,7 +121,56 @@ def markets(html, games, now):
                     continue
                 key = (game["day"], *teams)
                 result.setdefault(key, {}).setdefault(book, {}).update(value)
+            link = row.select_one('a[href*="/matchup/"]')
+            found = link and re.search(r"/matchup/(\d+)", link["href"])
+            if found:
+                result.setdefault((game["day"], *teams), {})["_matchup"] = found[1]
     return result
+
+
+def american_to_decimal(text):
+    n = number(text.replace("+", ""))
+    if n is None or abs(n) < 100:
+        return None
+    return round(1 + (n/100 if n > 0 else 100/abs(n)), 3)
+
+
+def props(html, away, home):
+    """Player props from a Covers game page: one side each, priced by every listed book."""
+    soup = BeautifulSoup(html, "html.parser")
+    found = {}
+    for card in soup.select(".game-projections-container"):
+        slug = card.select_one('a[data-linkcont^="odds_click-"]')
+        kind = slug and PROP_KINDS.get(slug["data-linkcont"].split("-")[1])
+        player = card.select_one("a.player-link")
+        text = " ".join(card.get_text(" ", strip=True).split())
+        matchup = re.search(r"\b([A-Z]{2,3}) @ ([A-Z]{2,3})\b", text)
+        if not kind or not player or not matchup or (team(matchup[1]), team(matchup[2])) != (away, home):
+            continue
+        logo = card.select_one('.card-info img[src*="/svg_logos/nfl/"]')
+        side_team = logo and re.search(r"/nfl/([a-z]+)\.svg", logo["src"])
+        pos = card.select_one(".player-position")
+        proj = re.search(r"(\d+(?:\.\d+)?)\s+(?:OVER|UNDER|TDs)\s+PROJECTION", text)
+        books = {}
+        for column in card.select(".compare-odds-column"):
+            logo_img, odds = column.select_one("img[alt]"), column.select_one("a.book-odds")
+            if not logo_img or not odds:
+                continue
+            book = logo_img["alt"].replace(" logo", "").strip()
+            quote = re.match(r"^(?:([ou])(\d+(?:\.\d+)?)\s+)?([+-]\d+)$", " ".join(odds.get_text(" ", strip=True).split()))
+            price = quote and american_to_decimal(quote[3])
+            if not price or not book or len(book) > 30:
+                continue
+            books[book] = [float(quote[2]) if quote[2] else None, price, quote[1] or "y"]
+        sides = {v[2] for v in books.values()}
+        if not books or len(sides) != 1 or (kind == "td") != (sides == {"y"}):
+            continue
+        name = " ".join(player.get_text(" ", strip=True).split())
+        found[(kind, name)] = {"k": kind, "p": name, "pos": (pos.get_text(strip=True).strip("()") if pos else ""),
+                               "t": team(side_team[1].upper()) if side_team else None, "s": sides.pop(),
+                               "proj": float(proj[1]) if proj else None,
+                               "b": {book: v[:2] for book, v in books.items()}}
+    return list(found.values())
 
 
 def build(previous, now):
@@ -141,18 +194,30 @@ def build(previous, now):
         print("Comparison unavailable:", error, file=sys.stderr)
         board = {}
     old = {(g["day"], g["away"], g["home"]): g for g in previous.get("games", [])}
-    matched = 0
+    matched = priced = 0
     for game in games:
         key = game["day"], game["away"], game["home"]
         if "score" in game:
             continue
-        books = {name: q for name, q in board.get(key, {}).items() if "moneyline" in q}
+        matchup = board.get(key, {}).get("_matchup")
+        found = []
+        if matchup:
+            try:
+                found = props(download(PICKS.format(matchup)), game["away"], game["home"])
+            except Exception as error:
+                print("Props unavailable:", key, error, file=sys.stderr)
+        if found:
+            priced += 1
+            game.update(propsAt=stamp, props=found)
+        elif old.get(key, {}).get("props"):
+            game.update(propsAt=old[key]["propsAt"], props=old[key]["props"])
+        books = {name: q for name, q in board.get(key, {}).items() if isinstance(q, dict) and "moneyline" in q}
         if books:
             matched += 1
             game.update(at=stamp, books=books)
         elif old.get(key, {}).get("books"):
             game.update(at=old[key]["at"], books=old[key]["books"])
-    print(season, len(games), "fixtures,", matched, "with fresh prices")
+    print(season, len(games), "fixtures,", matched, "with fresh prices,", priced, "with player props")
     return dict(season=season, statsAt=stats_at, games=games)
 
 

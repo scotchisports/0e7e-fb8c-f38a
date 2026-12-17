@@ -242,7 +242,9 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
     const lines=books.map(([,q])=>q.spread).filter(Number.isFinite).sort((a,b)=>a-b);
     const m=Math.floor(lines.length/2);
     const median=lines.length>=2?(lines[m]+lines[lines.length-1-m])/2:null;
-    return {match,books,pct,median,stale,teams};
+    // Player props come from the same snapshot; keep them for a day and a half.
+    const props=open && Array.isArray(match?.props) && Date.now()-Date.parse(match.propsAt)<36*3600000?match.props:[];
+    return {match,books,pct,median,stale,teams,props,propsAt:match?.propsAt};
   }
   function priceHint(g,leg,info) {
     if(!leg || leg.mkt!=='side')return '';

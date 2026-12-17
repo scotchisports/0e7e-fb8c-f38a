@@ -110,15 +110,73 @@ function marketChances(pred,legs,lines){
     ...pair('ov','un',fair('ov','un'),totalMove,NFL_TOTAL_SD,ok(lines.total)?normalCdf(totalMove/NFL_TOTAL_SD):null)
   };
 }
-function bestBet(pred,legs,lines,tier){
-  if(!pred)return null;
-  const chance=marketChances(pred,legs,lines);
+// extra: more candidates already priced, e.g. player props: [{leg,p}].
+function bestBet(pred,legs,lines,tier,extra=[]){
+  if(!pred && !extra.length)return null;
+  const chance=pred?marketChances(pred,legs,lines):{};
   const target=BET_HEAT_TARGET[tier]??BET_HEAT_TARGET[0];
-  const scored=legs.filter(Boolean).map(leg=>{
-    const p=chance[leg.id.split(':').pop()];
+  const game=legs.filter(Boolean).map(leg=>({leg,p:chance[leg.id.split(':').pop()]}));
+  const scored=[...game,...extra].map(({leg,p})=>{
     if(!Number.isFinite(p) || !(leg.odds>1))return null;
     const edge=p*leg.odds-1;
     return {leg,p,edge,score:edge-2*Math.abs(p-target)};
   }).filter(Boolean).sort((a,b)=>b.score-a.score);
   return scored[0]||null;
 }
+
+// Player props. Each prop is one side (over, under or "yes" to score) priced by
+// several books at their own lines. Our middle starts at the books' consensus line,
+// leans a quarter of the way to Covers' projection, then moves with our predicted team score,
+// and kickoff wind. Chances use simple spreads per market.
+const PROP_NAMES={pass:'pass yds',ptd:'pass TDs',rush:'rush yds',rec:'rec yds',recs:'catches',td:'anytime TD'};
+const PASS_KINDS=new Set(['pass','ptd','rec','recs']);
+function poissonAtLeast(k,lambda){
+  let term=Math.exp(-lambda),below=0;
+  for(let i=0;i<k;i++){below+=term;term*=lambda/(i+1)}
+  return Math.max(0,1-below);
+}
+const sameName=(short,full)=>{
+  const [a,...rest]=String(short).split(' '), last=rest.join(' ').toLowerCase();
+  const words=String(full).toLowerCase().split(' ');
+  return !!last && words.slice(1).join(' ')===last && words[0][0]===a[0].toLowerCase();
+};
+// ctx: {teamPts:{AB:[ours,market]}, wind, snow, injuries}
+function propChances(prop,ctx){
+  const status=(ctx.injuries?.[prop.t]||[]).find(i=>sameName(prop.p,i.name));
+  if(status && status.sev>=2)return {out:true,status};
+  const [ours,market]=ctx.teamPts?.[prop.t]||[];
+  const ratio=ours>0 && market>0?ours/market:1;
+  const wind=Math.max(0,(ctx.wind||0)-12);
+  // Prop lines go up after injury news and usually some weather news, so wind counts at
+  // half the game-total rate and missing teammates are left to the line itself.
+  let factor=PASS_KINDS.has(prop.k)?Math.max(0.85,1-0.006*wind)*(ctx.snow?0.95:1):prop.k==='rush'?1+0.003*wind:1;
+  factor*=prop.k==='rush'?Math.pow(ratio,0.3):prop.k==='td'||prop.k==='ptd'?ratio:Math.pow(ratio,0.5);
+  const notes=[];
+  if(wind>=3 && prop.k!=='td')notes.push(Math.round(ctx.wind)+' mph');
+  if(status?.sev===1)notes.push('Q');
+  const lines=Object.values(prop.b).map(([line])=>line).filter(Number.isFinite).sort((a,b)=>a-b);
+  const books=Object.entries(prop.b);
+  let chance;
+  if(prop.k==='td'){
+    // Market chance from the best-supported price, less a typical 10% margin.
+    const prices=books.map(([,[,d]])=>d).sort((a,b)=>a-b), mid=prices[Math.floor(prices.length/2)];
+    const fromMarket=-Math.log(1-Math.min(0.95,1/mid/1.1));
+    const lambda=(Number.isFinite(prop.proj)?0.75*fromMarket+0.25*prop.proj:fromMarket)*factor;
+    chance=()=>1-Math.exp(-lambda);
+  } else {
+    if(!lines.length)return null;
+    const consensus=lines[Math.floor(lines.length/2)];
+    const middle=(Number.isFinite(prop.proj)?0.75*consensus+0.25*prop.proj:consensus)*factor;
+    if(prop.k==='ptd')chance=line=>{const over=poissonAtLeast(Math.floor(line)+1,middle);return prop.s==='o'?over:1-over};
+    else {
+      const sd=prop.k==='pass'?60:prop.k==='rush'?Math.max(12,0.45*middle):prop.k==='rec'?Math.max(10,0.6*middle):Math.max(1.2,0.45*middle);
+      chance=line=>{const over=1-normalCdf((line-middle)/sd);return prop.s==='o'?over:1-over};
+    }
+  }
+  const offers=books.map(([book,[line,price]])=>{
+    const p=chance(line);
+    return {book,line,price,p,edge:p*price-1};
+  }).filter(o=>Number.isFinite(o.p)).sort((a,b)=>b.edge-a.edge);
+  return offers.length?{best:offers[0],offers,notes,status}:null;
+}
+const propLabel=(prop,line)=>`${prop.p.split(' ').slice(1).join(' ')} ${prop.k==='td'?'anytime TD':(prop.s==='o'?'O ':'U ')+line+' '+PROP_NAMES[prop.k]}`;

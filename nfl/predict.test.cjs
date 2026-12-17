@@ -53,3 +53,16 @@ test('news the line has already moved for is not counted twice',()=>{
   assert.ok(fresh.total<45 && fresh.total>45-7.2);
   assert.ok(fresh.margin>3);
 });
+test('props: best book wins on value, injured players drop out, wind trims passing',()=>{
+  const {propChances,propLabel}=vm.runInNewContext(read('predict.js')+';({propChances,propLabel})');
+  const prop={k:'pass',p:'B. Purdy',t:'SF',s:'o',proj:276.6,b:{bet365:[265.5,1.909],Betway:[256.5,1.833]}};
+  const calm=propChances(prop,{teamPts:{SF:[30,30]}});
+  assert.equal(calm.best.book,'Betway');
+  assert.ok(calm.best.p>calm.offers.find(o=>o.book==='bet365').p);
+  const windy=propChances(prop,{teamPts:{SF:[30,30]},wind:28});
+  assert.ok(windy.best.p<calm.best.p);
+  assert.equal(propChances(prop,{injuries:{SF:[{name:'Brock Purdy',status:'Out',sev:3}]}}).out,true);
+  assert.equal(propLabel(prop,256.5),'Purdy O 256.5 pass yds');
+  const td=propChances({k:'td',p:'C. McCaffrey',t:'SF',s:'y',proj:0.91,b:{bet365:[null,1.345],'William Hill':[null,1.323]}},{});
+  assert.ok(td.best.p>0.5 && td.best.p<0.8);
+});
