@@ -169,14 +169,18 @@ function propChances(prop,ctx){
     const middle=(Number.isFinite(prop.proj)?0.75*consensus+0.25*prop.proj:consensus)*factor;
     if(prop.k==='ptd')chance=line=>{const over=poissonAtLeast(Math.floor(line)+1,middle);return prop.s==='o'?over:1-over};
     else {
-      const sd=prop.k==='pass'?60:prop.k==='rush'?Math.max(12,0.45*middle):prop.k==='rec'?Math.max(10,0.6*middle):Math.max(1.2,0.45*middle);
+      const sd=prop.k==='pass'?60:prop.k==='rush'?Math.max(12,0.45*middle):prop.k==='rec'?Math.max(10,0.6*middle):Math.max(1.2,Math.sqrt(1.3*middle));
       chance=line=>{const over=1-normalCdf((line-middle)/sd);return prop.s==='o'?over:1-over};
     }
   }
+  // Questionable: overs and TDs lose some chance to limited snaps; unders are left alone.
+  const doubt=status?.sev===1 && prop.s!=='u'?0.9:1;
   const offers=books.map(([book,[line,price]])=>{
-    const p=chance(line);
+    const p=chance(line)*doubt;
     return {book,line,price,p,edge:p*price-1};
   }).filter(o=>Number.isFinite(o.p)).sort((a,b)=>b.edge-a.edge);
-  return offers.length?{best:offers[0],offers,notes,status}:null;
+  // bet365 is the book we bet with; the best price anywhere is shown alongside it.
+  const home=offers.find(o=>o.book==='bet365');
+  return offers.length?{best:offers[0],use:home||offers[0],offers,notes,status}:null;
 }
 const propLabel=(prop,line)=>`${prop.p.split(' ').slice(1).join(' ')} ${prop.k==='td'?'anytime TD':(prop.s==='o'?'O ':'U ')+line+' '+PROP_NAMES[prop.k]}`;

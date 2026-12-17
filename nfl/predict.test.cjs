@@ -66,3 +66,11 @@ test('props: best book wins on value, injured players drop out, wind trims passi
   const td=propChances({k:'td',p:'C. McCaffrey',t:'SF',s:'y',proj:0.91,b:{bet365:[null,1.345],'William Hill':[null,1.323]}},{});
   assert.ok(td.best.p>0.5 && td.best.p<0.8);
 });
+test('props bet at bet365 when it prices them, and keep the best price elsewhere',()=>{
+  const {propChances}=vm.runInNewContext(read('predict.js')+';({propChances})');
+  const r=propChances({k:'rush',p:'R. Stevenson',t:'NE',s:'o',proj:60,b:{bet365:[45.5,1.87],FanDuel:[43.5,1.88]}},{});
+  assert.equal(r.use.book,'bet365');
+  assert.equal(r.best.book,'FanDuel');
+  const none=propChances({k:'rush',p:'X. Y',t:'NE',s:'o',proj:60,b:{FanDuel:[43.5,1.88]}},{});
+  assert.equal(none.use.book,'FanDuel');
+});
