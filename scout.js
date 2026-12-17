@@ -13,6 +13,8 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   let slate=[], preview=null, undo=null, skip=false, mode='ml', marketTab='odds', railTop=0;
   const planner=createHeatControls({gbp,esc,time});
   const sky=createWeather({redraw});
+  let betHeat=0;
+  try{const v=Number(localStorage.getItem('st_bet_heat'));if(SCOUT_HEAT[v])betHeat=v}catch{}
   let book='bet365',heat=0,num=12;
   try{
     const prefs=JSON.parse(localStorage.getItem('st_heat')||'{}');
@@ -117,7 +119,26 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     return predictScore({away:g.away.ab,home:g.home.ab,
       homeSp:ok(g.curHomeSp)?g.curHomeSp:g.espnLine.homeSp,total:ok(g.curTot)?g.curTot:g.espnLine.tot,
       fpiHome:g.fpi?g.fpiHome:null,modelTotal:g.numbers?g.modelTotal:null,
-      weather:sky.get(g),injuries:g.injuries,leaders:g.leaders});
+      weather:sky.get(g),injuries:g.injuries,leaders:g.leaders,spMove:g.spMove,totMove:g.totMove});
+  }
+  function bestFor(g){
+    const ok=Number.isFinite;
+    return bestBet(predictFor(g),g.prices.flat(),{awaySp:g.curAwaySp,homeSp:g.curHomeSp,total:g.curTot},betHeat);
+  }
+  // Best bet for the chosen chilli: price, our chance, and value against the price.
+  function bestBlock(g){
+    const b=bestFor(g);
+    const scale=SCOUT_HEAT.map(([name,,colour],i)=>`<button style="--pepper:${colour}" data-bet-heat="${i}" aria-pressed="${betHeat===i}" aria-label="${name}" title="${name}">${planner.pepper}</button>`).join('');
+    if(!b)return `<div class="sc-best"><div class="sc-best-heat">${scale}</div><span class="muted">No prices yet</span></div>`;
+    const open=isOpen(g) && preview===null, mine=pickFor(g)?.id===b.leg.id;
+    return `<div class="sc-best" style="--pepper:${SCOUT_HEAT[betHeat][2]}">
+      <div class="sc-best-heat" role="group" aria-label="Best bet risk">${scale}</div>
+      <button class="sc-best-pick" data-pick="${esc(b.leg.id)}" ${open?'':'disabled'} aria-pressed="${mine}">
+        <small>Best bet · ${esc(SCOUT_HEAT[betHeat][0])}</small>
+        <strong>${mine?'✓ ':''}${esc(b.leg.label)}</strong>
+        <span><b>${format(b.leg.odds)}</b> odds</span><span><b>${Math.round(b.p*100)}%</b> chance</span>
+        <span class="${b.edge>=0?'positive':'negative'}"><b>${b.edge>=0?'+':'−'}${Math.abs(Math.round(b.edge*100))}%</b> value</span>
+      </button></div>`;
   }
   // The headline: predicted score, win chance, and any lean against the market.
   function prediction(g){
@@ -131,6 +152,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       <div class="sc-score"><span>${logo(g.away)}${esc(g.away.ab)}</span><b class="${p.awayPts>p.homePts?'win':''}">${p.awayPts}</b><i>–</i><b class="${p.homePts>p.awayPts?'win':''}">${p.homePts}</b><span>${esc(g.home.ab)}${logo(g.home)}</span></div>
       <div class="sc-facts"><span><b>${Math.round(win*100)}%</b> ${esc(fav)} win</span><span><b>${Math.abs(p.margin)}</b> margin</span><span><b>${p.total}</b> total</span></div>
       ${leans?`<div class="sc-chips center">${leans}</div>`:''}
+      ${bestBlock(g)}
       <div class="sc-chips center why">${p.chips.map(c=>`<span class="sc-chip ${c.tone}">${esc(c.text)}</span>`).join('')}</div>
     </div>`;
   }
@@ -196,7 +218,8 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const chosen=preview===null?pickFor(g):sample(preview).find(x=>x.gameId===g.id);
     const info=perspective.bookInfo(g,isOpen(g));
     const reflects=leg=>leg.id===chosen?.id && leg.label===chosen.label && leg.source===chosen.source;
-    const option=leg=>leg?`<button class="sc-price" data-pick="${esc(leg.id)}" aria-pressed="${reflects(leg)}" ${isOpen(g) && preview===null?'':'disabled'}>
+    const best=bestFor(g)?.leg.id;
+    const option=leg=>leg?`<button class="sc-price${leg.id===best?' best':''}" data-pick="${esc(leg.id)}" aria-pressed="${reflects(leg)}" ${isOpen(g) && preview===null?'':'disabled'}>
       <span>${reflects(leg)?'✓ ':''}${esc(leg.label)}</span><b>${leg.isEst?'~':''}${format(leg.odds)}</b>${isOpen(g)?perspective.priceHint(g,leg,info):''}</button>`:'<span class="sc-no-odds">—</span>';
     const rows=g.prices.map((pair,i)=>`<div class="sc-market">${option(pair[0])}<small>${['Winner','Spread','Total'][i]}</small>${option(pair[1])}</div>`).join('');
     const full=g.reportTime?time(g.reportTime)+' UK':'Pending';
@@ -390,6 +413,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     on('[data-step-legs]',el=>build(num+Number(el.dataset.stepLegs)));
     on('#heat-build',()=>{if(root.querySelector('#heat-budget').reportValidity())build(num)});
     on('[data-heat]',el=>{heat=Number(el.dataset.heat);remember();redraw()});
+    on('[data-bet-heat]',el=>{betHeat=Number(el.dataset.betHeat);try{localStorage.setItem('st_bet_heat',String(betHeat))}catch{};redraw()});
     on('#heat-book',el=>{book=el.value;remember();redraw()},'onchange');
     on('#heat-budget',el=>{
       const valid=el.validity.valid && Number.isSafeInteger(Math.round(el.valueAsNumber*100));

@@ -105,5 +105,5 @@ function createHeatControls({gbp,esc,time}){
       <div class="heat-note">${!p.count?'One miss loses everything.':p.high<p.cents?'One miss leaves a loss.':p.low<p.cents?'One miss can leave a loss.':'More misses can still lose the stake.'} Full stake at risk.</div>
     </div>`;
   }
-  return {controls,chart};
+  return {controls,chart,pepper};
 }

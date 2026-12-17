@@ -36,3 +36,20 @@ test('hotter heat upgrades legs until the acca reaches the aim',()=>{
   assert.ok(mild<100);
   assert.ok(hot>=10000);
 });
+test('best bet follows the chilli: mild picks the likely leg, hot the long shot',()=>{
+  const {bestBet}=vm.runInNewContext(read('predict.js')+';({bestBet})');
+  const pred=predictScore({away:'NE',home:'KC',homeSp:-7,total:45});
+  const legs=[['aml',4.2],['hml',1.25],['asp',1.91],['hsp',1.91],['ov',1.91],['un',1.91]].map(([id,odds])=>({id:'g:'+id,odds,label:id}));
+  const lines={awaySp:7,homeSp:-7,total:45};
+  assert.equal(bestBet(pred,legs,lines,0).leg.label,'hml');
+  assert.equal(bestBet(pred,legs,lines,4).leg.label,'aml');
+  assert.equal(bestBet(null,legs,lines,0),null);
+});
+test('news the line has already moved for is not counted twice',()=>{
+  const news={weather:{wind:24,rain:0,temp:40},injuries:{NE:[{name:'Drake Maye',status:'Out',sev:3}]},leaders:{NE:{passingYards:{name:'Drake Maye'}}}};
+  const priced=predictScore({...base,...news,totMove:-8,spMove:8});
+  assert.equal(priced.total,45);assert.equal(priced.margin,3);
+  const fresh=predictScore({...base,...news,totMove:-2,spMove:1});
+  assert.ok(fresh.total<45 && fresh.total>45-7.2);
+  assert.ok(fresh.margin>3);
+});
