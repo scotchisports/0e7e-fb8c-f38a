@@ -5,6 +5,7 @@
   const signal = window.sundaySession?.controller.signal;
   const audio = window.matchAudio;
   const voices = window.ticketVoice;
+  const roasts=!football && typeof createMatchRoasts==='function'?createMatchRoasts(voices):null;
   let nextShared='sco';
   function voiceFor(e,preview) {
     if(e.who==='stu')return 'sco';
@@ -33,6 +34,7 @@
       const teams = football ? [g.home,g.away] : g.teams;
       const legs = [row.stuLegs,row.bruLegs].map(items => items.map(x=>({
         state:board.state(x), label:board.pick(x), index:x.leg.idx, margin:x.cushion,
+        totalSide:x.leg.type==='total'?x.leg.side:null,
         position:board.position?.(x)
       })));
       games.set(row.key, {
@@ -45,7 +47,7 @@
     const players=people.map(who=>({
       name:model[who].name,
       bets:model[who].bets.map(b=>({
-        type:b.bet.type.replace(/\s*\(.+\)$/, ''), only:b.bet.only,
+        type:b.bet.type.replace(/\s*\(.+\)$/, ''), only:b.bet.only, folds:b.bet.folds,
         alive:b.aliveLines, paid:b.bankedLines, total:b.totalLines
       }))
     }));
@@ -110,7 +112,7 @@
         if (single) used.add(single.key);
         events.push({...single,score:single?.score || 'Ticket update',who:people[i],
           action:single?.action || (lost?'out':'in'),kind:lost?'loss':'win',bucket:lost?'dead':'won',
-          acca:true,detail:`${player.name}’s ${bet.type} ${lost?'is out':'is in'}`,priority:5});
+          acca:true,folds:bet.folds,detail:`${player.name}’s ${bet.type} ${lost?'is out':'is in'}`,priority:5});
       });
     });
     for (const {base,game,moves,deltas,old} of changes) {
@@ -151,7 +153,8 @@
           bucket==='both' ? 'Both picks hit' : bucket==='party' ? 'Both picks helped' :
           hurt>=0 ? names[hurt]+(down[hurt]?' now behind':' under pressure') :
           benefit>=0 ? names[benefit]+(up[benefit]?' now ahead':' gains ground') : 'Score update';
-        event={kind:split?'split':'score',bucket,who,detail,priority:split?4:bucket==='score'?1:2};
+        const changedSide=moves[people.indexOf(who)]?.find(l=>l.totalSide && l.shift);
+        event={totalSide:changedSide?.totalSide,kind:split?'split':'score',bucket,who,detail,priority:split?4:bucket==='score'?1:2};
       }
       if(event) events.push({...base,...event});
     }
@@ -209,18 +212,20 @@
 
   const groups={rival:'split',score:'score',won:'win',dead:'loss',hurt:'hurt',both:'both',party:'party',late:'late',up:'win'};
   const roster=Object.fromEntries(Object.keys(samples).map(key=>[key,show.roles.filter(r=>r.group===key).map(r=>r.id)]));
-  function compose(e, fixed=false, first=false, requested=0) {
+  function compose(e, fixed=false, first=false, requested=0, reserved) {
     const language=voiceFor(e,fixed);
     const voice=voices[language];
     const variant=e.late && e.team && e.bucket!=='late' && draw('late',[0,1,2])===0?'late':e.bucket;
     const bad=['rival','hurt','dead','both'].includes(e.bucket);
     const clean=bad?'cleanBad':['score','late'].includes(e.bucket)?'cleanScore':'cleanGood';
-    const bank=rude()?variant:clean;
+    const clip=rude() && audio.jokes && roasts?.choose(language,e,reserved?.[language]);
+    if(clip && reserved)reserved[language].add(clip.id);
+    const bank=clip?clip.bank:rude()?variant:clean;
     const role=e.who==='bruce'?'bro':e.who;
     const exact=first && role==='bro' && bank==='rival';
     const pick=(key,items,force)=>fixed ? items[0] : draw(key,items,force);
     const greeting=role+pick('hail'+role,[0,1,2],exact?0:undefined);
-    const id=pick('line'+language+bank,Object.keys(voice[bank]),exact?'0':undefined);
+    const id=clip?clip.id:pick('line'+language+bank,Object.keys(voice[bank]),exact?'0':undefined);
     const pack=football?'clubs':'nfl';
     const name=voice[pack][e.team]?.[0] || e.teamName || e.team;
     const finish=voice.calls[e.action][0];
@@ -234,7 +239,7 @@
     const featured={split:1,loss:100,party:49,score:50,win:99,both:32,hurt:20,late:62};
     const pose=requested || (fixed ? featured[group] : pick('show4'+group,roster[group],exact?1:undefined));
     const plan={
-      language,
+      language,roastId:clip?.id,
       intro:audio.jokes?[['calls',greeting]]:[],
       joke:audio.jokes?[[bank,id]]:[],call,custom,
       flight:pick('flight',[0,1,2,3]),finish:special[variant],pose,
@@ -769,6 +774,9 @@
         if(!preview)announcer.textContent=description;
         else frame.setAttribute('aria-label',description);
       } else {
+        if(phase==='joke' && e.plan.roastId && (!preview || sound) && label!=='Replay'){
+          roasts.heard(e.plan.language,e.plan.roastId);
+        }
         words(frame,e,phase,duration);
       }
     });
@@ -830,6 +838,7 @@
     panel.querySelector('#roastTog').setAttribute('aria-pressed',String(audio.jokes));
     note.textContent=mode==='off'?'Live reactions and audio are off. Previews still work.':
       !audio.jokes?'You’ll hear the play without the roast.':
+      rude() && roasts?'18+ · 400 roasts. Scotchi gets Scottish English, Boet gets Afrikaans.':
       'Shared calls alternate between Scottish English and Afrikaans.';
   }
   function settings(style){
@@ -947,7 +956,10 @@
     const scoreEvents=[];
     const changes=compare(previous,last,scoreEvents);
     if(mode==='off')return;
-    const events=changes.map(e=>compose(e));
+    // Reserve distinct lines for simultaneous scores, but only mark them as
+    // heard when their audio/caption cue is reached. Cancelled calls stay fresh.
+    const reserved={sco:new Set(),afr:new Set()};
+    const events=changes.map(e=>compose(e,false,false,0,reserved));
     if(!events.length){
       // An extra point or an unpicked game may have no spoken call.
       if(!running && scoreEvents.length)zoomGame(scoreEvents[0]);
