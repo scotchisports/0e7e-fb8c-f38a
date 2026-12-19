@@ -114,7 +114,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     if(w.indoor)return '<span class="sc-chip dome">Dome · no effect</span>';
     const chip=(text,warn)=>`<span class="sc-chip ${warn}">${esc(text)}</span>`;
     if(w.espn!=null && w.wind==null)return chip([w.espn,w.temp!=null?w.temp+'°F':''].filter(Boolean).join(' · ')||'Weather —',level);
-    return [chip(level==='bad'?'Weather risk':level==='watch'?'Weather watch':'Clear','head '+level),
+    return [chip(level==='bad'?'Weather risk':level==='watch'?'Weather watch':'No weather effect','head '+level),
       w.temp!=null?chip(w.temp+'°F',w.temp<=25?'watch':''):'',
       w.wind!=null?chip(Math.round(w.wind)+' mph wind'+(w.gust>=25?' · '+Math.round(w.gust)+' gusts':''),w.wind>=20||w.gust>=30?'bad':w.wind>=13?'watch':''):'',
       w.rain!=null?chip((w.snow?'Snow ':'Rain ')+w.rain+'%',w.snow||w.rain>=60?'bad':w.rain>=35?'watch':''):''].join('');
@@ -230,7 +230,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const game=(g,body,cls)=>`<button class="${cls}" data-game="${esc(g.id)}" aria-pressed="${s.activeId===g.id}">${logo(g.home)}<span>${esc(g.away.ab+' @ '+g.home.ab)}</span>${body}</button>`;
     const w=x=>sky.get(x.g);
     return `<section class="sc-cond">
-      <div class="sc-cond-row"><h3>Weather</h3><div class="sc-cond-list">${outdoor.map(x=>game(x.g,`<b>${x.level==='unknown'?esc([w(x)?.espn,w(x)?.temp!=null?w(x).temp+'°':''].filter(Boolean).join(' ')||'—'):x.level==='ok'?'Clear':
+      <div class="sc-cond-row"><h3>Weather</h3><div class="sc-cond-list">${outdoor.map(x=>game(x.g,`<b>${x.level==='unknown'?esc([w(x)?.espn,w(x)?.temp!=null?w(x).temp+'°':''].filter(Boolean).join(' ')||'—'):x.level==='ok'?'No effect':
         esc([w(x).wind!=null?Math.round(w(x).wind)+'mph':'',w(x).rain!=null?w(x).rain+'%':'',w(x).temp!=null?w(x).temp+'°':''].filter(Boolean).join(' ')||w(x).espn||'—')}</b>`,'wx '+x.level)).join('')}
         ${domes?`<span class="sc-chip dome">${domes} dome${domes>1?'s':''} · no effect</span>`:''}</div></div>
       ${shifts.length?`<div class="sc-cond-row"><h3>Line moves<small>since open</small></h3><div class="sc-cond-list">${shifts.map(m=>game(m.g,`<b>${esc(m.text.replace('Total ','O/U '))}</b>`,'mv')).join('')}</div></div>`:''}
