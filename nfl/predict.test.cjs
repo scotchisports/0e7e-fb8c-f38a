@@ -74,3 +74,23 @@ test('props bet at bet365 when it prices them, and keep the best price elsewhere
   const none=propChances({k:'rush',p:'X. Y',t:'NE',s:'o',proj:60,b:{FanDuel:[43.5,1.88]}},{});
   assert.equal(none.use.book,'FanDuel');
 });
+
+const props=vm.runInNewContext(read('predict.js')+';({propChances,sameName})');
+test('names match across initials, full stops and suffixes',()=>{
+  assert.ok(props.sameName('J. Milton','Joe Milton III'));
+  assert.ok(props.sameName('S. Darnold','Sam Darnold'));
+  assert.ok(!props.sameName('J. Milton','Jalen Hurts'));
+});
+test('a prop line priced at plus money is not read as a coin flip',()=>{
+  // Every book has over 1.5 catches near 2.6: the market makes it about 37%.
+  const prop={k:'recs',p:'S. Barkley',pos:'RB',t:'PHI',s:'o',proj:null,
+    b:{A:[1.5,2.55],B:[1.5,2.7],C:[1.5,2.6]}};
+  const r=props.propChances(prop,{teamPts:{}});
+  assert.ok(r.use.p<0.42,'chance '+r.use.p);
+  assert.ok(Math.abs(r.use.edge)<0.06,'edge '+r.use.edge);
+});
+test('a line at standard juice keeps its middle',()=>{
+  const prop={k:'rush',p:'A. Back',pos:'RB',t:'X',s:'o',proj:null,b:{A:[60.5,1.87],B:[60.5,1.87]}};
+  const r=props.propChances(prop,{teamPts:{}});
+  assert.ok(Math.abs(r.use.p-0.5)<0.01,'chance '+r.use.p);
+});

@@ -135,10 +135,12 @@ function poissonAtLeast(k,lambda){
   for(let i=0;i<k;i++){below+=term;term*=lambda/(i+1)}
   return Math.max(0,1-below);
 }
+// 'J. Milton' matches 'Joe Milton III': suffixes and full stops are ignored.
+const nameWords=name=>String(name).toLowerCase().replace(/\./g,'').split(/\s+/).filter(w=>w && !/^(jr|sr|ii|iii|iv|v)$/.test(w));
 const sameName=(short,full)=>{
-  const [a,...rest]=String(short).split(' '), last=rest.join(' ').toLowerCase();
-  const words=String(full).toLowerCase().split(' ');
-  return !!last && words.slice(1).join(' ')===last && words[0][0]===a[0].toLowerCase();
+  const [a,...rest]=nameWords(short), words=nameWords(full);
+  const last=rest.join(' ');
+  return !!a && !!last && words.slice(1).join(' ')===last && words[0]?.[0]===a[0];
 };
 // ctx: {teamPts:{AB:[ours,market]}, wind, snow, injuries}
 function propChances(prop,ctx){
@@ -165,13 +167,17 @@ function propChances(prop,ctx){
     chance=()=>1-Math.exp(-lambda);
   } else {
     if(!lines.length)return null;
-    const consensus=lines[Math.floor(lines.length/2)];
+    const sdOf=m=>prop.k==='pass'?60:prop.k==='rush'?Math.max(12,0.45*m):Math.max(10,0.6*m);
+    // Touchdowns and catches are small whole numbers: count them, don't smooth them.
+    const overAt=(line,m)=>prop.k==='ptd'||prop.k==='recs'?poissonAtLeast(Math.floor(line)+1,m):1-normalCdf((line-m)/sdOf(m));
+    // A line is only the book's 50/50 point at even juice. Over 1.5 catches at 2.70 says
+    // the book expects fewer than 1.5, so read each book's middle from its line AND price.
+    const middles=books.map(([,[line,price]])=>Number.isFinite(line) && price>1?impliedMiddle(line,price,prop.s,overAt):null)
+      .filter(Number.isFinite).sort((a,b)=>a-b);
+    if(!middles.length)return null;
+    const consensus=middles[Math.floor(middles.length/2)];
     const middle=(Number.isFinite(prop.proj)?0.75*consensus+0.25*prop.proj:consensus)*factor;
-    if(prop.k==='ptd')chance=line=>{const over=poissonAtLeast(Math.floor(line)+1,middle);return prop.s==='o'?over:1-over};
-    else {
-      const sd=prop.k==='pass'?60:prop.k==='rush'?Math.max(12,0.45*middle):prop.k==='rec'?Math.max(10,0.6*middle):Math.max(1.2,Math.sqrt(1.3*middle));
-      chance=line=>{const over=1-normalCdf((line-middle)/sd);return prop.s==='o'?over:1-over};
-    }
+    chance=line=>{const over=overAt(line,middle);return prop.s==='o'?over:1-over};
   }
   // Questionable: overs and TDs lose some chance to limited snaps; unders are left alone.
   const doubt=status?.sev===1 && prop.s!=='u'?0.9:1;
@@ -182,5 +188,15 @@ function propChances(prop,ctx){
   // bet365 is the book we bet with; the best price anywhere is shown alongside it.
   const home=offers.find(o=>o.book==='bet365');
   return offers.length?{best:offers[0],use:home||offers[0],offers,notes,status}:null;
+}
+// Props are priced one side at a time; assume a typical two-way margin (1.87 each way).
+const PROP_OVERROUND=1.07;
+// The expected value at which this book's price would be fair, found by bisection.
+function impliedMiddle(line,price,side,overAt){
+  const fair=Math.min(0.97,Math.max(0.03,1/price/PROP_OVERROUND));
+  const over=side==='u'?1-fair:fair;
+  let lo=0, hi=Math.max(4,line*3+10);
+  for(let i=0;i<60;i++){const m=(lo+hi)/2;if(overAt(line,m)<over)lo=m;else hi=m}
+  return (lo+hi)/2;
 }
 const propLabel=(prop,line)=>`${prop.p.split(' ').slice(1).join(' ')} ${prop.k==='td'?'anytime TD':(prop.s==='o'?'O ':'U ')+line+' '+PROP_NAMES[prop.k]}`;
