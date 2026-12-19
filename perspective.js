@@ -231,11 +231,12 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
     const i=Number(g.home===l.team);
     return share(american(g.ml[i]),american(g.ml[1-i]));
   }
+  const matchFor=g=>data?.games.find(x=>x.week===through+1 && x.away===g.away.ab && x.home===g.home.ab && x.day===dateKey(g.date));
   function bookInfo(g,open){
     const teams=[g.away.ab,g.home.ab];
-    const match=data?.games.find(x=>x.week===through+1 && x.away===teams[0] && x.home===teams[1] && x.day===dateKey(g.date));
+    const match=matchFor(g);
     // Each book keeps its own quote time: one refresh can miss a book that the last one saw.
-    const fresh=at=>{const age=Date.now()-Date.parse(at);return age<=24*3600000 && age>=-300000};
+    const fresh=at=>{const age=Date.now()-Date.parse(at);return age<24*3600000 && age>=-300000};
     const stale=Date.now()-Date.parse(match?.at)>24*3600000;
     const books=open?Object.entries(match?.books||{}).filter(([,q])=>fresh(q?.at||match.at) &&
       Array.isArray(q?.moneyline) && q.moneyline.length===2 && q.moneyline.every(n=>Number.isFinite(n)&&n>1)):[];
@@ -243,8 +244,7 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
     const lines=books.map(([,q])=>q.spread).filter(Number.isFinite).sort((a,b)=>a-b);
     const m=Math.floor(lines.length/2);
     const median=lines.length>=2?(lines[m]+lines[lines.length-1-m])/2:null;
-    // Player props come from the same snapshot; keep them for a day and a half.
-    const props=open && Array.isArray(match?.props) && Date.now()-Date.parse(match.propsAt)<36*3600000?match.props:[];
+    const props=open && Array.isArray(match?.props) && fresh(match.propsAt)?match.props:[];
     return {match,books,pct,median,stale,teams,props,propsAt:match?.propsAt};
   }
   function priceHint(g,leg,info) {
@@ -297,5 +297,5 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
       ${note()}</details>`:''}`;
   }
   function reload(){requested=Date.now();return read(raw+'?v='+Math.floor(requested/60000))}
-  return {prepare,panel,bind,compare,watch,warning,lesson,bookInfo,priceHint,reload};
+  return {prepare,panel,bind,compare,watch,warning,lesson,matchFor,bookInfo,priceHint,reload};
 }

@@ -70,3 +70,33 @@ test('one leg per game, ordered by edge, respecting the skip filter and late kic
   assert.equal(valueShortlist(items,true,flagged,now).length,1);
   assert.equal(valueShortlist(items,false,flagged,now+6*3600000).length,0);
 });
+
+const rules=vm.runInNewContext(read('predict.js')+'\n'+read('value.js')+';({scoutValues,priceLeaders,meetsValue})');
+test('minimum odds filter each market before ranking and keep the best qualifying edge',()=>{
+  const candidate=(mkt,odds,edge)=>({leg:{odds,mkt},p:(1+edge)/odds,edge});
+  const top=candidate('prop',1.75,.11), high=candidate('prop',2.5,.045);
+  const rows=[top,candidate('prop',4.4,-.18),high,candidate('side',4.2,.035),candidate('tot',1.94,.05)];
+  assert.equal(rules.priceLeaders(rows,[0,0,0])[2],top);
+  const [side,tot,player]=rules.priceLeaders(rows,[4,2,3]);
+  assert.equal(side.leg.odds,4.2);
+  assert.equal(tot,null);
+  assert.equal(player,high);
+  assert.equal(rules.meetsValue(rules.priceLeaders(rows,[4,4,4])[2]),false);
+});
+test('near misses are visible for price watch but excluded from value picks',()=>{
+  const g=game();
+  g.prices[0][0].odds=2.03;
+  const watch=rules.scoutValues(g,null,[],now)[0];
+  assert.ok(Math.abs(watch.edge-.015)<1e-9);
+  assert.equal(watch.minimum,2.04);
+  assert.equal(value(g),null);
+});
+test('minimum odds round up and edge uses the unrounded probability',()=>{
+  const g=game();
+  g.comparison.forEach(([,q])=>q.moneyline=[2.7,1.5]);
+  g.prices[0][0].odds=3.1;g.prices[0][1].odds=1.38;
+  const v=value(g);
+  assert.ok(v.p*v.minimum>=1.02);
+  assert.ok(v.p*(v.minimum-.01)<1.02);
+  assert.ok(Math.abs(v.edge-(3.1*1.5/4.2-1))<1e-9);
+});

@@ -94,3 +94,26 @@ test('a line at standard juice keeps its middle',()=>{
   const r=props.propChances(prop,{teamPts:{}});
   assert.ok(Math.abs(r.use.p-0.5)<0.01,'chance '+r.use.p);
 });
+
+test('yardage CDF agrees with standard normal quantiles in both tails',()=>{
+  const cdf=vm.runInNewContext(read('predict.js')+';normalCdf');
+  for(const [z,p] of [[-1.96,.024997895],[0,.5],[.5,.691462461],[1,.841344746],[2,.977249868]])
+    assert.ok(Math.abs(cdf(z)-p)<1e-7);
+});
+test('a near-zero rushing line can imply a negative middle',()=>{
+  const r=props.propChances({k:'rush',p:'A. QB',t:'A',s:'o',b:{A:[0.5,2.2]}},{});
+  assert.ok(Math.abs(r.use.p-1/(2.2*1.07))<1e-6);
+});
+test('two RBs sharing an initial and surname do not share an injury status',()=>{
+  const p={k:'recs',p:'B. Robinson',full:'Bijan Robinson',s:'u',t:'ATL',b:{bet365:[3.5,2.05]}};
+  const ctx={injuries:{ATL:[{name:'Brian Robinson Jr.',status:'Injured Reserve',sev:3}]}};
+  assert.ok(props.propChances(p,ctx).use);
+  assert.ok(props.propChances({...p,full:'Brian Robinson'},ctx).out);
+});
+test('the alternative estimate mode respects minimum odds and highest edge',()=>{
+  const best=vm.runInNewContext(read('predict.js')+';bestBet');
+  const extra=[{p:.55,leg:{odds:2.10}},{p:.43,leg:{odds:2.5}},{p:.27,leg:{odds:3.5}}];
+  assert.equal(best(null,[],{},0,extra).leg.odds,2.10);
+  assert.equal(best(null,[],{},3,extra).leg.odds,2.5);
+  assert.equal(best(null,[],{},4,extra),null);
+});

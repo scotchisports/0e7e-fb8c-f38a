@@ -5,6 +5,7 @@ import json
 import math
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -14,6 +15,7 @@ from bs4 import BeautifulSoup
 
 GAMES = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 COVERS = "https://www.covers.com/sport/football/nfl/odds"
+ESPN = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/"
 PICKS = "https://www.covers.com/sport/football/nfl/matchup/{}/picks"
 # Player markets kept from each Covers game page, by its link slug.
 PROP_KINDS = {"passingyards": "pass", "passingtouchdowns": "ptd", "rushingyards": "rush",
@@ -22,9 +24,9 @@ EAST = ZoneInfo("America/New_York")
 ALIASES = {"JAC": "JAX", "WAS": "WSH", "LA": "LAR"}
 
 
-def download(url):
+def download(url, timeout=35):
     req = Request(url, headers={"User-Agent": "ScotchiSports/1.0 (NFL scoreboard)"})
-    with urlopen(req, timeout=35) as response:
+    with urlopen(req, timeout=timeout) as response:
         return response.read().decode("utf-8-sig")
 
 
@@ -51,6 +53,8 @@ def schedule(text, season):
         if not week or not row["gameday"]:
             continue
         g = dict(week=week, day=row["gameday"], away=away, home=home)
+        if not row["away_score"] and (row.get("espn") or "").isdigit():
+            g["event"] = row["espn"]
         # nflverse spread_line is the expected home margin, i.e. the away handicap.
         if row["away_score"] and row["home_score"]:
             g.update(score=[int(row["away_score"]), int(row["home_score"])],
@@ -166,7 +170,12 @@ def props(html, away, home):
         if not books or len(sides) != 1 or (kind == "td") != (sides == {"y"}):
             continue
         name = " ".join(player.get_text(" ", strip=True).split())
-        found[(kind, name)] = {"k": kind, "p": name, "pos": (pos.get_text(strip=True).strip("()") if pos else ""),
+        avatar = card.select_one("img.AvatarImage[alt]")
+        full = avatar["alt"].removesuffix(" logo").strip() if avatar else ""
+        if not full or not name or full[0].lower() != name[0].lower() or len(full) > 64:
+            full = name
+        found[(kind, side_team and side_team[1], full)] = {
+                               "k": kind, "p": name, "full": full, "pos": (pos.get_text(strip=True).strip("()") if pos else ""),
                                "t": team(side_team[1].upper()) if side_team else None, "s": sides.pop(),
                                "proj": float(proj[1]) if proj else None,
                                "b": {book: v[:2] for book, v in books.items()}}
@@ -196,6 +205,82 @@ def merge_books(old_game, fresh, stamp, now):
     return {**kept, **{name: {**q, "at": stamp} for name, q in fresh.items()}}
 
 
+def espn_preview(game, data, league, stamp):
+    """Small, dated backup for browsers that cannot fetch ESPN game summaries."""
+    header = data["header"]
+    comp = header["competitions"][0]
+    teams = {t["homeAway"]: t["team"] for t in comp["competitors"]}
+    kickoff = datetime.fromisoformat(comp["date"].replace("Z", "+00:00"))
+    if (str(header["id"]) != game["event"] or comp["status"]["type"]["state"] != "pre"
+            or str(kickoff.astimezone(EAST).date()) != game["day"]
+            or any(team(teams[k]["abbreviation"]) != game[k] for k in ("away", "home"))):
+        return None
+    result = dict(at=stamp, id=game["event"], date=comp["date"], teamStats={}, leaders={}, reports={})
+    for side, tm in teams.items():
+        ab = team(tm["abbreviation"])
+        projection = data.get("predictor", {}).get(side+"Team", {}).get("gameProjection")
+        result["fpi"+side.title()] = number(str(projection)) if projection is not None else None
+        summary = next((t["injuries"] for t in data.get("injuries", [])
+                        if t["team"].get("id") == tm["id"]), None)
+        full = league.get(str(tm["id"]))
+        if summary is None and full is None:
+            continue
+        # Keep just the fields used by the same status parser as the live view.
+        rows = {}
+        for item in (summary or []) + (full or []):
+            ath = item.get("athlete") or {}
+            name = ath.get("displayName")
+            date = item.get("date") or ""
+            if name and (name not in rows or date >= rows[name][0]):
+                rows[name] = [date, name, (ath.get("position") or {}).get("abbreviation", ""),
+                              item.get("status", ""), (item.get("details") or {}).get("type", "")]
+        result["reports"][ab] = [v[1:] for v in rows.values()]
+    for block in data.get("boxscore", {}).get("teams", []):
+        result["teamStats"][team(block["team"]["abbreviation"])] = {
+            stat["name"]: number(stat.get("displayValue")) for stat in block.get("statistics", [])
+            if re.fullmatch(r"-?\d+(?:\.\d+)?", str(stat.get("displayValue")))}
+    for block in data.get("leaders", []):
+        by_role = result["leaders"][team(block["team"]["abbreviation"])] = {}
+        for role in block.get("leaders", []):
+            if role["name"] in ("passingYards", "rushingYards", "receivingYards") and role.get("leaders"):
+                first = role["leaders"][0]
+                ath = first.get("athlete") or {}
+                by_role[role["name"]] = dict(name=ath.get("displayName"), short=ath.get("shortName"),
+                                             raw=first.get("displayValue", ""))
+    odds = (data.get("pickcenter") or [{}])[0]
+    for key, market, side in (("Spread", "pointSpread", "away"), ("Total", "total", "over")):
+        for phase in ("open", "close"):
+            line = odds.get(market, {}).get(side, {}).get(phase, {}).get("line")
+            if re.fullmatch(r"[oO]?[+-]?\d+(?:\.\d+)?", str(line)):
+                result[phase+key] = float(str(line).lstrip("oO"))
+    return result
+
+
+def refresh_previews(games, stamp, now):
+    today = now.astimezone(EAST).date()
+    upcoming = [g for g in games if g.get("event") and "score" not in g
+                and str(today) <= g["day"] <= str(today+timedelta(days=6))]
+    if not upcoming:
+        return
+    try:
+        league = {str(t["id"]): t["injuries"] for t in json.loads(download(ESPN+"injuries", 10))["injuries"]}
+    except Exception as error:
+        print("League report unavailable:", error, file=sys.stderr)
+        league = {}
+
+    def load(game):
+        try:
+            raw = json.loads(download(ESPN+"summary?event="+game["event"], 10))
+            item = espn_preview(game, raw, league, stamp)
+            if item:
+                game["preview"] = item
+        except Exception as error:
+            print("ESPN preview unavailable:", game["event"], error, file=sys.stderr)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(load, upcoming))
+    print(sum("preview" in g for g in upcoming), "dated ESPN previews")
+
+
 def build(previous, now):
     stamp = now.isoformat(timespec="seconds")
     season = now.year - (now.month < 4)
@@ -217,11 +302,15 @@ def build(previous, now):
         print("Comparison unavailable:", error, file=sys.stderr)
         board = {}
     old = {(g["day"], g["away"], g["home"]): g for g in previous.get("games", [])}
+    refresh_previews(games, stamp, now)
     matched = priced = 0
     for game in games:
         key = game["day"], game["away"], game["home"]
         if "score" in game:
             continue
+        prior = old.get(key, {}).get("preview")
+        if prior and prior.get("id") == game.get("event") and "preview" not in game:
+            game["preview"] = prior  # Keep original timestamp. The site enforces a 24h limit.
         matchup = board.get(key, {}).get("_matchup")
         found = []
         if matchup:

@@ -71,7 +71,7 @@ function createHeatControls({gbp,esc,time}){
         <output id="heat-count">${num}</output><button aria-label="More legs" data-step-legs="1" ${num>=max?'disabled':''}>+</button>
       </div></div></div>
       <div class="sc-presets">${(mode==='value'?[2,3,4,5]:[5,10,12,13]).map(size=>`<button data-draft="${size}" aria-pressed="${num===size}" ${size>max?'disabled':''}>${size}-fold</button>`).join('')}</div>
-      <div class="wk-title"><small>Acca heat</small><b style="color:${SCOUT_HEAT[heat][2]}">${mode==='value'?'Value first':heatAim(heat)} · ${SCOUT_HEAT[heat][1]}% on acca</b></div>
+      <div class="wk-title"><small>${mode==='value'?'Budget split':'Acca heat'}</small><b style="color:${SCOUT_HEAT[heat][2]}">${mode==='value'?'Value first':heatAim(heat)} · ${SCOUT_HEAT[heat][1]}% on acca</b></div>
       <div class="heat-scale" role="group" aria-label="Budget share on the full acca">
         ${SCOUT_HEAT.map(([name,pct,colour],i)=>`<button style="--pepper:${colour}" data-heat="${i}" aria-label="${name}: ${mode==='value'?'value first':heatAim(i)}, ${pct}% on full acca" aria-pressed="${heat===i}">${pepper}${name}</button>`).join('')}
       </div>

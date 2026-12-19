@@ -86,14 +86,15 @@ function predictScore({away,home,homeSp,total,fpiHome,modelTotal,weather,injurie
 // fall back to curves around the prediction. Value only appears where we disagree.
 const NFL_TOTAL_SD=10;
 function normalCdf(z){
-  const t=1/(1+0.3275911*Math.abs(z));
+  // erf takes z / sqrt(2) when approximating the standard normal CDF.
+  const t=1/(1+0.3275911*Math.abs(z)/Math.SQRT2);
   const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z/2);
   return z>=0?(1+y)/2:(1-y)/2;
 }
 const shift=(p,points,sd)=>1/(1+Math.exp(-(logit(p)+1.702*points/sd)));
-// Best bet for a chosen risk: the chilli decides how likely the leg should be; value breaks ties.
-// Tier targets run from Mild (about 72% to win) to Super extra hot (about 20%).
-const BET_HEAT_TARGET=[0.72,0.58,0.45,0.32,0.2];
+// Each chilli raises the minimum decimal quote. Rank by expected return within it.
+const BET_ODDS_FLOOR=[1,1.75,2,2.5,4];
+const passesFloor=(row,tier)=>row.leg.odds>=(BET_ODDS_FLOOR[tier]??1);
 function marketChances(pred,legs,lines){
   const by=Object.fromEntries(legs.filter(Boolean).map(l=>[l.id.split(':').pop(),l.odds]));
   const ok=Number.isFinite;
@@ -114,13 +115,12 @@ function marketChances(pred,legs,lines){
 function bestBet(pred,legs,lines,tier,extra=[]){
   if(!pred && !extra.length)return null;
   const chance=pred?marketChances(pred,legs,lines):{};
-  const target=BET_HEAT_TARGET[tier]??BET_HEAT_TARGET[0];
   const game=legs.filter(Boolean).map(leg=>({leg,p:chance[leg.id.split(':').pop()]}));
   const scored=[...game,...extra].map(({leg,p})=>{
-    if(!Number.isFinite(p) || !(leg.odds>1))return null;
+    if(!Number.isFinite(p) || !(leg.odds>1) || !passesFloor({leg},tier))return null;
     const edge=p*leg.odds-1;
-    return {leg,p,edge,score:edge-2*Math.abs(p-target)};
-  }).filter(Boolean).sort((a,b)=>b.score-a.score);
+    return {leg,p,edge};
+  }).filter(Boolean).sort((a,b)=>Math.abs(a.edge-b.edge)<1e-10?b.p-a.p:b.edge-a.edge);
   return scored[0]||null;
 }
 
@@ -129,6 +129,7 @@ function bestBet(pred,legs,lines,tier,extra=[]){
 // leans a quarter of the way to Covers' projection, then moves with our predicted team score,
 // and kickoff wind. Chances use simple spreads per market.
 const PROP_NAMES={pass:'pass yds',ptd:'pass TDs',rush:'rush yds',rec:'rec yds',recs:'catches',td:'anytime TD'};
+const medianSorted=xs=>(xs[(xs.length-1)>>1]+xs[xs.length>>1])/2;
 const PASS_KINDS=new Set(['pass','ptd','rec','recs']);
 function poissonAtLeast(k,lambda){
   let term=Math.exp(-lambda),below=0;
@@ -140,11 +141,12 @@ const nameWords=name=>String(name).toLowerCase().replace(/\./g,'').split(/\s+/).
 const sameName=(short,full)=>{
   const [a,...rest]=nameWords(short), words=nameWords(full);
   const last=rest.join(' ');
-  return !!a && !!last && words.slice(1).join(' ')===last && words[0]?.[0]===a[0];
+  return !!a && !!last && words.slice(1).join(' ')===last &&
+    (a.length===1?words[0]?.[0]===a:words[0]===a);
 };
 // ctx: {teamPts:{AB:[ours,market]}, wind, snow, injuries}
 function propChances(prop,ctx){
-  const status=(ctx.injuries?.[prop.t]||[]).find(i=>sameName(prop.p,i.name));
+  const status=(ctx.injuries?.[prop.t]||[]).find(i=>sameName(prop.full||prop.p,i.name));
   if(status && status.sev>=2)return {out:true,status};
   const [ours,market]=ctx.teamPts?.[prop.t]||[];
   const ratio=ours>0 && market>0?ours/market:1;
@@ -161,7 +163,7 @@ function propChances(prop,ctx){
   let chance;
   if(prop.k==='td'){
     // Market chance from the best-supported price, less a typical 10% margin.
-    const prices=books.map(([,[,d]])=>d).sort((a,b)=>a-b), mid=prices[Math.floor(prices.length/2)];
+    const prices=books.map(([,[,d]])=>d).sort((a,b)=>a-b), mid=medianSorted(prices);
     const fromMarket=-Math.log(1-Math.min(0.95,1/mid/1.1));
     const lambda=(Number.isFinite(prop.proj)?0.75*fromMarket+0.25*prop.proj:fromMarket)*factor;
     chance=()=>1-Math.exp(-lambda);
@@ -172,10 +174,10 @@ function propChances(prop,ctx){
     const overAt=(line,m)=>prop.k==='ptd'||prop.k==='recs'?poissonAtLeast(Math.floor(line)+1,m):1-normalCdf((line-m)/sdOf(m));
     // A line is only the book's 50/50 point at even juice. Over 1.5 catches at 2.70 says
     // the book expects fewer than 1.5, so read each book's middle from its line AND price.
-    const middles=books.map(([,[line,price]])=>Number.isFinite(line) && price>1?impliedMiddle(line,price,prop.s,overAt):null)
+    const middles=books.map(([,[line,price]])=>Number.isFinite(line) && price>1?impliedMiddle(line,price,prop.s,overAt,prop.k==='rush'?-40:0):null)
       .filter(Number.isFinite).sort((a,b)=>a-b);
     if(!middles.length)return null;
-    const consensus=middles[Math.floor(middles.length/2)];
+    const consensus=medianSorted(middles);
     const middle=(Number.isFinite(prop.proj)?0.75*consensus+0.25*prop.proj:consensus)*factor;
     chance=line=>{const over=overAt(line,middle);return prop.s==='o'?over:1-over};
   }
@@ -192,11 +194,12 @@ function propChances(prop,ctx){
 // Props are priced one side at a time; assume a typical two-way margin (1.87 each way).
 const PROP_OVERROUND=1.07;
 // The expected value at which this book's price would be fair, found by bisection.
-function impliedMiddle(line,price,side,overAt){
+// A rushing projection can be negative, especially for QB lines near zero.
+function impliedMiddle(line,price,side,overAt,lo=0){
   const fair=Math.min(0.97,Math.max(0.03,1/price/PROP_OVERROUND));
   const over=side==='u'?1-fair:fair;
-  let lo=0, hi=Math.max(4,line*3+10);
+  let hi=Math.max(4,line*3+10);
   for(let i=0;i<60;i++){const m=(lo+hi)/2;if(overAt(line,m)<over)lo=m;else hi=m}
   return (lo+hi)/2;
 }
-const propLabel=(prop,line)=>`${prop.p.split(' ').slice(1).join(' ')} ${prop.k==='td'?'anytime TD':(prop.s==='o'?'O ':'U ')+line+' '+PROP_NAMES[prop.k]}`;
+const propLabel=(prop,line)=>`${prop.full||prop.p.split(' ').slice(1).join(' ')} ${prop.k==='td'?'anytime TD':(prop.s==='o'?'O ':'U ')+line+' '+PROP_NAMES[prop.k]}`;

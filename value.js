@@ -8,8 +8,8 @@ function middlePrice(values){
   return (sorted[(n-1)>>1]+sorted[n>>1])/2;
 }
 function valueRank(a,b){return b.edge-a.edge || b.p-a.p || b.count-a.count}
-function scoutValue(g,pred,props,now=Date.now()){
-  if(g.state!=='pre' || !(Date.parse(g.date)>now))return null;
+function scoutValues(g,pred,props,now=Date.now()){
+  if(g.state!=='pre' || !(Date.parse(g.date)>now))return [];
   const fresh=at=>{const age=now-Date.parse(at);return age>=-300000 && age<24*3600000};
   const price=d=>Number.isFinite(d) && d>1 && d<=1001;
   const half=n=>Number.isFinite(n) && Math.abs(n%1)===0.5;
@@ -20,7 +20,6 @@ function scoutValue(g,pred,props,now=Date.now()){
     const p=Number.isFinite(model) && model>0 && model<1 ? (chance+model)/2 : chance;
     if(!(p>0 && p<1))return;
     const edge=p*leg.odds-1;
-    if(edge+1e-10<VALUE_MIN)return;
     const minimum=Math.ceil((1+VALUE_MIN)/p*100-1e-9)/100;
     rows.push({leg,edge,p,minimum,count:prices.length,median:middlePrice(prices)});
   }
@@ -54,7 +53,21 @@ function scoutValue(g,pred,props,now=Date.now()){
     if(!estimate?.use)continue;
     add(leg,prices,middlePrice(prices.map(d=>1/(overround*d))),estimate.use.p);
   }
-  return rows.sort(valueRank)[0]||null;
+  return rows.sort(valueRank);
+}
+// Apply each market's price floor BEFORE picking the highest edge in a game.
+const marketColumn=leg=>leg.mkt==='prop'?2:leg.mkt==='tot'?1:0;
+const meetsValue=row=>!!row && row.edge+1e-10>=VALUE_MIN;
+function priceLeaders(rows,levels){
+  const leaders=[null,null,null];
+  for(const row of rows){
+    const col=marketColumn(row.leg);
+    if(passesFloor(row,levels[col]) && (!leaders[col] || valueRank(row,leaders[col])<0))leaders[col]=row;
+  }
+  return leaders;
+}
+function scoutValue(g,pred,props,now=Date.now()){
+  return scoutValues(g,pred,props,now).find(meetsValue)||null;
 }
 function valueShortlist(slate,skip,flagged,now=Date.now()){
   const seen=new Set();
