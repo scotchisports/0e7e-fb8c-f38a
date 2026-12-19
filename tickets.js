@@ -1,5 +1,5 @@
 // scotchisports | Shared ticket views. Each sport supplies its own grading and payout rules.
-function ticketBoard({ football, esc, gbp, price, project, pick }) {
+function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
   const people = ['stu','bruce'];
   const number = n => n.toLocaleString('en-GB');
   const signed = n => (Math.abs(n)<.005 ? '' : n<0?'−':'+') + gbp(Math.abs(n));
@@ -14,7 +14,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     if (x.status === 'level') return 'level';
     return 'behind';
   }
-  let selected = 'all';
+  let selected = duel && new URLSearchParams(location.search).get('h2h')==='1' ? 'h2h' : 'all';
   let expanded=false;
   const names = {won:'Won', lost:'Lost', push:'Push', ahead:'Ahead', level:'Level', behind:'Behind', waiting:'Upcoming', check:'Check result'};
   const mapper = {won:'good', lost:'bad', push:'even', ahead:'good', level:'even', behind:'chase', waiting:'pre', check:'even'};
@@ -93,7 +93,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     const single=p.bets.length===1 && total===1;
     const caption=single?p.bets[0].bet.type.replace(/^Single · /i,''):'';
     const lines=single ? caption+' · '+lineStatus(p.bets[0]) :
-      total?lineStatus({totalLines:total,aliveLines:open+won,bankedLines:won},true):p.hasBets?'Picks only':'No picks';
+      total?(duel && total===p.bets.length?total+' slips · ':'')+lineStatus({totalLines:total,aliveLines:open+won,bankedLines:won},true):p.hasBets?'Picks only':'No picks';
     const chips=p.bets.map(b=>{
       const label=b.bet.type.replace(/^Single · /i,'').replace(/\s*\(.+\)$/,'');
       return `<span class="fold ${openLines(b)?'open':b.bankedLines?'paid':'out'}">${esc(label)} <b>${lineStatus(b)}</b></span>`;
@@ -114,7 +114,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
         ${liveLabel}
         <div class="ticket-help">
           <button type="button" data-detail aria-expanded="${expanded}">${expanded?'Hide folds':'Show folds'}</button>
-          ${slipNote?`<button type="button" data-slip-info aria-expanded="false" aria-controls="slip-note">${esc(m.stu.name)} · ${esc(m.stu.bets.length===1?m.stu.bets[0].bet.type.replace(/^Single · /i,'')+' only':'Partial totals')} <span>ⓘ</span></button>`:''}
+          ${slipNote?`<button type="button" data-slip-info aria-expanded="false" aria-controls="slip-note">Slip notes <span>ⓘ</span></button>`:''}
           <button type="button" data-help aria-expanded="false" aria-controls="ticket-guide">How it works</button>
         </div>
       </div>
@@ -130,6 +130,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     const before=people.map(who=>scoreValue(m[who]));
     const rows=[];
     for (const [side,team] of teams.entries()) {
+      if(side && r.duel?.total)break;
       for (const increment of football?[1]:[3,7]) {
         const changes=people.map((who,i)=>{
           const p=m[who];
@@ -140,7 +141,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
           const flipped=updated.filter(x=>keyOf(x)===r.key).map((x,j)=>state(x)!==state(items[j])?names[state(x)]:'').filter(Boolean);
           return {lines:after.lines-before[i].lines, money:hasPrices(p)?after.money-before[i].money:0, flipped};
         });
-        rows.push({label:team.ab+(football?' score':' +'+increment),changes});
+        rows.push({label:(r.duel?.total?'Either team':team.ab)+(football?' score':' +'+increment),changes});
       }
     }
     r.simulations=rows;
@@ -153,10 +154,11 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     return [amount,lines].filter(Boolean).join(' · ') || d.flipped.join(' · ') || 'No change';
   }
   function swingRow(s) { return s.changes.some(d=>d && (d.lines || d.flipped.length || Math.abs(d.money)>=.005)); }
-  function impact(m,r) {
+  function impact(m,r,compact=false) {
     const sims=scenarios(m,r);
     if(!sims.length) return '';
     const rows=sims.filter(swingRow);
+    if(!rows.length && compact)return '';
     if(!rows.length && people.some((who,i)=>m[who].pending?.length && (i?r.bruLegs:r.stuLegs).length))
       return '<div class="swing-summary quiet">Acca returns pending fold sizes</div>';
     if(!rows.length) return `<div class="swing-summary quiet">${football?'Next goal':'3 or 7 points'} · no change to held returns</div>`;
@@ -232,7 +234,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
   }
 
   let help=false,showSlipNote=false;
-  function bind(m) {
+  function bind(m,preFilters=null) {
     const root=document.getElementById('app');
     const board=root.querySelector('.ticket-pair');
     if(!board) return;
@@ -260,25 +262,38 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     const byKey=new Map(rows.map(r=>[r.key,r]));
     const tests={
       all:()=>true,
+      ...(duel?{h2h:r=>r.duel?.direct}:{}),
       picks:r=>r.stuLegs.length+r.bruLegs.length>0,
       swings:r=>scenarios(m,r).some(swingRow),
       split:r=>r.stuLegs.length && r.bruLegs.length && canPay(r.stuLegs[0])!==canPay(r.bruLegs[0]),
       misses:r=>[...r.stuLegs,...r.bruLegs].some(x=>state(x)==='lost')
     };
-    const labels={all:'All',picks:'Our picks',swings:football?'Goal swings':'Score swings',split:'Split',misses:'Losses'};
-    const tips={all:'All games',picks:'Games with a selection',swings:'The next score could change a leg or return',split:'One pick on track and one behind',misses:'Games with a lost leg'};
+    const labels={all:'All',h2h:'Head-to-head',picks:'Our picks',swings:football?'Goal swings':'Score swings',split:duel?'One ahead':'Split',misses:'Losses'};
+    const tips={all:'All games',h2h:'Opposite totals or opposing teams',picks:'Games with a selection',swings:'The next score could change a leg or return',split:'One pick on track and one behind',misses:'Games with a lost leg'};
+    if(preFilters){
+      for(const [key,label,tip,test] of preFilters){
+        tests[key]=r=>r.game.state==='pre' && test(r);
+        labels[key]=label;
+        tips[key]=tip;
+      }
+    }
     const cards=[...root.querySelectorAll('[data-g]')].filter(el=>byKey.has(el.dataset.g));
-    const grid=root.querySelector('.live-grid,.fin-tbl');
-    if (!grid || root.querySelector('.pre-tbl') || !cards.length || !rows.some(tests.picks)) return;
+    const pre=root.querySelector('.pre-tbl');
+    const grid=root.querySelector('.live-grid,.fin-tbl') || pre;
+    if (!grid || (pre && !preFilters) || !cards.length || !rows.some(tests.picks)) return;
     const nav=document.createElement('nav');
     nav.className='ticket-filters';
     nav.setAttribute('aria-label','Filter games by ticket impact');
     const available=Object.keys(tests).filter(k=>rows.some(tests[k]));
     if(!available.includes(selected)) selected='all';
-    nav.innerHTML=available.map(k=>`<button type="button" title="${tips[k]}" data-filter="${k}">${labels[k]} <b>${rows.filter(tests[k]).length}</b></button>`).join('');
-    root.querySelector('.ticket-help').before(nav);
+    nav.innerHTML=available.map(k=>`<button type="button" title="${tips[k]}" data-filter="${k}">${k==='h2h'?duel.symbol:''}${labels[k]} <b>${rows.filter(tests[k]).length}</b></button>`).join('');
+    if(pre)root.querySelector('.pre-flts').append(nav);
+    else root.querySelector('.ticket-help').before(nav);
     for(const card of cards) {
-      if(card.matches('.gcard')) card.insertAdjacentHTML('beforeend',impact(m,byKey.get(card.dataset.g)));
+      if(card.matches('.gcard')){
+        const hint=impact(m,byKey.get(card.dataset.g),!!card.querySelector('.extra-pick,.duel-line'));
+        if(hint)card.insertAdjacentHTML('beforeend',hint);
+      }
       card.tabIndex=0;
       card.setAttribute('role','button');
       card.onkeydown=e=>{if(e.target===card && ['Enter',' '].includes(e.key)){e.preventDefault();card.click()}};
@@ -286,18 +301,38 @@ function ticketBoard({ football, esc, gbp, price, project, pick }) {
     function apply() {
       for (const el of nav.children) el.setAttribute('aria-pressed',String(el.dataset.filter===selected));
       for (const el of cards) el.hidden=!tests[selected](byKey.get(el.dataset.g));
-      for(const el of root.querySelectorAll('.live-grid,.mini-grid,.fin-tbl')) {
+      if(pre){
+        for(const wave of pre.querySelectorAll('.pt-wave')){
+          let n=0;
+          for(let r=wave.nextElementSibling;r?.matches('.pt-row');r=r.nextElementSibling)if(!r.hidden)n++;
+          wave.hidden=!n;
+          wave.lastElementChild.textContent=n+(n===1?' game':' games');
+        }
+      }
+      for(const el of root.querySelectorAll('.live-grid,.mini-grid,.fin-tbl,.pre-tbl')) {
         const n=el.querySelectorAll('[data-g]:not([hidden])').length;
         el.hidden=!n;
-        const title=el.matches('.live-grid')?root.querySelector('.live-heading'):el.previousElementSibling;
+        const title=el.matches('.live-grid')?root.querySelector('.live-heading'):
+          el===pre?root.querySelector('.pre-heading'):el.previousElementSibling;
         if(title && title.matches('.sec-h')) {
           title.hidden=!n && !el.matches('.live-grid');
           title.classList.toggle('filtered',selected!=='all');
-          title.dataset.visible=el.matches('.live-grid')?'Live · '+n:n+' games shown';
+          title.dataset.visible=(el.matches('.live-grid')?'Live':el===pre?'Pre-game slate':el.matches('.fin-tbl')?'Finished':'Upcoming')+' · '+n;
         }
       }
     }
-    nav.onclick=e=>{const button=e.target.closest('button');if(button){selected=button.dataset.filter;apply()}};
+    nav.onclick=e=>{
+      const button=e.target.closest('button');
+      if(!button)return;
+      selected=button.dataset.filter;
+      apply();
+      if(duel && location.protocol!=='file:'){
+        const url=new URL(location.href);
+        if(selected==='h2h')url.searchParams.set('h2h','1');
+        else url.searchParams.delete('h2h');
+        history.replaceState(history.state,'',url);
+      }
+    };
     apply();
   }
   return { summary, breakdown, slip, bind, finalNote, state, pick, legGroups, names, mapper };

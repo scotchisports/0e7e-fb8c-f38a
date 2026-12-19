@@ -517,3 +517,89 @@ html[data-theme=light] :is(.ticket-owner b,.swing-summary b) {color:white}
   .nfl .ticket-pair.detailed .leg-phase {border:0;padding:0;gap:4px}
   .nfl .ticket-pair.detailed :is(.phase-head,.phase-counts) {flex-direction:row}
 }
+
+/* Opposing selections stay identifiable through kick-off, the live score and the final. */
+.nfl {--duel:#ff859d;--duel-edge:#bb526f;--duel-bg:#301c29}
+html[data-theme=light] .nfl {--duel:#a5113d;--duel-edge:#d3597c;--duel-bg:#ffedf2}
+.nfl .duel-icon {flex:none;vertical-align:-2px}
+.nfl .ticket-filters [data-filter=h2h] {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:var(--duel);border-color:var(--duel-edge);background:var(--duel-bg)
+}
+.nfl .ticket-filters [data-filter=h2h] b {color:inherit;margin-left:2px}
+.nfl .ticket-filters [data-filter=h2h]:is(:hover,[aria-pressed=true]) {background:var(--duel);color:var(--bg);border-color:var(--duel)}
+.nfl .pre-flts {min-width:0;max-width:100%}
+.nfl .pre-flts .ticket-filters {margin:0;flex-wrap:wrap}
+.nfl .head-to-head:is(.mcard,.gcard):not(.witching,.rx-changed) {border-color:var(--duel-edge)}
+.nfl .head-to-head:is(.mcard,.gcard):hover {border-color:var(--duel)}
+.nfl .mini-grid {align-items:stretch}
+.nfl .mcard {gap:8px;min-width:0;justify-content:space-between}
+.nfl .mcard.head-to-head {overflow:hidden;background:linear-gradient(110deg,var(--duel-bg),var(--card) 72%)}
+.nfl .mcard .mc-row {font-size:11px}
+.nfl :is(.pt-row,.ft-row).head-to-head {box-shadow:inset 3px 0 var(--duel)}
+.nfl :is(.pt-row,.ft-row).head-to-head:not(:hover) {background:linear-gradient(90deg,var(--duel-bg),var(--card) 62%)}
+.nfl .pt-badge.fade {display:inline-flex;align-items:center;gap:4px;color:var(--duel);background:var(--duel-bg);border-color:var(--duel-edge);font:750 11px/1.25 Inter,sans-serif;letter-spacing:0;text-transform:none}
+.nfl .head-to-head .ft-fin {flex-wrap:wrap;row-gap:4px}
+.nfl .head-to-head .ft-fin .ft-chev {display:none}
+.duel-line,.duel-tag,.duel-title,.duel-move,.duel-move>span {display:flex;align-items:center}
+.duel-line {gap:5px 12px;flex-wrap:wrap;font:650 12px/1.35 Inter,system-ui,sans-serif;color:var(--txt);font-variant-numeric:tabular-nums}
+.duel-tag,.duel-title {color:var(--duel);gap:5px}
+.duel-tag {font:850 11px/1.25 Inter,sans-serif;letter-spacing:.035em}
+.duel-move {gap:12px}
+.duel-move>span {gap:3px;white-space:nowrap}
+.duel-move b {font:800 16px/1 system-ui,sans-serif}
+.duel-trigger,.duel-note {color:var(--mut);font-weight:550}
+.duel-up {color:var(--win)}
+.duel-down {color:var(--lose)}
+.duel-live,.duel-popup {padding:7px 13px;background:var(--card2)}
+.duel-live {border-bottom:1px solid var(--bd);justify-content:space-between}
+.duel-line.direct:not(.duel-final) {background:var(--duel-bg)}
+.duel-note {width:100%;font-size:11.5px}
+.duel-popup {border-radius:10px;gap:8px 14px;padding:12px 14px;justify-content:space-between}
+.duel-popup.direct {border:1px solid var(--duel-edge)}
+.duel-popup .duel-note {font-size:13px;color:var(--txt)}
+.duel-mini {margin:0 -11px -9px;padding:5px 10px;justify-content:space-between;gap:4px;font-size:11px}
+.duel-mini .duel-move {gap:9px}
+.duel-final {justify-content:flex-end;gap:3px 7px;font-size:11px}
+.duel-result {white-space:nowrap}
+.nfl .mcard {container-type:inline-size}
+@container (max-width:216px){
+ .duel-mini .duel-trigger {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .duel-mini .duel-move {gap:6px}
+ .duel-mini .duel-tag {gap:3px}
+}
+@container (max-width:154px){
+ .duel-mini .duel-icon {display:none}
+ .duel-mini {font-size:10px;padding-inline:7px}
+ .duel-mini .duel-move>span {gap:1px}
+}
+@media(max-width:700px){
+ .duel-live {gap:5px 8px;padding-inline:10px}
+ .duel-move {gap:9px}
+ .duel-final {flex-direction:column;align-items:flex-end}
+ .nfl .head-to-head .ft-fin {flex-direction:column;align-items:flex-end}
+ .nfl .head-to-head .pt-rel .ft-chev {display:none}
+ .nfl .head-to-head .pt-rel .pt-badge {font-size:10px;padding:3px 6px}
+}
+
+.nfl .mc-h>span:first-child {white-space:nowrap}
+.nfl .mc-h>span:last-child {text-align:right;line-height:1.25;min-width:34px}
+.nfl .pick-plus {font:750 10px/1.2 Inter,sans-serif;color:var(--stu)}
+.nfl .extra-pick {
+  display:flex;align-items:center;gap:5px 9px;padding:8px 13px;flex-wrap:wrap;
+  background:var(--card2);border-top:1px solid var(--bd);font:650 12px/1.3 Inter,sans-serif
+}
+.extra-pick small,.pick-membership {color:var(--stu);font:750 10px/1.25 Inter,sans-serif;text-transform:uppercase;letter-spacing:.045em}
+.extra-pick b {margin-left:auto;font-variant-numeric:tabular-nums}
+.pick-membership {display:block;margin-bottom:4px}
+.nfl .pick-tabs {position:sticky;top:63px;z-index:1;box-shadow:0 -1px 0 var(--card),0 4px 0 var(--card);scroll-margin-top:68px}
+.nfl .slip-leg strong small {display:inline;font-variant-numeric:tabular-nums}
+@container (max-width:180px){
+ .nfl .mcard .mc-h {font-size:11px}
+ .nfl .mcard .mc-h .t-logo {width:14px;height:14px}
+ .nfl .mcard .mc-row {font-size:10px;gap:4px}
+}
+@container (max-width:137px){
+ .nfl .mcard .mc-h .t-logo {display:none}
+ .nfl .mcard .mc-row,.nfl .pick-plus {font-size:9px}
+}

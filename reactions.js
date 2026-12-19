@@ -40,7 +40,7 @@
       games.set(row.key, {
         teams:teams.map(t=>t.ab), names:teams.map(t=>t.name), scores:teams.map(t=>Number(t.score)),
         win:board.winChances?.(g), clock:board.clock?.(g),
-        tracked, state:g.state, legs, late:football ? g.min>=85 : g.period>4 || (g.period===4 && /^[0-2]:|^0[0-2]:/.test(g.clock)),
+        tracked, state:g.state, legs, duel:row.duel, late:football ? g.min>=85 : g.period>4 || (g.period===4 && /^[0-2]:|^0[0-2]:/.test(g.clock)),
         plays:summaries?.[g.id]?.data?.scoringPlays || g._scoringPlays
       });
     }
@@ -81,6 +81,11 @@
       const deltas=game.scores.map((n,i)=>n-old.scores[i]);
       if (deltas.some(d=>!Number.isFinite(d) || d<0)) continue;
       const base={key,score:scoreText(game),late:game.late,...scoringPlay(game,deltas)};
+      // Use the directions *before* the score. A TD that kills an under
+      // settles both picks, so there is no next-score hint after that play.
+      if(deltas.some(d=>d>0)){
+        base.duelMove=old.duel?.moves.find(x=>!x.team || x.team===base.team);
+      }
       if (deltas.some(n=>n>0)) {
         if (!football && game.clock) base.report={before:old,after:game,names};
         scoreEvents.push(base);
@@ -110,7 +115,8 @@
         if (!matches.length) return;
         const single=matches.length===1 ? matches[0].base : null;
         if (single) used.add(single.key);
-        events.push({...single,score:single?.score || 'Ticket update',who:people[i],
+        const remaining=player.bets.reduce((n,b)=>n+Math.max(0,b.alive-b.paid),0);
+        events.push({...single,score:single?.score || 'Ticket update',who:people[i],remaining,
           action:single?.action || (lost?'out':'in'),kind:lost?'loss':'win',bucket:lost?'dead':'won',
           acca:true,folds:bet.folds,detail:`${player.name}’s ${bet.type} ${lost?'is out':'is in'}`,priority:5});
       });
@@ -125,7 +131,12 @@
       const scored=deltas.some(d=>d>0);
       const loser=down.findIndex((d,i)=>d && !up[i] && up[1-i] && !down[1-i]);
       let event;
-      if (loser>=0 && (scored || lost[loser])) {
+      if(base.duelMove && !lost.some(Boolean) && !won.some(Boolean) && deltas.some(n=>n>=2)){
+        const i=base.duelMove.up, other=1-i;
+        event={kind:'split',bucket:'rival',who:people[other],priority:4,
+          totalSide:game.legs[other].find(l=>l.totalSide)?.totalSide,
+          detail:names[i]+' helped · '+names[other]+' hurt'};
+      } else if (loser>=0 && (scored || lost[loser])) {
         const other=1-loser;
         event={kind:'split',bucket:'rival',who:people[loser],priority:4,action:base.action || 'lost',
           detail:`${names[other]} ${won[other]?'won':'ahead'} · ${names[loser]} ${lost[loser]?'lost':'behind'}`};
@@ -456,6 +467,16 @@
     copy.classList.add('rx-report');
     copy.querySelector('.tether-box')?.remove();
     copy.querySelector('.swing-summary')?.remove();
+    copy.querySelector('.duel-live')?.remove();
+    copy.querySelector('.extra-pick')?.remove();
+    if(event.duelMove){
+      const up=event.duelMove.up;
+      const swing=make(copy,'div','duel-line duel-live'+(before.duel.direct?' direct':''));
+      make(swing,'strong','duel-title',before.duel.direct?'HEAD-TO-HEAD':'THIS SCORE');
+      const move=make(swing,'span','duel-move');
+      make(move,'span','duel-up','↑ '+names[up]);
+      make(move,'span','duel-down','↓ '+names[1-up]);
+    }
     const mid=copy.querySelector('.pb-mid');
     if (!mid) return;
     const action={td:'Touchdown',fg:'Field goal',safety:'Safety',one:'Extra point',two:'Two points'};
@@ -498,13 +519,15 @@
       const items=after.legs[i];
       if (!items.length) { make(cell,'strong','rx-bet','No pick'); continue; }
       // Where a game has several selections, lead with the one that changed.
-      const leg=items.find(l=>before.legs[i].some(x=>x.index===l.index && x.state!==l.state)) || items[0];
+      const leg=(event.duelMove && items.find(l=>l.margin!=null)) ||
+        items.find(l=>before.legs[i].some(x=>x.index===l.index && x.state!==l.state)) || items[0];
       const prior=before.legs[i].find(x=>x.index===leg.index);
       const {title,value,need,status,metric}=leg.position;
       const locked=event.acca && event.who===people[i];
       const states={won:'Won',lost:'Lost',ahead:'Ahead',behind:'Behind',push:'Push',level:'Level',check:'Check',waiting:'Upcoming'};
       const tone=status==='In play'?'open':leg.state;
-      make(header,'span','rx-result '+tone,locked?(event.kind==='win'?'Acca won':'Acca out'):status||states[leg.state]);
+      const fold=event.folds?event.folds+'-fold':'Acca';
+      make(header,'span','rx-result '+tone,locked?fold+(event.kind==='win'?' won':' out'):status||states[leg.state]);
       make(cell,'strong','rx-bet',title+(items.length>1?' +'+(items.length-1)+' more':''));
       const from=prior?.position?.value;
       if (value) {
@@ -514,6 +537,8 @@
         make(line,'b','',value);
       }
       if (need) make(cell,'div','rx-need',need);
+      if(locked && event.remaining)make(cell,'div','rx-need',event.remaining.toLocaleString('en-GB')+
+        (event.remaining===1?' line still open':' lines still open'));
     }
   }
 

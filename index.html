@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261219-2257">
+<meta name="st-build" content="20261219-2317">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -126,16 +126,232 @@ const WEEK = /* ===== WEEK TICKET JSON START (same structure as week.json - swap
       "opp": "MIN",
       "line": "+4.5",
       "odds": 1.84
+    },
+    {
+      "team": "SEA",
+      "opp": "PHI",
+      "odds": 5.5,
+      "label": "Sam Darnold · 20+ rushing yards",
+      "props": [
+        {
+          "player": "Sam Darnold",
+          "team": "SEA",
+          "stat": "rushingYards",
+          "op": ">=",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "team": "BUF",
+      "opp": "CHI",
+      "odds": 1.48,
+      "label": "Josh Allen · Anytime TD scorer",
+      "props": [
+        {
+          "player": "Josh Allen",
+          "team": "BUF",
+          "stat": "anytimeTouchdowns",
+          "op": ">=",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "team": "ATL",
+      "opp": "WSH",
+      "odds": 2.05,
+      "label": "Bijan Robinson · Under 3.5 receptions",
+      "props": [
+        {
+          "player": "Bijan Robinson",
+          "team": "ATL",
+          "stat": "receptions",
+          "op": "<",
+          "line": 3.5
+        }
+      ]
+    },
+    {
+      "team": "PIT",
+      "opp": "BAL",
+      "odds": 1.74,
+      "label": "Pat Freiermuth · Over 2.5 receptions",
+      "props": [
+        {
+          "player": "Pat Freiermuth",
+          "team": "PIT",
+          "stat": "receptions",
+          "op": ">",
+          "line": 2.5
+        }
+      ]
+    },
+    {
+      "team": "CIN",
+      "opp": "CAR",
+      "line": "-3.5",
+      "odds": 1.96
+    },
+    {
+      "team": "CLE",
+      "opp": "NYG",
+      "odds": 2.22,
+      "label": "Harold Fannin Jr. · Under 4.5 receptions",
+      "props": [
+        {
+          "player": "Harold Fannin Jr.",
+          "team": "CLE",
+          "stat": "receptions",
+          "op": "<",
+          "line": 4.5
+        }
+      ]
+    },
+    {
+      "team": "TEN",
+      "opp": "IND",
+      "odds": 1.68,
+      "label": "Gunnar Helm · Under 3.5 receptions",
+      "props": [
+        {
+          "player": "Gunnar Helm",
+          "team": "TEN",
+          "stat": "receptions",
+          "op": "<",
+          "line": 3.5
+        }
+      ]
+    },
+    {
+      "team": "MIA",
+      "opp": "GB",
+      "odds": 2.1,
+      "label": "Caleb Douglas · Under 3.5 receptions",
+      "props": [
+        {
+          "player": "Caleb Douglas",
+          "team": "MIA",
+          "stat": "receptions",
+          "op": "<",
+          "line": 3.5
+        }
+      ]
+    },
+    {
+      "team": "TB",
+      "opp": "NO",
+      "line": "-6.5",
+      "odds": 1.89
+    },
+    {
+      "team": "NYJ",
+      "opp": "ARI",
+      "odds": 1.66,
+      "label": "Mason Taylor · 20+ receiving yards",
+      "props": [
+        {
+          "player": "Mason Taylor",
+          "team": "NYJ",
+          "stat": "receivingYards",
+          "op": ">=",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "team": "LAR",
+      "opp": "DAL",
+      "odds": 2.2,
+      "label": "Matthew Stafford · Over 0.5 rushing yards",
+      "props": [
+        {
+          "player": "Matthew Stafford",
+          "team": "LAR",
+          "stat": "rushingYards",
+          "op": ">",
+          "line": 0.5
+        }
+      ]
+    },
+    {
+      "team": "DEN",
+      "opp": "LV",
+      "odds": 2.25,
+      "label": "Jonah Coleman · Over 1.5 receptions",
+      "props": [
+        {
+          "player": "Jonah Coleman",
+          "team": "DEN",
+          "stat": "receptions",
+          "op": ">",
+          "line": 1.5
+        }
+      ]
+    },
+    {
+      "team": "DET",
+      "opp": "MIN",
+      "odds": 1.9,
+      "label": "Sam LaPorta · Over 3.5 receptions",
+      "props": [
+        {
+          "player": "Sam LaPorta",
+          "team": "DET",
+          "stat": "receptions",
+          "op": ">",
+          "line": 3.5
+        }
+      ]
     }
   ],
   "bets": [
     {
-      "type": "14-fold",
+      "type": "14-fold · Games",
       "lines": 1,
       "stake_per_line": 20,
       "total_stake": 20,
       "potential": 227479.84,
-      "boost": 0.5
+      "boost": 0.5,
+      "legs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "type": "14-fold · Player mix",
+      "lines": 1,
+      "stake_per_line": 20,
+      "total_stake": 20,
+      "potential": 502959.26,
+      "legs": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        7,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ]
     }
   ],
   "players": {
@@ -235,20 +451,236 @@ const WEEK = /* ===== WEEK TICKET JSON START (same structure as week.json - swap
           "opp": "MIN",
           "line": "+4.5",
           "odds": 1.84
+        },
+        {
+          "team": "SEA",
+          "opp": "PHI",
+          "odds": 5.5,
+          "label": "Sam Darnold · 20+ rushing yards",
+          "props": [
+            {
+              "player": "Sam Darnold",
+              "team": "SEA",
+              "stat": "rushingYards",
+              "op": ">=",
+              "line": 20
+            }
+          ]
+        },
+        {
+          "team": "BUF",
+          "opp": "CHI",
+          "odds": 1.48,
+          "label": "Josh Allen · Anytime TD scorer",
+          "props": [
+            {
+              "player": "Josh Allen",
+              "team": "BUF",
+              "stat": "anytimeTouchdowns",
+              "op": ">=",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "team": "ATL",
+          "opp": "WSH",
+          "odds": 2.05,
+          "label": "Bijan Robinson · Under 3.5 receptions",
+          "props": [
+            {
+              "player": "Bijan Robinson",
+              "team": "ATL",
+              "stat": "receptions",
+              "op": "<",
+              "line": 3.5
+            }
+          ]
+        },
+        {
+          "team": "PIT",
+          "opp": "BAL",
+          "odds": 1.74,
+          "label": "Pat Freiermuth · Over 2.5 receptions",
+          "props": [
+            {
+              "player": "Pat Freiermuth",
+              "team": "PIT",
+              "stat": "receptions",
+              "op": ">",
+              "line": 2.5
+            }
+          ]
+        },
+        {
+          "team": "CIN",
+          "opp": "CAR",
+          "line": "-3.5",
+          "odds": 1.96
+        },
+        {
+          "team": "CLE",
+          "opp": "NYG",
+          "odds": 2.22,
+          "label": "Harold Fannin Jr. · Under 4.5 receptions",
+          "props": [
+            {
+              "player": "Harold Fannin Jr.",
+              "team": "CLE",
+              "stat": "receptions",
+              "op": "<",
+              "line": 4.5
+            }
+          ]
+        },
+        {
+          "team": "TEN",
+          "opp": "IND",
+          "odds": 1.68,
+          "label": "Gunnar Helm · Under 3.5 receptions",
+          "props": [
+            {
+              "player": "Gunnar Helm",
+              "team": "TEN",
+              "stat": "receptions",
+              "op": "<",
+              "line": 3.5
+            }
+          ]
+        },
+        {
+          "team": "MIA",
+          "opp": "GB",
+          "odds": 2.1,
+          "label": "Caleb Douglas · Under 3.5 receptions",
+          "props": [
+            {
+              "player": "Caleb Douglas",
+              "team": "MIA",
+              "stat": "receptions",
+              "op": "<",
+              "line": 3.5
+            }
+          ]
+        },
+        {
+          "team": "TB",
+          "opp": "NO",
+          "line": "-6.5",
+          "odds": 1.89
+        },
+        {
+          "team": "NYJ",
+          "opp": "ARI",
+          "odds": 1.66,
+          "label": "Mason Taylor · 20+ receiving yards",
+          "props": [
+            {
+              "player": "Mason Taylor",
+              "team": "NYJ",
+              "stat": "receivingYards",
+              "op": ">=",
+              "line": 20
+            }
+          ]
+        },
+        {
+          "team": "LAR",
+          "opp": "DAL",
+          "odds": 2.2,
+          "label": "Matthew Stafford · Over 0.5 rushing yards",
+          "props": [
+            {
+              "player": "Matthew Stafford",
+              "team": "LAR",
+              "stat": "rushingYards",
+              "op": ">",
+              "line": 0.5
+            }
+          ]
+        },
+        {
+          "team": "DEN",
+          "opp": "LV",
+          "odds": 2.25,
+          "label": "Jonah Coleman · Over 1.5 receptions",
+          "props": [
+            {
+              "player": "Jonah Coleman",
+              "team": "DEN",
+              "stat": "receptions",
+              "op": ">",
+              "line": 1.5
+            }
+          ]
+        },
+        {
+          "team": "DET",
+          "opp": "MIN",
+          "odds": 1.9,
+          "label": "Sam LaPorta · Over 3.5 receptions",
+          "props": [
+            {
+              "player": "Sam LaPorta",
+              "team": "DET",
+              "stat": "receptions",
+              "op": ">",
+              "line": 3.5
+            }
+          ]
         }
       ],
       "bets": [
         {
-          "type": "14-fold",
+          "type": "14-fold · Games",
           "lines": 1,
           "stake_per_line": 20,
           "total_stake": 20,
           "potential": 227479.84,
-          "boost": 0.5
+          "boost": 0.5,
+          "legs": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "type": "14-fold · Player mix",
+          "lines": 1,
+          "stake_per_line": 20,
+          "total_stake": 20,
+          "potential": 502959.26,
+          "legs": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            7,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26
+          ]
         }
       ],
       "bookmaker": "bet365",
-      "slip_note": "£20.00 on one 14-fold. The quoted £227,479.84 return includes the 50% acca boost of £75,819.94."
+      "slip_note": "Both £20.00 slips include Houston −3.5. The Games return of £227,479.84 includes a £75,819.94 boost. The Player mix return of £502,959.26 is the bookmaker’s quote."
     },
     "bruce": {
       "name": "Boet",
@@ -373,10 +805,22 @@ const WEEK = /* ===== WEEK TICKET JSON START (same structure as week.json - swap
           "total_stake": 10,
           "potential": 347868.04,
           "boost_amount": 100000
+        },
+        {
+          "type": "12-folds",
+          "lines": 455,
+          "stake_per_line": 0.1,
+          "total_stake": 45.5
+        },
+        {
+          "type": "4-folds",
+          "lines": 1365,
+          "stake_per_line": 0.1,
+          "total_stake": 136.5
         }
       ],
       "bookmaker": "bet365",
-      "slip_note": "£10.00 on one 15-fold. The quoted £347,868.04 return includes a £100,000.00 acca boost."
+      "slip_note": "All three bets use the same 15 picks. The £10.00 15-fold includes a £100,000.00 boost in its quoted £347,868.04 return. The 12-folds and 4-folds use the slip odds at 10p a line, with no extra boost assumed."
     }
   },
   "bookmaker": "bet365",
@@ -2568,7 +3012,7 @@ const LIVE_ESPN_URL = `https://site.api.espn.com/apis/site/v2/sports/football/nf
 const ESPN_SUMMARY_URL = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=';
 const ESPN_STANDINGS_URL = 'https://site.api.espn.com/apis/v2/sports/football/nfl/standings';
 const GAMES = /* ===== BAKED GAMES START ===== */
-[{"id":"401873124","date":"2026-12-18T01:15Z","state":"post","completed":true,"detail":"Final","name":"STATUS_FINAL","period":4,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"25","ab":"SF","name":"49ers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sf.png","score":31,"color":"aa0000"},{"id":"24","ab":"LAC","name":"Chargers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lac.png","score":21,"color":"0080c6"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873125","date":"2026-12-19T22:00Z","state":"in","completed":false,"detail":"2:00 - 2nd","name":"STATUS_IN_PROGRESS","period":2,"clock":"2:00","playId":"4018731251386","probability":{"tiePercentage":0,"homeWinPercentage":0.3979,"awayWinPercentage":0.6021000000000001,"secondsLeft":0},"teams":[{"id":"26","ab":"SEA","name":"Seahawks","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sea.png","score":6,"color":"002a5c"},{"id":"21","ab":"PHI","name":"Eagles","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png","score":10,"color":"06424d"}],"possession":"21","possessionText":"SEA 20","redZone":true,"dd":"1st & 10","yardLine":80},{"id":"401873126","date":"2026-12-20T01:20Z","state":"pre","completed":false,"detail":"12/19 - 8:20 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"3","ab":"CHI","name":"Bears","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png","score":0,"color":"0b1c3a"},{"id":"2","ab":"BUF","name":"Bills","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png","score":0,"color":"00338d"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873129","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"4","ab":"CIN","name":"Bengals","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png","score":0,"color":"fb4f14"},{"id":"29","ab":"CAR","name":"Panthers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/car.png","score":0,"color":"0085ca"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873133","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"15","ab":"MIA","name":"Dolphins","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/mia.png","score":0,"color":"008e97"},{"id":"9","ab":"GB","name":"Packers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/gb.png","score":0,"color":"204e32"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873132","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"30","ab":"JAX","name":"Jaguars","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/jax.png","score":0,"color":"007487"},{"id":"34","ab":"HOU","name":"Texans","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png","score":0,"color":"021018"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873130","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"5","ab":"CLE","name":"Browns","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cle.png","score":0,"color":"472a08"},{"id":"19","ab":"NYG","name":"Giants","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyg.png","score":0,"color":"003c7f"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873128","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"33","ab":"BAL","name":"Ravens","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/bal.png","score":0,"color":"29126f"},{"id":"23","ab":"PIT","name":"Steelers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png","score":0,"color":"000000"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873134","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"18","ab":"NO","name":"Saints","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png","score":0,"color":"d3bc8d"},{"id":"27","ab":"TB","name":"Buccaneers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/tb.png","score":0,"color":"bd1c36"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873131","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"11","ab":"IND","name":"Colts","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ind.png","score":0,"color":"003b75"},{"id":"10","ab":"TEN","name":"Titans","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ten.png","score":0,"color":"4495d2"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873127","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"1","ab":"ATL","name":"Falcons","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/atl.png","score":0,"color":"a71930"},{"id":"28","ab":"WSH","name":"Commanders","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/wsh.png","score":0,"color":"5a1414"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873135","date":"2026-12-20T21:05Z","state":"pre","completed":false,"detail":"12/20 - 4:05 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"20","ab":"NYJ","name":"Jets","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyj.png","score":0,"color":"115740"},{"id":"22","ab":"ARI","name":"Cardinals","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png","score":0,"color":"a40227"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873136","date":"2026-12-20T21:25Z","state":"pre","completed":false,"detail":"12/20 - 4:25 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"6","ab":"DAL","name":"Cowboys","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png","score":0,"color":"002a5c"},{"id":"14","ab":"LAR","name":"Rams","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lar.png","score":0,"color":"003594"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873137","date":"2026-12-20T21:25Z","state":"pre","completed":false,"detail":"12/20 - 4:25 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"7","ab":"DEN","name":"Broncos","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/den.png","score":0,"color":"0a2343"},{"id":"13","ab":"LV","name":"Raiders","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lv.png","score":0,"color":"000000"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873138","date":"2026-12-21T01:20Z","state":"pre","completed":false,"detail":"12/20 - 8:20 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"8","ab":"DET","name":"Lions","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png","score":0,"color":"0076b6"},{"id":"16","ab":"MIN","name":"Vikings","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png","score":0,"color":"4f2683"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873139","date":"2026-12-22T01:15Z","state":"pre","completed":false,"detail":"12/21 - 8:15 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"17","ab":"NE","name":"Patriots","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ne.png","score":0,"color":"002a5c"},{"id":"12","ab":"KC","name":"Chiefs","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/kc.png","score":0,"color":"e31837"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null}]
+[{"id":"401873124","date":"2026-12-18T01:15Z","state":"post","completed":true,"detail":"Final","name":"STATUS_FINAL","period":4,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"25","ab":"SF","name":"49ers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sf.png","score":31,"color":"aa0000"},{"id":"24","ab":"LAC","name":"Chargers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lac.png","score":21,"color":"0080c6"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873125","date":"2026-12-19T22:00Z","state":"in","completed":false,"detail":"Halftime","name":"STATUS_HALFTIME","period":2,"clock":"0:00","playId":"4018731251774","probability":{"tiePercentage":0,"homeWinPercentage":0.2904,"awayWinPercentage":0.7096,"secondsLeft":0},"teams":[{"id":"26","ab":"SEA","name":"Seahawks","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sea.png","score":6,"color":"002a5c"},{"id":"21","ab":"PHI","name":"Eagles","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png","score":10,"color":"06424d"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":28},{"id":"401873126","date":"2026-12-20T01:20Z","state":"pre","completed":false,"detail":"12/19 - 8:20 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"3","ab":"CHI","name":"Bears","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png","score":0,"color":"0b1c3a"},{"id":"2","ab":"BUF","name":"Bills","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png","score":0,"color":"00338d"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873129","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"4","ab":"CIN","name":"Bengals","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png","score":0,"color":"fb4f14"},{"id":"29","ab":"CAR","name":"Panthers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/car.png","score":0,"color":"0085ca"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873133","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"15","ab":"MIA","name":"Dolphins","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/mia.png","score":0,"color":"008e97"},{"id":"9","ab":"GB","name":"Packers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/gb.png","score":0,"color":"204e32"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873132","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"30","ab":"JAX","name":"Jaguars","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/jax.png","score":0,"color":"007487"},{"id":"34","ab":"HOU","name":"Texans","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png","score":0,"color":"021018"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873130","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"5","ab":"CLE","name":"Browns","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cle.png","score":0,"color":"472a08"},{"id":"19","ab":"NYG","name":"Giants","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyg.png","score":0,"color":"003c7f"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873128","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"33","ab":"BAL","name":"Ravens","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/bal.png","score":0,"color":"29126f"},{"id":"23","ab":"PIT","name":"Steelers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png","score":0,"color":"000000"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873134","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"18","ab":"NO","name":"Saints","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png","score":0,"color":"d3bc8d"},{"id":"27","ab":"TB","name":"Buccaneers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/tb.png","score":0,"color":"bd1c36"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873131","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"11","ab":"IND","name":"Colts","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ind.png","score":0,"color":"003b75"},{"id":"10","ab":"TEN","name":"Titans","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ten.png","score":0,"color":"4495d2"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873127","date":"2026-12-20T18:00Z","state":"pre","completed":false,"detail":"12/20 - 1:00 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"1","ab":"ATL","name":"Falcons","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/atl.png","score":0,"color":"a71930"},{"id":"28","ab":"WSH","name":"Commanders","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/wsh.png","score":0,"color":"5a1414"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873135","date":"2026-12-20T21:05Z","state":"pre","completed":false,"detail":"12/20 - 4:05 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"20","ab":"NYJ","name":"Jets","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyj.png","score":0,"color":"115740"},{"id":"22","ab":"ARI","name":"Cardinals","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png","score":0,"color":"a40227"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873136","date":"2026-12-20T21:25Z","state":"pre","completed":false,"detail":"12/20 - 4:25 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"6","ab":"DAL","name":"Cowboys","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png","score":0,"color":"002a5c"},{"id":"14","ab":"LAR","name":"Rams","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lar.png","score":0,"color":"003594"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873137","date":"2026-12-20T21:25Z","state":"pre","completed":false,"detail":"12/20 - 4:25 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"7","ab":"DEN","name":"Broncos","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/den.png","score":0,"color":"0a2343"},{"id":"13","ab":"LV","name":"Raiders","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lv.png","score":0,"color":"000000"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873138","date":"2026-12-21T01:20Z","state":"pre","completed":false,"detail":"12/20 - 8:20 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"8","ab":"DET","name":"Lions","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png","score":0,"color":"0076b6"},{"id":"16","ab":"MIN","name":"Vikings","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png","score":0,"color":"4f2683"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null},{"id":"401873139","date":"2026-12-22T01:15Z","state":"pre","completed":false,"detail":"12/21 - 8:15 PM EST","name":"STATUS_SCHEDULED","period":0,"clock":"0:00","playId":null,"probability":null,"teams":[{"id":"17","ab":"NE","name":"Patriots","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ne.png","score":0,"color":"002a5c"},{"id":"12","ab":"KC","name":"Chiefs","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/kc.png","score":0,"color":"e31837"}],"possession":null,"possessionText":"","redZone":false,"dd":"","yardLine":null}]
 /* ===== BAKED GAMES END ===== */;
 const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"LAC":{"w":2,"l":11,"t":0,"gp":13,"pf":231,"pa":339,"ppg":17.8,"papg":26.1,"diff":-108,"expW":3.7334183906526346,"luck":-1.7334183906526346,"streak":1},"TEN":{"w":2,"l":11,"t":0,"gp":13,"pf":268,"pa":378,"ppg":20.6,"papg":29.1,"diff":-110,"expW":3.988572491350855,"luck":-1.9885724913508551,"streak":-1},"MIA":{"w":1,"l":12,"t":0,"gp":13,"pf":202,"pa":343,"ppg":15.5,"papg":26.4,"diff":-141,"expW":2.8842544828574646,"luck":-1.8842544828574646,"streak":-7},"BUF":{"w":11,"l":2,"t":0,"gp":13,"pf":390,"pa":281,"ppg":30,"papg":21.6,"diff":109,"expW":8.905058923079917,"luck":2.094941076920083,"streak":1},"DEN":{"w":10,"l":3,"t":0,"gp":13,"pf":306,"pa":269,"ppg":23.5,"papg":20.7,"diff":37,"expW":7.4850043083527105,"luck":2.5149956916472895,"streak":2},"CIN":{"w":9,"l":4,"t":0,"gp":13,"pf":357,"pa":271,"ppg":27.5,"papg":20.8,"diff":86,"expW":8.550541460306905,"luck":0.44945853969309546,"streak":1},"KC":{"w":9,"l":4,"t":0,"gp":13,"pf":318,"pa":216,"ppg":24.5,"papg":16.6,"diff":102,"expW":9.286672547927205,"luck":-0.2866725479272052,"streak":-1},"JAX":{"w":8,"l":4,"t":0,"gp":12,"pf":333,"pa":214,"ppg":27.8,"papg":17.8,"diff":119,"expW":8.884536936636113,"luck":-0.8845369366361133,"streak":-1},"PIT":{"w":8,"l":4,"t":0,"gp":12,"pf":254,"pa":216,"ppg":21.2,"papg":18,"diff":38,"expW":7.138259236438115,"luck":0.861740763561885,"streak":2},"CLE":{"w":8,"l":5,"t":0,"gp":13,"pf":255,"pa":259,"ppg":19.6,"papg":19.9,"diff":-4,"expW":6.3801279037051986,"luck":1.6198720962948014,"streak":2},"NE":{"w":7,"l":6,"t":0,"gp":13,"pf":291,"pa":286,"ppg":22.4,"papg":22,"diff":5,"expW":6.633476776231067,"luck":0.3665232237689331,"streak":-1},"HOU":{"w":5,"l":8,"t":0,"gp":13,"pf":314,"pa":280,"ppg":24.2,"papg":21.5,"diff":34,"expW":7.377345547487273,"luck":-2.3773455474872733,"streak":-2},"LV":{"w":5,"l":8,"t":0,"gp":13,"pf":309,"pa":381,"ppg":23.8,"papg":29.3,"diff":-72,"expW":4.918983722620038,"luck":0.08101627737996164,"streak":-1},"NYJ":{"w":4,"l":9,"t":0,"gp":13,"pf":266,"pa":314,"ppg":20.5,"papg":24.2,"diff":-48,"expW":5.238391447747174,"luck":-1.2383914477471736,"streak":-1},"BAL":{"w":4,"l":9,"t":0,"gp":13,"pf":297,"pa":353,"ppg":22.8,"papg":27.2,"diff":-56,"expW":5.187777469947455,"luck":-1.1877774699474548,"streak":-8},"IND":{"w":4,"l":9,"t":0,"gp":13,"pf":268,"pa":331,"ppg":20.6,"papg":25.5,"diff":-63,"expW":4.906863535585085,"luck":-0.9068635355850851,"streak":1},"SF":{"w":12,"l":1,"t":0,"gp":13,"pf":396,"pa":258,"ppg":30.5,"papg":19.8,"diff":138,"expW":9.543077967634474,"luck":2.456922032365526,"streak":6},"ARI":{"w":4,"l":9,"t":0,"gp":13,"pf":247,"pa":388,"ppg":19,"papg":29.8,"diff":-141,"expW":3.319418642659902,"luck":0.6805813573400981,"streak":1},"ATL":{"w":3,"l":10,"t":0,"gp":13,"pf":240,"pa":333,"ppg":18.5,"papg":25.6,"diff":-93,"expW":4.096859281543121,"luck":-1.0968592815431206,"streak":-6},"NO":{"w":3,"l":10,"t":0,"gp":13,"pf":279,"pa":361,"ppg":21.5,"papg":27.8,"diff":-82,"expW":4.574786345409062,"luck":-1.5747863454090618,"streak":-5},"CHI":{"w":11,"l":2,"t":0,"gp":13,"pf":357,"pa":264,"ppg":27.5,"papg":20.3,"diff":93,"expW":8.730237668958452,"luck":2.269762331041548,"streak":8},"DET":{"w":10,"l":3,"t":0,"gp":13,"pf":374,"pa":295,"ppg":28.8,"papg":22.7,"diff":79,"expW":8.280963398965923,"luck":1.7190366010340767,"streak":2},"MIN":{"w":10,"l":3,"t":0,"gp":13,"pf":254,"pa":201,"ppg":19.5,"papg":15.5,"diff":53,"expW":8.25777751468706,"luck":1.74222248531294,"streak":3},"SEA":{"w":8,"l":5,"t":0,"gp":13,"pf":314,"pa":215,"ppg":24.2,"papg":16.5,"diff":99,"expW":9.236060383091885,"luck":-1.2360603830918855,"streak":2},"NYG":{"w":7,"l":5,"t":1,"gp":13,"pf":293,"pa":315,"ppg":22.5,"papg":24.2,"diff":-22,"expW":5.943702997401667,"luck":1.056297002598333,"streak":-2},"CAR":{"w":7,"l":6,"t":0,"gp":13,"pf":361,"pa":354,"ppg":27.8,"papg":27.2,"diff":7,"expW":6.650795938561816,"luck":0.3492040614381837,"streak":1},"LAR":{"w":7,"l":6,"t":0,"gp":13,"pf":296,"pa":244,"ppg":22.8,"papg":18.8,"diff":52,"expW":7.9625929314665305,"luck":-0.9625929314665305,"streak":-2},"GB":{"w":7,"l":6,"t":0,"gp":13,"pf":309,"pa":307,"ppg":23.8,"papg":23.6,"diff":2,"expW":6.550015422373288,"luck":0.4499845776267124,"streak":-1},"WSH":{"w":6,"l":6,"t":1,"gp":13,"pf":287,"pa":306,"ppg":22.1,"papg":23.5,"diff":-19,"expW":6.007195017964682,"luck":-0.007195017964681583,"streak":1},"TB":{"w":5,"l":8,"t":0,"gp":13,"pf":296,"pa":291,"ppg":22.8,"papg":22.4,"diff":5,"expW":6.631203408018981,"luck":-1.6312034080189806,"streak":2},"DAL":{"w":5,"l":8,"t":0,"gp":13,"pf":385,"pa":387,"ppg":29.6,"papg":29.8,"diff":-2,"expW":6.460091085790519,"luck":-1.460091085790519,"streak":-2},"PHI":{"w":4,"l":9,"t":0,"gp":13,"pf":244,"pa":341,"ppg":18.8,"papg":26.2,"diff":-97,"expW":4.049062849455008,"luck":-0.04906284945500783,"streak":-2}},"games":[{"id":"401873124","date":"2026-12-18T01:15Z","state":"pre","provider":"DraftKings","awayId":"25","homeId":"24","reportTime":1797272413000,"detail":"12/17 - 8:15 PM EST","away":{"ab":"SF","name":"49ers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sf.png","rec":"12-1","roadRec":"4-1"},"home":{"ab":"LAC","name":"Chargers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lac.png","rec":"2-11","homeRec":"0-6"},"isDiv":false,"indoor":false,"venue":"SoFi Stadium","weather":"Mostly clear","temp":68,"spreadTxt":"SF -11.5","openAwaySp":2.5,"curAwaySp":-11.5,"openHomeSp":-2.5,"curHomeSp":11.5,"spMove":-14,"openTot":47.5,"curTot":49.5,"totMove":2,"overDec":1.9090909090909092,"underDec":1.9090909090909092,"awaySpDec":1.8771929824561404,"homeSpDec":1.9523809523809523,"awayDec":1.135135135135135,"homeDec":6.26,"fpiHome":14.1,"fpiAway":85.8,"restHome":4,"restAway":4,"teamStats":{"SF":{"totalPointsPerGame":30.5,"yardsPerGame":396.8,"passingYardsPerGame":259.9,"rushingYardsPerGame":136.8,"totalPointsPerGameAllowed":19.8,"yardsPerGameAllowed":321.8,"passingYardsPerGameAllowed":236.5,"rushingYardsPerGameAllowed":85.2},"LAC":{"totalPointsPerGame":17.8,"yardsPerGame":312.8,"passingYardsPerGame":193.5,"rushingYardsPerGame":119.2,"totalPointsPerGameAllowed":26.1,"yardsPerGameAllowed":356.1,"passingYardsPerGameAllowed":237.8,"rushingYardsPerGameAllowed":118.3}},"leaders":{"SF":{"passingYards":{"name":"Brock Purdy","short":"B. Purdy","pos":"QB","raw":"251/352, 3,149 YDS, 29 TD, 5 INT","yds":3149,"ypg":242.2,"td":29,"tdpg":2.23,"int":5},"rushingYards":{"name":"Christian McCaffrey","short":"C. McCaffrey","pos":"RB","raw":"171 CAR, 787 YDS, 11 TD","yds":787,"ypg":60.5,"td":11,"tdpg":0.85,"car":171},"receivingYards":{"name":"George Kittle","short":"G. Kittle","pos":"TE","raw":"55 REC, 724 YDS, 10 TD","yds":724,"ypg":55.7,"td":10,"tdpg":0.77,"rec":55,"rpg":4.2},"sacks":{"name":"Osa Odighizuwa","short":"O. Odighizuwa","pos":"DT","raw":"6","sacks":6}},"LAC":{"passingYards":{"name":"Justin Herbert","short":"J. Herbert","pos":"QB","raw":"206/328, 2,312 YDS, 11 TD, 14 INT","yds":2312,"ypg":177.8,"td":11,"tdpg":0.85,"int":14},"rushingYards":{"name":"Omarion Hampton","short":"O. Hampton","pos":"RB","raw":"192 CAR, 764 YDS, 6 TD","yds":764,"ypg":58.8,"td":6,"tdpg":0.46,"car":192},"receivingYards":{"name":"Ladd McConkey","short":"L. McConkey","pos":"WR","raw":"36 REC, 533 YDS, 4 TD","yds":533,"ypg":41,"td":4,"tdpg":0.31,"rec":36,"rpg":2.8},"sacks":{"name":"Khalil Mack","short":"K. Mack","pos":"LB","raw":"5","sacks":5}}},"last5":{"SF":[{"atVs":"vs","opp":"LAR","res":"W","my":27,"op":12,"tot":39},{"atVs":"@","opp":"NYG","res":"W","my":33,"op":23,"tot":56},{"atVs":"vs","opp":"SEA","res":"W","my":20,"op":17,"tot":37},{"atVs":"vs","opp":"MIN","res":"W","my":35,"op":10,"tot":45},{"atVs":"@","opp":"DAL","res":"W","my":46,"op":40,"tot":86}],"LAC":[{"atVs":"@","opp":"LV","res":"W","my":41,"op":18,"tot":59},{"atVs":"@","opp":"TB","res":"L","my":12,"op":20,"tot":32},{"atVs":"vs","opp":"NE","res":"L","my":10,"op":35,"tot":45},{"atVs":"vs","opp":"NYJ","res":"L","my":24,"op":27,"tot":51},{"atVs":"@","opp":"BAL","res":"W","my":23,"op":20,"tot":43}]},"injuries":{"SF":[{"name":"De'Zhaun Stribling","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"C.J. West","pos":"DT","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Knee - MCL"},{"name":"Malik Mustapha","pos":"S","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Forearm"},{"name":"Colton McKivitz","pos":"OT","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Ankle"},{"name":"Deommodore Lenoir","pos":"CB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Knee - MCL"}],"LAC":[{"name":"Kimani Vidal","pos":"RB","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - MCL"},{"name":"Daiyan Henley","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Tre' Harris","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Back"},{"name":"Brenen Thompson","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Rashawn Slater","pos":"OT","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Ankle"}]},"enriched":true},{"id":"401873125","date":"2026-12-19T22:00Z","state":"pre","provider":"DraftKings","awayId":"26","homeId":"21","reportTime":1797272413000,"detail":"12/19 - 5:00 PM EST","away":{"ab":"SEA","name":"Seahawks","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sea.png","rec":"8-5","roadRec":"2-3"},"home":{"ab":"PHI","name":"Eagles","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png","rec":"4-9","homeRec":"2-5"},"isDiv":false,"indoor":false,"venue":"Lincoln Financial Field","weather":"Cloudy","temp":42,"spreadTxt":"SEA -10","openAwaySp":1.5,"curAwaySp":-10,"openHomeSp":-1.5,"curHomeSp":10,"spMove":-11.5,"openTot":43.5,"curTot":39.5,"totMove":-4,"overDec":1.9433962264150944,"underDec":1.8849557522123894,"awaySpDec":null,"homeSpDec":1.9523809523809523,"awayDec":1.1821493624772312,"homeDec":5.15,"fpiHome":11.4,"fpiAway":88.5,"restHome":6,"restAway":6,"teamStats":{"SEA":{"totalPointsPerGame":24.2,"yardsPerGame":347.2,"passingYardsPerGame":223.9,"rushingYardsPerGame":123.2,"totalPointsPerGameAllowed":16.5,"yardsPerGameAllowed":262.3,"passingYardsPerGameAllowed":174.3,"rushingYardsPerGameAllowed":88},"PHI":{"totalPointsPerGame":18.8,"yardsPerGame":280.2,"passingYardsPerGame":191,"rushingYardsPerGame":89.2,"totalPointsPerGameAllowed":26.2,"yardsPerGameAllowed":378.2,"passingYardsPerGameAllowed":245.6,"rushingYardsPerGameAllowed":132.5}},"leaders":{"SEA":{"passingYards":{"name":"Sam Darnold","short":"S. Darnold","pos":"QB","raw":"170/270, 2,060 YDS, 17 TD, 11 INT","yds":2060,"ypg":158.5,"td":17,"tdpg":1.31,"int":11},"rushingYards":{"name":"Emanuel Wilson","short":"E. Wilson","pos":"RB","raw":"135 CAR, 562 YDS, 3 TD","yds":562,"ypg":43.2,"td":3,"tdpg":0.23,"car":135},"receivingYards":{"name":"Jaxon Smith-Njigba","short":"J. Smith-Njigba","pos":"WR","raw":"95 REC, 1,548 YDS, 14 TD","yds":1548,"ypg":119.1,"td":14,"tdpg":1.08,"rec":95,"rpg":7.3},"sacks":{"name":"Byron Murphy II","short":"B. Murphy II","pos":"DT","raw":"7","sacks":7}},"PHI":{"passingYards":{"name":"Jalen Hurts","short":"J. Hurts","pos":"QB","raw":"89/154, 933 YDS, 8 TD, 3 INT","yds":933,"ypg":71.8,"td":8,"tdpg":0.62,"int":3},"rushingYards":{"name":"Saquon Barkley","short":"S. Barkley","pos":"RB","raw":"114 CAR, 521 YDS, 6 TD","yds":521,"ypg":40.1,"td":6,"tdpg":0.46,"car":114},"receivingYards":{"name":"DeVonta Smith","short":"D. Smith","pos":"WR","raw":"46 REC, 611 YDS, 5 TD","yds":611,"ypg":47,"td":5,"tdpg":0.38,"rec":46,"rpg":3.5},"sacks":{"name":"Nolan Smith Jr.","short":"N. Smith Jr.","pos":"LB","raw":"8","sacks":8}}},"last5":{"SEA":[{"atVs":"vs","opp":"NYG","res":"W","my":38,"op":10,"tot":48},{"atVs":"vs","opp":"DAL","res":"W","my":36,"op":10,"tot":46},{"atVs":"@","opp":"SF","res":"L","my":17,"op":20,"tot":37},{"atVs":"@","opp":"LV","res":"W","my":21,"op":13,"tot":34},{"atVs":"vs","opp":"ARI","res":"W","my":17,"op":3,"tot":20}],"PHI":[{"atVs":"vs","opp":"IND","res":"L","my":0,"op":27,"tot":27},{"atVs":"@","opp":"ARI","res":"L","my":38,"op":39,"tot":77},{"atVs":"@","opp":"DAL","res":"W","my":39,"op":38,"tot":77},{"atVs":"vs","opp":"PIT","res":"W","my":19,"op":16,"tot":35},{"atVs":"vs","opp":"NYG","res":"L","my":11,"op":19,"tot":30}]},"injuries":{"SEA":[{"name":"Abraham Lucas","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Ankle"},{"name":"Nehemiah Pritchett","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Jarran Reed","pos":"DT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Toe"},{"name":"Anthony Bradford","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Knee"},{"name":"Jadarian Price","pos":"RB","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - ACL"},{"name":"Ty Okada","pos":"S","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Knee"},{"name":"Irv Charles","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Concussion"}],"PHI":[{"name":"Riq Woolen","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Quadriceps"},{"name":"Kelee Ringo","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Jeremiah Trotter Jr.","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Concussion"},{"name":"Jonathan Jones","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Dallas Goedert","pos":"TE","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Shoulder"},{"name":"Jalyx Hunt","pos":"LB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Hand"},{"name":"Michael Carter II","pos":"CB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Ribs"}]},"enriched":true},{"id":"401873126","date":"2026-12-20T01:20Z","state":"pre","provider":"DraftKings","awayId":"3","homeId":"2","reportTime":1797272413000,"detail":"12/19 - 8:20 PM EST","away":{"ab":"CHI","name":"Bears","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png","rec":"11-2","roadRec":"5-1"},"home":{"ab":"BUF","name":"Bills","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png","rec":"11-2","homeRec":"5-1"},"isDiv":false,"indoor":false,"venue":"Highmark Stadium","weather":"Cloudy","temp":32,"spreadTxt":"BUF -2.5","openAwaySp":3.5,"curAwaySp":2.5,"openHomeSp":-3.5,"curHomeSp":-2.5,"spMove":-1,"openTot":51.5,"curTot":54.5,"totMove":3,"overDec":1.8771929824561404,"underDec":1.9523809523809523,"awaySpDec":1.9523809523809523,"homeSpDec":1.8695652173913042,"awayDec":2.21,"homeDec":1.6993006993006992,"fpiHome":60.3,"fpiAway":39.4,"restHome":6,"restAway":6,"teamStats":{"CHI":{"totalPointsPerGame":27.5,"yardsPerGame":389.8,"passingYardsPerGame":253.2,"rushingYardsPerGame":136.5,"totalPointsPerGameAllowed":20.3,"yardsPerGameAllowed":347.4,"passingYardsPerGameAllowed":239.9,"rushingYardsPerGameAllowed":107.5},"BUF":{"totalPointsPerGame":30,"yardsPerGame":386.2,"passingYardsPerGame":239.3,"rushingYardsPerGame":146.9,"totalPointsPerGameAllowed":21.6,"yardsPerGameAllowed":340.2,"passingYardsPerGameAllowed":240.8,"rushingYardsPerGameAllowed":99.4}},"leaders":{"CHI":{"passingYards":{"name":"Caleb Williams","short":"C. Williams","pos":"QB","raw":"209/321, 2,528 YDS, 17 TD, 7 INT","yds":2528,"ypg":194.5,"td":17,"tdpg":1.31,"int":7},"rushingYards":{"name":"D'Andre Swift","short":"D. Swift","pos":"RB","raw":"189 CAR, 727 YDS, 11 TD","yds":727,"ypg":55.9,"td":11,"tdpg":0.85,"car":189},"receivingYards":{"name":"Rome Odunze","short":"R. Odunze","pos":"WR","raw":"51 REC, 852 YDS, 5 TD","yds":852,"ypg":65.5,"td":5,"tdpg":0.38,"rec":51,"rpg":3.9},"sacks":{"name":"Jeffery Simmons","short":"J. Simmons","pos":"DT","raw":"6","sacks":6}},"BUF":{"passingYards":{"name":"Josh Allen","short":"J. Allen","pos":"QB","raw":"250/388, 3,081 YDS, 20 TD, 13 INT","yds":3081,"ypg":237,"td":20,"tdpg":1.54,"int":13},"rushingYards":{"name":"James Cook III","short":"J. Cook III","pos":"RB","raw":"270 CAR, 1,326 YDS, 13 TD","yds":1326,"ypg":102,"td":13,"tdpg":1,"car":270},"receivingYards":{"name":"Khalil Shakir","short":"K. Shakir","pos":"WR","raw":"55 REC, 730 YDS, 3 TD","yds":730,"ypg":56.2,"td":3,"tdpg":0.23,"rec":55,"rpg":4.2},"sacks":{"name":"Greg Rousseau","short":"G. Rousseau","pos":"LB","raw":"12","sacks":12}}},"last5":{"CHI":[{"atVs":"@","opp":"MIA","res":"W","my":29,"op":23,"tot":52},{"atVs":"vs","opp":"JAX","res":"W","my":27,"op":9,"tot":36},{"atVs":"@","opp":"DET","res":"W","my":39,"op":35,"tot":74},{"atVs":"vs","opp":"NO","res":"W","my":21,"op":13,"tot":34},{"atVs":"vs","opp":"TB","res":"W","my":27,"op":24,"tot":51}],"BUF":[{"atVs":"@","opp":"GB","res":"W","my":40,"op":37,"tot":77},{"atVs":"@","opp":"NE","res":"L","my":24,"op":26,"tot":50},{"atVs":"vs","opp":"KC","res":"W","my":13,"op":10,"tot":23},{"atVs":"vs","opp":"MIA","res":"W","my":26,"op":9,"tot":35},{"atVs":"@","opp":"NYJ","res":"W","my":31,"op":12,"tot":43}]},"injuries":{"CHI":[{"name":"Colston Loveland","pos":"TE","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - MCL"},{"name":"Devin Bush","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee - ACL"},{"name":"Stephen Carlson","pos":"TE","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - ACL"},{"name":"D'Andre Swift","pos":"RB","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Hayden Large","pos":"TE","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Abdomen"},{"name":"Josh Blackwell","pos":"CB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Austin Booker","pos":"DE","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Oblique"},{"name":"Cam Lewis","pos":"CB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Ankle"}],"BUF":[{"name":"Greg Rousseau","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Dee Alford","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Forearm"},{"name":"Joshua Palmer","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Ar'maj Reed-Adams","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Back"},{"name":"Dorian Strong","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Neck"}]},"enriched":true},{"id":"401873133","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"15","homeId":"9","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"MIA","name":"Dolphins","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/mia.png","rec":"1-12","roadRec":"1-6"},"home":{"ab":"GB","name":"Packers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/gb.png","rec":"7-6","homeRec":"3-3"},"isDiv":false,"indoor":false,"venue":"Lambeau Field","weather":"Partly sunny","temp":37,"spreadTxt":"GB -13.5","openAwaySp":10.5,"curAwaySp":13.5,"openHomeSp":-10.5,"curHomeSp":-13.5,"spMove":3,"openTot":45.5,"curTot":43.5,"totMove":-2,"overDec":1.9433962264150944,"underDec":1.8849557522123894,"awaySpDec":1.8771929824561404,"homeSpDec":1.9433962264150944,"awayDec":7.4,"homeDec":1.1030927835051547,"fpiHome":86.7,"fpiAway":13.2,"restHome":7,"restAway":7,"teamStats":{"MIA":{"totalPointsPerGame":15.5,"yardsPerGame":294.2,"passingYardsPerGame":190.9,"rushingYardsPerGame":103.3,"totalPointsPerGameAllowed":26.4,"yardsPerGameAllowed":343.2,"passingYardsPerGameAllowed":228.9,"rushingYardsPerGameAllowed":114.3},"GB":{"totalPointsPerGame":23.8,"yardsPerGame":355.2,"passingYardsPerGame":281.9,"rushingYardsPerGame":73.3,"totalPointsPerGameAllowed":23.6,"yardsPerGameAllowed":349.2,"passingYardsPerGameAllowed":215.7,"rushingYardsPerGameAllowed":133.5}},"leaders":{"MIA":{"passingYards":{"name":"Malik Willis","short":"M. Willis","pos":"QB","raw":"121/208, 1,396 YDS, 6 TD, 6 INT","yds":1396,"ypg":107.4,"td":6,"tdpg":0.46,"int":6},"rushingYards":{"name":"Ollie Gordon II","short":"O. Gordon II","pos":"RB","raw":"161 CAR, 705 YDS, 4 TD","yds":705,"ypg":54.2,"td":4,"tdpg":0.31,"car":161},"receivingYards":{"name":"Caleb Douglas","short":"C. Douglas","pos":"WR","raw":"34 REC, 550 YDS, 3 TD","yds":550,"ypg":42.3,"td":3,"tdpg":0.23,"rec":34,"rpg":2.6},"sacks":{"name":"Chop Robinson","short":"C. Robinson","pos":"LB","raw":"7","sacks":7}},"GB":{"passingYards":{"name":"Jordan Love","short":"J. Love","pos":"QB","raw":"293/463, 3,662 YDS, 27 TD, 10 INT","yds":3662,"ypg":281.7,"td":27,"tdpg":2.08,"int":10},"rushingYards":{"name":"Kaleb Johnson","short":"K. Johnson","pos":"RB","raw":"65 CAR, 239 YDS, 1 TD","yds":239,"ypg":18.4,"td":1,"tdpg":0.08,"car":65},"receivingYards":{"name":"Christian Watson","short":"C. Watson","pos":"WR","raw":"66 REC, 1,132 YDS, 10 TD","yds":1132,"ypg":87.1,"td":10,"tdpg":0.77,"rec":66,"rpg":5.1},"sacks":{"name":"Lukas Van Ness","short":"L. Van Ness","pos":"DE","raw":"6","sacks":6}}},"last5":{"MIA":[{"atVs":"vs","opp":"CHI","res":"L","my":23,"op":29,"tot":52},{"atVs":"@","opp":"DEN","res":"L","my":10,"op":41,"tot":51},{"atVs":"vs","opp":"NYJ","res":"L","my":12,"op":23,"tot":35},{"atVs":"@","opp":"BUF","res":"L","my":9,"op":26,"tot":35},{"atVs":"@","opp":"IND","res":"L","my":22,"op":24,"tot":46}],"GB":[{"atVs":"vs","opp":"BUF","res":"L","my":37,"op":40,"tot":77},{"atVs":"@","opp":"NO","res":"W","my":33,"op":20,"tot":53},{"atVs":"@","opp":"LAR","res":"L","my":13,"op":26,"tot":39},{"atVs":"vs","opp":"MIN","res":"L","my":10,"op":30,"tot":40},{"atVs":"@","opp":"NE","res":"W","my":45,"op":27,"tot":72}]},"injuries":{"MIA":[{"name":"Malik Willis","pos":"QB","status":"Injured Reserve","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Groin"},{"name":"Chukwuebuka Godrick","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Elbow"},{"name":"Jared Wayne","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Quadriceps"},{"name":"Ollie Gordon II","pos":"RB","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Austin Jackson","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Elbow"},{"name":"Caleb Douglas","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Quadriceps"},{"name":"Will Kacmarek","pos":"TE","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Ankle"},{"name":"Jaylin Simpson","pos":"S","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Illness"}],"GB":[{"name":"Skyy Moore","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ribs"},{"name":"Aaron Banks","pos":"G","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Elbow"},{"name":"Collin Oliver","pos":"DE","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Calf"},{"name":"Tucker Kraft","pos":"TE","status":"Doubtful","isQB":false,"isSkill":true,"isTrench":false,"sev":2,"reason":"Knee"},{"name":"Brandon Cisse","pos":"CB","status":"Doubtful","isQB":false,"isSkill":false,"isTrench":false,"sev":2,"reason":"Ankle"},{"name":"Karl Brooks","pos":"DT","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Knee"}]},"enriched":true},{"id":"401873131","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"11","homeId":"10","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"IND","name":"Colts","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ind.png","rec":"4-9","roadRec":"2-5"},"home":{"ab":"TEN","name":"Titans","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ten.png","rec":"2-11","homeRec":"1-5"},"isDiv":true,"indoor":false,"venue":"Nissan Stadium","weather":"Mostly sunny","temp":50,"spreadTxt":"TEN -1.5","openAwaySp":-1.5,"curAwaySp":1.5,"openHomeSp":1.5,"curHomeSp":-1.5,"spMove":3,"openTot":47.5,"curTot":47.5,"totMove":0,"overDec":1.8695652173913042,"underDec":1.9615384615384617,"awaySpDec":1.819672131147541,"homeSpDec":2.02,"awayDec":1.9433962264150944,"homeDec":1.900900900900901,"fpiHome":42.5,"fpiAway":57.2,"restHome":7,"restAway":7,"teamStats":{"IND":{"totalPointsPerGame":20.6,"yardsPerGame":308.8,"passingYardsPerGame":183.8,"rushingYardsPerGame":125,"totalPointsPerGameAllowed":25.5,"yardsPerGameAllowed":358.2,"passingYardsPerGameAllowed":228.2,"rushingYardsPerGameAllowed":130},"TEN":{"totalPointsPerGame":20.6,"yardsPerGame":316.8,"passingYardsPerGame":212,"rushingYardsPerGame":104.8,"totalPointsPerGameAllowed":29.1,"yardsPerGameAllowed":402.3,"passingYardsPerGameAllowed":281,"rushingYardsPerGameAllowed":121.3}},"leaders":{"IND":{"passingYards":{"name":"Anthony Richardson Sr.","short":"A. Richardson Sr.","pos":"QB","raw":"35/60, 416 YDS, 3 TD, 1 INT","yds":416,"ypg":32,"td":3,"tdpg":0.23,"int":1},"rushingYards":{"name":"Jonathan Taylor","short":"J. Taylor","pos":"RB","raw":"240 CAR, 1,000 YDS, 10 TD","yds":1000,"ypg":76.9,"td":10,"tdpg":0.77,"car":240},"receivingYards":{"name":"Tyler Warren","short":"T. Warren","pos":"TE","raw":"50 REC, 395 YDS, 2 TD","yds":395,"ypg":30.4,"td":2,"tdpg":0.15,"rec":50,"rpg":3.8},"sacks":{"name":"Adetomiwa Adebawore","short":"A. Adebawore","pos":"DT","raw":"7","sacks":7}},"TEN":{"passingYards":{"name":"Cam Ward","short":"C. Ward","pos":"QB","raw":"279/418, 2,756 YDS, 15 TD, 6 INT","yds":2756,"ypg":212,"td":15,"tdpg":1.15,"int":6},"rushingYards":{"name":"Tony Pollard","short":"T. Pollard","pos":"RB","raw":"238 CAR, 980 YDS, 7 TD","yds":980,"ypg":75.4,"td":7,"tdpg":0.54,"car":238},"receivingYards":{"name":"Carnell Tate","short":"C. Tate","pos":"WR","raw":"56 REC, 911 YDS, 4 TD","yds":911,"ypg":70.1,"td":4,"tdpg":0.31,"rec":56,"rpg":4.3},"sacks":{"name":"Jacob Martin","short":"J. Martin","pos":"DE","raw":"9.5","sacks":9.5}}},"last5":{"IND":[{"atVs":"@","opp":"PHI","res":"W","my":27,"op":0,"tot":27},{"atVs":"vs","opp":"NYG","res":"L","my":30,"op":34,"tot":64},{"atVs":"@","opp":"HOU","res":"L","my":3,"op":26,"tot":29},{"atVs":"vs","opp":"MIA","res":"W","my":24,"op":22,"tot":46},{"atVs":"vs","opp":"DAL","res":"L","my":23,"op":27,"tot":50}],"TEN":[{"atVs":"@","opp":"DET","res":"L","my":24,"op":31,"tot":55},{"atVs":"vs","opp":"WSH","res":"W","my":27,"op":20,"tot":47},{"atVs":"@","opp":"JAX","res":"L","my":20,"op":37,"tot":57},{"atVs":"@","opp":"DAL","res":"L","my":30,"op":51,"tot":81},{"atVs":"vs","opp":"JAX","res":"L","my":23,"op":40,"tot":63}]},"injuries":{"IND":[{"name":"Arden Key","pos":"DE","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Ankle"},{"name":"Will Mallory","pos":"TE","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Seth McGowan","pos":"RB","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Micheal Clemons","pos":"DE","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Toe"},{"name":"Alec Pierce","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Heel"},{"name":"Ashton Dulin","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Toe"},{"name":"Sauce Gardner","pos":"CB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Neck"}],"TEN":[{"name":"Truman Jones","pos":"DE","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Hamstring"},{"name":"Dan Moore Jr.","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Biceps"},{"name":"Dorian Mausi","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Illness"},{"name":"Jackson Slater","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Foot"},{"name":"JC Latham","pos":"OT","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Shoulder - AC Joint"},{"name":"Tony Adams","pos":"S","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Hand"}]},"enriched":true},{"id":"401873130","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"5","homeId":"19","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"CLE","name":"Browns","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cle.png","rec":"8-5","roadRec":"2-4"},"home":{"ab":"NYG","name":"Giants","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyg.png","rec":"7-5-1","homeRec":"4-3"},"isDiv":false,"indoor":false,"venue":"MetLife Stadium","weather":"Mostly sunny","temp":43,"spreadTxt":"NYG -3","openAwaySp":4.5,"curAwaySp":3,"openHomeSp":-4.5,"curHomeSp":-3,"spMove":-1.5,"openTot":40.5,"curTot":39.5,"totMove":-1,"overDec":1.925925925925926,"underDec":1.900900900900901,"awaySpDec":1.847457627118644,"homeSpDec":1.9803921568627452,"awayDec":2.26,"homeDec":1.6666666666666665,"fpiHome":60.6,"fpiAway":39,"restHome":7,"restAway":7,"teamStats":{"CLE":{"totalPointsPerGame":19.6,"yardsPerGame":348.3,"passingYardsPerGame":240.8,"rushingYardsPerGame":107.5,"totalPointsPerGameAllowed":19.9,"yardsPerGameAllowed":336.5,"passingYardsPerGameAllowed":226.6,"rushingYardsPerGameAllowed":109.8},"NYG":{"totalPointsPerGame":22.5,"yardsPerGame":340.4,"passingYardsPerGame":233.7,"rushingYardsPerGame":106.7,"totalPointsPerGameAllowed":24.2,"yardsPerGameAllowed":341.4,"passingYardsPerGameAllowed":215.7,"rushingYardsPerGameAllowed":125.7}},"leaders":{"CLE":{"passingYards":{"name":"Deshaun Watson","short":"D. Watson","pos":"QB","raw":"212/326, 2,388 YDS, 8 TD, 4 INT","yds":2388,"ypg":183.7,"td":8,"tdpg":0.62,"int":4},"rushingYards":{"name":"Quinshon Judkins","short":"Q. Judkins","pos":"RB","raw":"150 CAR, 522 YDS, 4 TD","yds":522,"ypg":40.2,"td":4,"tdpg":0.31,"car":150},"receivingYards":{"name":"Harold Fannin Jr.","short":"H. Fannin Jr.","pos":"TE","raw":"61 REC, 702 YDS, 5 TD","yds":702,"ypg":54,"td":5,"tdpg":0.38,"rec":61,"rpg":4.7},"sacks":{"name":"Maliek Collins","short":"M. Collins","pos":"DT","raw":"5.5","sacks":5.5}},"NYG":{"passingYards":{"name":"J.J. McCarthy","short":"J.J. McCarthy","pos":"QB","raw":"133/228, 1,760 YDS, 7 TD, 6 INT","yds":1760,"ypg":135.4,"td":7,"tdpg":0.54,"int":6},"rushingYards":{"name":"Cam Skattebo","short":"C. Skattebo","pos":"RB","raw":"154 CAR, 628 YDS, 4 TD","yds":628,"ypg":48.3,"td":4,"tdpg":0.31,"car":154},"receivingYards":{"name":"Malik Nabers","short":"M. Nabers","pos":"WR","raw":"78 REC, 917 YDS, 3 TD","yds":917,"ypg":70.5,"td":3,"tdpg":0.23,"rec":78,"rpg":6},"sacks":{"name":"Arvell Reese","short":"A. Reese","pos":"LB","raw":"4.5","sacks":4.5}}},"last5":{"CLE":[{"atVs":"vs","opp":"ATL","res":"W","my":27,"op":13,"tot":40},{"atVs":"vs","opp":"CIN","res":"W","my":27,"op":10,"tot":37},{"atVs":"vs","opp":"LV","res":"L","my":13,"op":16,"tot":29},{"atVs":"vs","opp":"HOU","res":"W","my":27,"op":24,"tot":51},{"atVs":"@","opp":"NO","res":"L","my":22,"op":23,"tot":45}],"NYG":[{"atVs":"@","opp":"SEA","res":"L","my":10,"op":38,"tot":48},{"atVs":"vs","opp":"SF","res":"L","my":23,"op":33,"tot":56},{"atVs":"@","opp":"IND","res":"W","my":34,"op":30,"tot":64},{"atVs":"vs","opp":"JAX","res":"W","my":23,"op":18,"tot":41},{"atVs":"vs","opp":"WSH","res":"L","my":21,"op":24,"tot":45}]},"injuries":{"CLE":[{"name":"Deshaun Watson","pos":"QB","status":"Injured Reserve","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee - ACL"},{"name":"Quinshon Judkins","pos":"RB","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Concussion"},{"name":"Carson Schwesinger","pos":"LB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Lower Leg"},{"name":"Michael Burton","pos":"FB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Calf"},{"name":"Denzel Boston","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Concussion"}],"NYG":[{"name":"Jaxson Dart","pos":"QB","status":"Injured Reserve","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee - Meniscus"},{"name":"Chauncey Golston","pos":"DE","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Neck"},{"name":"Bryan Hudson","pos":"C","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Foot"},{"name":"Darnell Mooney","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Knee"},{"name":"Jevon Holland","pos":"S","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Shoulder - AC Joint"}]},"enriched":true},{"id":"401873128","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"33","homeId":"23","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"BAL","name":"Ravens","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/bal.png","rec":"4-9","roadRec":"3-4"},"home":{"ab":"PIT","name":"Steelers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png","rec":"8-4","homeRec":"6-0"},"isDiv":true,"indoor":false,"venue":"Acrisure Stadium","weather":"Intermittent clouds","temp":41,"spreadTxt":"PIT -3","openAwaySp":-2.5,"curAwaySp":3,"openHomeSp":2.5,"curHomeSp":-3,"spMove":5.5,"openTot":45.5,"curTot":38.5,"totMove":-7,"overDec":1.8695652173913042,"underDec":1.9615384615384617,"awaySpDec":1.8928571428571428,"homeSpDec":1.9345794392523366,"awayDec":2.3200000000000003,"homeDec":1.641025641025641,"fpiHome":71.4,"fpiAway":28.3,"restHome":14,"restAway":7,"teamStats":{"BAL":{"totalPointsPerGame":22.9,"yardsPerGame":358.6,"passingYardsPerGame":231.7,"rushingYardsPerGame":126.9,"totalPointsPerGameAllowed":27.2,"yardsPerGameAllowed":351.2,"passingYardsPerGameAllowed":247.1,"rushingYardsPerGameAllowed":104.1},"PIT":{"totalPointsPerGame":21.2,"yardsPerGame":330.8,"passingYardsPerGame":222.6,"rushingYardsPerGame":108.3,"totalPointsPerGameAllowed":18,"yardsPerGameAllowed":322,"passingYardsPerGameAllowed":241.1,"rushingYardsPerGameAllowed":80.9}},"leaders":{"BAL":{"passingYards":{"name":"Jacoby Brissett","short":"J. Brissett","pos":"QB","raw":"89/141, 1,170 YDS, 5 TD, 3 INT","yds":1170,"ypg":90,"td":5,"tdpg":0.38,"int":3},"rushingYards":{"name":"Derrick Henry","short":"D. Henry","pos":"RB","raw":"233 CAR, 902 YDS, 12 TD","yds":902,"ypg":69.4,"td":12,"tdpg":0.92,"car":233},"receivingYards":{"name":"Zay Flowers","short":"Z. Flowers","pos":"WR","raw":"66 REC, 999 YDS, 5 TD","yds":999,"ypg":76.8,"td":5,"tdpg":0.38,"rec":66,"rpg":5.1},"sacks":{"name":"Mike Green","short":"M. Green","pos":"LB","raw":"10","sacks":10}},"PIT":{"passingYards":{"name":"Aaron Rodgers","short":"A. Rodgers","pos":"QB","raw":"220/361, 2,241 YDS, 16 TD, 6 INT","yds":2241,"ypg":186.8,"td":16,"tdpg":1.33,"int":6},"rushingYards":{"name":"Jaylen Warren","short":"J. Warren","pos":"RB","raw":"173 CAR, 856 YDS, 2 TD","yds":856,"ypg":71.3,"td":2,"tdpg":0.17,"car":173},"receivingYards":{"name":"DK Metcalf","short":"D. Metcalf","pos":"WR","raw":"43 REC, 529 YDS, 3 TD","yds":529,"ypg":44.1,"td":3,"tdpg":0.25,"rec":43,"rpg":3.6},"sacks":{"name":"T.J. Watt","short":"T.J. Watt","pos":"LB","raw":"8.5","sacks":8.5}}},"last5":{"BAL":[{"atVs":"vs","opp":"TB","res":"L","my":32,"op":33,"tot":65},{"atVs":"@","opp":"HOU","res":"L","my":23,"op":26,"tot":49},{"atVs":"@","opp":"CAR","res":"L","my":33,"op":35,"tot":68},{"atVs":"vs","opp":"LAC","res":"L","my":20,"op":23,"tot":43},{"atVs":"vs","opp":"JAX","res":"L","my":10,"op":33,"tot":43}],"PIT":[{"atVs":"vs","opp":"HOU","res":"W","my":13,"op":10,"tot":23},{"atVs":"vs","opp":"DEN","res":"W","my":27,"op":5,"tot":32},{"atVs":"@","opp":"PHI","res":"L","my":16,"op":19,"tot":35},{"atVs":"@","opp":"CIN","res":"L","my":18,"op":38,"tot":56},{"atVs":"vs","opp":"CLE","res":"W","my":27,"op":6,"tot":33}]},"injuries":{"BAL":[{"name":"Lamar Jackson","pos":"QB","status":"Injured Reserve","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Thumb"},{"name":"Trey Hendrickson","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Elbow"},{"name":"Olaivavega Ioane","pos":"G","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Hand"},{"name":"Rashod Bateman","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Illness"},{"name":"Tyler Loop","pos":"PK","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Groin"},{"name":"Bilhal Kone","pos":"CB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Quadriceps"},{"name":"Keyon Martin","pos":"CB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Concussion"},{"name":"Nate Wiggins","pos":"CB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Concussion"},{"name":"Chuma Edoga","pos":"OT","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Knee"},{"name":"Devontez Walker","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Knee"}],"PIT":[{"name":"Donte Kent","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee - ACL"},{"name":"Jack Sawyer","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Brandin Echols","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Quadriceps"},{"name":"Mason McCormick","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Ankle"},{"name":"DeShon Elliott","pos":"S","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Rico Dowdle","pos":"RB","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Illness"}]},"enriched":true},{"id":"401873134","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"18","homeId":"27","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"NO","name":"Saints","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png","rec":"3-10","roadRec":"2-4"},"home":{"ab":"TB","name":"Buccaneers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/tb.png","rec":"5-8","homeRec":"2-5"},"isDiv":true,"indoor":false,"venue":"Raymond James Stadium","weather":"Hazy sunshine","temp":61,"spreadTxt":"TB -6.5","openAwaySp":3.5,"curAwaySp":6.5,"openHomeSp":-3.5,"curHomeSp":-6.5,"spMove":3,"openTot":45.5,"curTot":45.5,"totMove":0,"overDec":1.9523809523809523,"underDec":1.8771929824561404,"awaySpDec":1.9174311926605505,"homeSpDec":1.9090909090909092,"awayDec":3.6,"homeDec":1.3115264797507789,"fpiHome":77.2,"fpiAway":22.7,"restHome":7,"restAway":7,"teamStats":{"NO":{"totalPointsPerGame":21.5,"yardsPerGame":337.4,"passingYardsPerGame":236.5,"rushingYardsPerGame":100.9,"totalPointsPerGameAllowed":27.8,"yardsPerGameAllowed":381.5,"passingYardsPerGameAllowed":247.9,"rushingYardsPerGameAllowed":133.5},"TB":{"totalPointsPerGame":22.8,"yardsPerGame":338.5,"passingYardsPerGame":190.2,"rushingYardsPerGame":148.2,"totalPointsPerGameAllowed":22.4,"yardsPerGameAllowed":331.2,"passingYardsPerGameAllowed":239.6,"rushingYardsPerGameAllowed":91.6}},"leaders":{"NO":{"passingYards":{"name":"Tyler Shough","short":"T. Shough","pos":"QB","raw":"274/423, 2,633 YDS, 17 TD, 9 INT","yds":2633,"ypg":202.5,"td":17,"tdpg":1.31,"int":9},"rushingYards":{"name":"Travis Etienne Jr.","short":"T. Etienne Jr.","pos":"RB","raw":"94 CAR, 405 YDS, 1 TD","yds":405,"ypg":31.2,"td":1,"tdpg":0.08,"car":94},"receivingYards":{"name":"Chris Olave","short":"C. Olave","pos":"WR","raw":"83 REC, 1,150 YDS, 3 TD","yds":1150,"ypg":88.5,"td":3,"tdpg":0.23,"rec":83,"rpg":6.4},"sacks":{"name":"Carl Granderson","short":"C. Granderson","pos":"DE","raw":"10.5","sacks":10.5}},"TB":{"passingYards":{"name":"Baker Mayfield","short":"B. Mayfield","pos":"QB","raw":"191/295, 1,972 YDS, 11 TD, 7 INT","yds":1972,"ypg":151.7,"td":11,"tdpg":0.85,"int":7},"rushingYards":{"name":"Bucky Irving","short":"B. Irving","pos":"RB","raw":"247 CAR, 1,170 YDS, 10 TD","yds":1170,"ypg":90,"td":10,"tdpg":0.77,"car":247},"receivingYards":{"name":"Emeka Egbuka","short":"E. Egbuka","pos":"WR","raw":"50 REC, 466 YDS, 3 TD","yds":466,"ypg":35.8,"td":3,"tdpg":0.23,"rec":50,"rpg":3.8},"sacks":{"name":"David Walker","short":"D. Walker","pos":"LB","raw":"5","sacks":5}}},"last5":{"NO":[{"atVs":"@","opp":"CAR","res":"L","my":35,"op":52,"tot":87},{"atVs":"vs","opp":"GB","res":"L","my":20,"op":33,"tot":53},{"atVs":"@","opp":"CIN","res":"L","my":9,"op":19,"tot":28},{"atVs":"@","opp":"CHI","res":"L","my":13,"op":21,"tot":34},{"atVs":"vs","opp":"CAR","res":"L","my":17,"op":20,"tot":37}],"TB":[{"atVs":"@","opp":"BAL","res":"W","my":33,"op":32,"tot":65},{"atVs":"vs","opp":"LAC","res":"W","my":20,"op":12,"tot":32},{"atVs":"vs","opp":"CAR","res":"L","my":20,"op":38,"tot":58},{"atVs":"@","opp":"DET","res":"L","my":21,"op":31,"tot":52},{"atVs":"@","opp":"CHI","res":"L","my":24,"op":27,"tot":51}]},"injuries":{"NO":[{"name":"Tyler Shough","pos":"QB","status":"Out","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Shoulder - AC Joint"},{"name":"Barion Brown","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Martin Emerson Jr.","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Shin"},{"name":"CJ Donaldson","pos":"RB","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Jalen Moreno-Cropper","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Concussion"},{"name":"Pete Werner","pos":"LB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Hamstring"}],"TB":[{"name":"Antoine Winfield Jr.","pos":"S","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Justin Skule","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Calf"},{"name":"Chris Godwin Jr.","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Shoulder"},{"name":"Kenny Gainwell","pos":"RB","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Shoulder"},{"name":"Alex Anzalone","pos":"LB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Undisclosed"}]},"enriched":true},{"id":"401873127","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"1","homeId":"28","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"ATL","name":"Falcons","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/atl.png","rec":"3-10","roadRec":"2-4"},"home":{"ab":"WSH","name":"Commanders","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/wsh.png","rec":"6-6-1","homeRec":"4-2-1"},"isDiv":false,"indoor":false,"venue":"Northwest Stadium","weather":"Partly sunny","temp":48,"spreadTxt":"WSH -5.5","openAwaySp":3.5,"curAwaySp":5.5,"openHomeSp":-3.5,"curHomeSp":-5.5,"spMove":2,"openTot":46.5,"curTot":40.5,"totMove":-6,"overDec":1.9174311926605505,"underDec":1.9090909090909092,"awaySpDec":1.900900900900901,"homeSpDec":1.925925925925926,"awayDec":2.98,"homeDec":1.4184100418410042,"fpiHome":77,"fpiAway":22.8,"restHome":7,"restAway":7,"teamStats":{"ATL":{"totalPointsPerGame":18.5,"yardsPerGame":332.5,"passingYardsPerGame":210,"rushingYardsPerGame":122.5,"totalPointsPerGameAllowed":25.6,"yardsPerGameAllowed":366.2,"passingYardsPerGameAllowed":246,"rushingYardsPerGameAllowed":120.2},"WSH":{"totalPointsPerGame":22.1,"yardsPerGame":341.5,"passingYardsPerGame":214.8,"rushingYardsPerGame":126.6,"totalPointsPerGameAllowed":23.5,"yardsPerGameAllowed":358.9,"passingYardsPerGameAllowed":258,"rushingYardsPerGameAllowed":100.9}},"leaders":{"ATL":{"passingYards":{"name":"Michael Penix Jr.","short":"M. Penix Jr.","pos":"QB","raw":"161/264, 1,905 YDS, 10 TD, 10 INT","yds":1905,"ypg":146.5,"td":10,"tdpg":0.77,"int":10},"rushingYards":{"name":"Bijan Robinson","short":"B. Robinson","pos":"RB","raw":"235 CAR, 1,151 YDS, 7 TD","yds":1151,"ypg":88.5,"td":7,"tdpg":0.54,"car":235},"receivingYards":{"name":"Drake London","short":"D. London","pos":"WR","raw":"72 REC, 1,123 YDS, 3 TD","yds":1123,"ypg":86.4,"td":3,"tdpg":0.23,"rec":72,"rpg":5.5},"sacks":{"name":"Za'Darius Smith","short":"Z. Smith","pos":"DE","raw":"5.5","sacks":5.5}},"WSH":{"passingYards":{"name":"Jayden Daniels","short":"J. Daniels","pos":"QB","raw":"194/299, 2,027 YDS, 11 TD, 3 INT","yds":2027,"ypg":155.9,"td":11,"tdpg":0.85,"int":3},"rushingYards":{"name":"Jacory Croskey-Merritt","short":"J. Croskey-Merritt","pos":"RB","raw":"123 CAR, 482 YDS, 6 TD","yds":482,"ypg":37.1,"td":6,"tdpg":0.46,"car":123},"receivingYards":{"name":"Stefon Diggs","short":"S. Diggs","pos":"WR","raw":"54 REC, 575 YDS, 6 TD","yds":575,"ypg":44.2,"td":6,"tdpg":0.46,"rec":54,"rpg":4.2},"sacks":{"name":"Odafe Oweh","short":"O. Oweh","pos":"LB","raw":"6","sacks":6}}},"last5":{"ATL":[{"atVs":"@","opp":"CLE","res":"L","my":13,"op":27,"tot":40},{"atVs":"vs","opp":"DET","res":"L","my":12,"op":20,"tot":32},{"atVs":"@","opp":"MIN","res":"L","my":14,"op":28,"tot":42},{"atVs":"vs","opp":"KC","res":"L","my":13,"op":35,"tot":48},{"atVs":"vs","opp":"CIN","res":"L","my":17,"op":34,"tot":51}],"WSH":[{"atVs":"vs","opp":"HOU","res":"W","my":22,"op":19,"tot":41},{"atVs":"@","opp":"TEN","res":"L","my":20,"op":27,"tot":47},{"atVs":"@","opp":"ARI","res":"W","my":27,"op":17,"tot":44},{"atVs":"vs","opp":"CIN","res":"W","my":22,"op":20,"tot":42},{"atVs":"@","opp":"NYG","res":"W","my":24,"op":21,"tot":45}]},"injuries":{"ATL":[{"name":"Michael Penix Jr.","pos":"QB","status":"Injured Reserve","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Shoulder - AC Joint"},{"name":"LaCale London","pos":"DE","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Hip"},{"name":"Beaux Collins","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Concussion"},{"name":"Billy Bowman Jr.","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Cameron Williams","pos":"OL","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Illness"},{"name":"Brian Robinson Jr.","pos":"RB","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Hamstring"}],"WSH":[{"name":"Antonio Williams","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - Meniscus"},{"name":"Charles Omenihu","pos":"DE","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Calf"},{"name":"Luke McCaffrey","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Neck"},{"name":"Sam Cosmi","pos":"G","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Ankle"},{"name":"Dyami Brown","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Knee"}]},"enriched":true},{"id":"401873129","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"4","homeId":"29","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"CIN","name":"Bengals","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png","rec":"9-4","roadRec":"4-3"},"home":{"ab":"CAR","name":"Panthers","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/car.png","rec":"7-6","homeRec":"3-3"},"isDiv":false,"indoor":false,"venue":"Bank of America Stadium","weather":"Mostly sunny","temp":48,"spreadTxt":"CIN -3.5","openAwaySp":-2.5,"curAwaySp":-3.5,"openHomeSp":2.5,"curHomeSp":3.5,"spMove":-1,"openTot":47.5,"curTot":55.5,"totMove":8,"overDec":1.9345794392523366,"underDec":1.8928571428571428,"awaySpDec":1.9090909090909092,"homeSpDec":1.9174311926605505,"awayDec":1.4608294930875576,"homeDec":2.81,"fpiHome":37.3,"fpiAway":62.4,"restHome":7,"restAway":7,"teamStats":{"CIN":{"totalPointsPerGame":27.5,"yardsPerGame":376.4,"passingYardsPerGame":290.9,"rushingYardsPerGame":85.5,"totalPointsPerGameAllowed":20.8,"yardsPerGameAllowed":363.1,"passingYardsPerGameAllowed":239.5,"rushingYardsPerGameAllowed":123.6},"CAR":{"totalPointsPerGame":27.8,"yardsPerGame":390.7,"passingYardsPerGame":274.5,"rushingYardsPerGame":116.2,"totalPointsPerGameAllowed":27.2,"yardsPerGameAllowed":376.2,"passingYardsPerGameAllowed":251.5,"rushingYardsPerGameAllowed":124.8}},"leaders":{"CIN":{"passingYards":{"name":"Joe Burrow","short":"J. Burrow","pos":"QB","raw":"337/476, 3,759 YDS, 30 TD, 7 INT","yds":3759,"ypg":289.2,"td":30,"tdpg":2.31,"int":7},"rushingYards":{"name":"Chase Brown","short":"C. Brown","pos":"RB","raw":"152 CAR, 580 YDS, 2 TD","yds":580,"ypg":44.6,"td":2,"tdpg":0.15,"car":152},"receivingYards":{"name":"Ja'Marr Chase","short":"J. Chase","pos":"WR","raw":"89 REC, 1,176 YDS, 7 TD","yds":1176,"ypg":90.5,"td":7,"tdpg":0.54,"rec":89,"rpg":6.8},"sacks":{"name":"Boye Mafe","short":"B. Mafe","pos":"DE","raw":"13.5","sacks":13.5}},"CAR":{"passingYards":{"name":"Bryce Young","short":"B. Young","pos":"QB","raw":"293/465, 3,522 YDS, 26 TD, 7 INT","yds":3522,"ypg":270.9,"td":26,"tdpg":2,"int":7},"rushingYards":{"name":"Chuba Hubbard","short":"C. Hubbard","pos":"RB","raw":"255 CAR, 1,254 YDS, 15 TD","yds":1254,"ypg":96.5,"td":15,"tdpg":1.15,"car":255},"receivingYards":{"name":"Tetairoa McMillan","short":"T. McMillan","pos":"WR","raw":"71 REC, 973 YDS, 6 TD","yds":973,"ypg":74.8,"td":6,"tdpg":0.46,"rec":71,"rpg":5.5},"sacks":{"name":"Princely Umanmielen","short":"P. Umanmielen","pos":"LB","raw":"6.5","sacks":6.5}}},"last5":{"CIN":[{"atVs":"vs","opp":"KC","res":"W","my":30,"op":20,"tot":50},{"atVs":"@","opp":"CLE","res":"L","my":10,"op":27,"tot":37},{"atVs":"vs","opp":"NO","res":"W","my":19,"op":9,"tot":28},{"atVs":"@","opp":"WSH","res":"L","my":20,"op":22,"tot":42},{"atVs":"vs","opp":"PIT","res":"W","my":38,"op":18,"tot":56}],"CAR":[{"atVs":"vs","opp":"NO","res":"W","my":52,"op":35,"tot":87},{"atVs":"@","opp":"MIN","res":"L","my":17,"op":30,"tot":47},{"atVs":"@","opp":"TB","res":"W","my":38,"op":20,"tot":58},{"atVs":"vs","opp":"BAL","res":"W","my":35,"op":33,"tot":68},{"atVs":"@","opp":"NO","res":"W","my":20,"op":17,"tot":37}]},"injuries":{"CIN":[{"name":"Oren Burks","pos":"LB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Groin"},{"name":"Cashius Howell","pos":"DE","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Wrist"},{"name":"Erick All Jr.","pos":"TE","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - ACL"},{"name":"Tanner Hudson","pos":"TE","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Pectoral"},{"name":"Ja'Sir Taylor","pos":"CB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Undisclosed"}],"CAR":[{"name":"Darren Waller","pos":"TE","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Patrick Jones II","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Ikem Ekwonu","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Knee"},{"name":"Jaycee Horn","pos":"CB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Quadriceps"},{"name":"Devin Lloyd","pos":"LB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Groin"}]},"enriched":true},{"id":"401873132","date":"2026-12-20T18:00Z","state":"pre","provider":"DraftKings","awayId":"30","homeId":"34","reportTime":1797272413000,"detail":"12/20 - 1:00 PM EST","away":{"ab":"JAX","name":"Jaguars","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/jax.png","rec":"8-4","roadRec":"3-3"},"home":{"ab":"HOU","name":"Texans","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png","rec":"5-8","homeRec":"2-4"},"isDiv":true,"indoor":true,"venue":"Reliant Stadium","weather":"Partly sunny","temp":59,"spreadTxt":"JAX -3","openAwaySp":3,"curAwaySp":-3,"openHomeSp":-3,"curHomeSp":3,"spMove":-6,"openTot":43.5,"curTot":47.5,"totMove":4,"overDec":1.9345794392523366,"underDec":1.8928571428571428,"awaySpDec":1.970873786407767,"homeSpDec":1.8547008547008548,"awayDec":1.6578947368421053,"homeDec":2.2800000000000002,"fpiHome":45,"fpiAway":54.7,"restHome":7,"restAway":14,"teamStats":{"JAX":{"totalPointsPerGame":27.8,"yardsPerGame":361.9,"passingYardsPerGame":250,"rushingYardsPerGame":111.9,"totalPointsPerGameAllowed":17.8,"yardsPerGameAllowed":325.4,"passingYardsPerGameAllowed":233.2,"rushingYardsPerGameAllowed":92.3},"HOU":{"totalPointsPerGame":24.2,"yardsPerGame":359.7,"passingYardsPerGame":270.1,"rushingYardsPerGame":89.6,"totalPointsPerGameAllowed":21.5,"yardsPerGameAllowed":348.7,"passingYardsPerGameAllowed":240.6,"rushingYardsPerGameAllowed":108.1}},"leaders":{"JAX":{"passingYards":{"name":"Trevor Lawrence","short":"T. Lawrence","pos":"QB","raw":"239/375, 2,992 YDS, 22 TD, 10 INT","yds":2992,"ypg":249.3,"td":22,"tdpg":1.83,"int":10},"rushingYards":{"name":"Bhayshul Tuten","short":"B. Tuten","pos":"RB","raw":"158 CAR, 642 YDS, 5 TD","yds":642,"ypg":53.5,"td":5,"tdpg":0.42,"car":158},"receivingYards":{"name":"Parker Washington","short":"P. Washington","pos":"WR","raw":"44 REC, 748 YDS, 6 TD","yds":748,"ypg":62.3,"td":6,"tdpg":0.5,"rec":44,"rpg":3.7},"sacks":{"name":"Josh Hines-Allen","short":"J. Hines-Allen","pos":"DE","raw":"4.5","sacks":4.5}},"HOU":{"passingYards":{"name":"C.J. Stroud","short":"C.J. Stroud","pos":"QB","raw":"305/478, 3,494 YDS, 26 TD, 6 INT","yds":3494,"ypg":268.8,"td":26,"tdpg":2,"int":6},"rushingYards":{"name":"Woody Marks","short":"W. Marks","pos":"RB","raw":"137 CAR, 489 YDS, 2 TD","yds":489,"ypg":37.6,"td":2,"tdpg":0.15,"car":137},"receivingYards":{"name":"Nico Collins","short":"N. Collins","pos":"WR","raw":"56 REC, 736 YDS, 6 TD","yds":736,"ypg":56.6,"td":6,"tdpg":0.46,"rec":56,"rpg":4.3},"sacks":{"name":"Will Anderson Jr.","short":"W. Anderson Jr.","pos":"DE","raw":"11.5","sacks":11.5}}},"last5":{"JAX":[{"atVs":"@","opp":"CHI","res":"L","my":9,"op":27,"tot":36},{"atVs":"vs","opp":"TEN","res":"W","my":37,"op":20,"tot":57},{"atVs":"@","opp":"NYG","res":"L","my":18,"op":23,"tot":41},{"atVs":"@","opp":"TEN","res":"W","my":40,"op":23,"tot":63},{"atVs":"@","opp":"BAL","res":"W","my":33,"op":10,"tot":43}],"HOU":[{"atVs":"@","opp":"WSH","res":"L","my":19,"op":22,"tot":41},{"atVs":"@","opp":"PIT","res":"L","my":10,"op":13,"tot":23},{"atVs":"vs","opp":"BAL","res":"W","my":26,"op":23,"tot":49},{"atVs":"vs","opp":"IND","res":"W","my":26,"op":3,"tot":29},{"atVs":"@","opp":"CLE","res":"L","my":24,"op":27,"tot":51}]},"injuries":{"JAX":[{"name":"Parker Washington","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Shoulder - AC Joint"},{"name":"Matt Dickerson","pos":"DE","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Neck"},{"name":"Bhayshul Tuten","pos":"RB","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Ankle"},{"name":"Caleb Ransaw","pos":"S","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Concussion"},{"name":"Jalen McLeod","pos":"LB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Concussion"}],"HOU":[{"name":"Trent Brown","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Finger"},{"name":"Aireontae Ersery","pos":"OT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Groin"},{"name":"Jake Hansen","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Back"},{"name":"Kayshon Boutte","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Hip"},{"name":"David Montgomery","pos":"RB","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Foot"},{"name":"Blake Fisher","pos":"OT","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Hamstring"},{"name":"Ed Ingram","pos":"G","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Ankle"},{"name":"Marlin Klein","pos":"TE","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Concussion"}]},"enriched":true},{"id":"401873135","date":"2026-12-20T21:05Z","state":"pre","provider":"DraftKings","awayId":"20","homeId":"22","reportTime":1797272413000,"detail":"12/20 - 4:05 PM EST","away":{"ab":"NYJ","name":"Jets","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyj.png","rec":"4-9","roadRec":"3-4"},"home":{"ab":"ARI","name":"Cardinals","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png","rec":"4-9","homeRec":"1-5"},"isDiv":false,"indoor":true,"venue":"State Farm Stadium","weather":"Sunny","temp":69,"spreadTxt":"NYJ -3.5","openAwaySp":-1.5,"curAwaySp":-3.5,"openHomeSp":1.5,"curHomeSp":3.5,"spMove":-2,"openTot":41.5,"curTot":44.5,"totMove":3,"overDec":1.9174311926605505,"underDec":1.9090909090909092,"awaySpDec":1.970873786407767,"homeSpDec":1.8547008547008548,"awayDec":1.5376344086021505,"homeDec":2.56,"fpiHome":38.5,"fpiAway":61.2,"restHome":14,"restAway":7,"teamStats":{"NYJ":{"totalPointsPerGame":20.5,"yardsPerGame":336.8,"passingYardsPerGame":227.2,"rushingYardsPerGame":109.6,"totalPointsPerGameAllowed":24.2,"yardsPerGameAllowed":339.7,"passingYardsPerGameAllowed":212.9,"rushingYardsPerGameAllowed":126.8},"ARI":{"totalPointsPerGame":19,"yardsPerGame":321.5,"passingYardsPerGame":217.1,"rushingYardsPerGame":104.5,"totalPointsPerGameAllowed":29.8,"yardsPerGameAllowed":352.9,"passingYardsPerGameAllowed":228,"rushingYardsPerGameAllowed":124.9}},"leaders":{"NYJ":{"passingYards":{"name":"Geno Smith","short":"G. Smith","pos":"QB","raw":"247/374, 2,816 YDS, 17 TD, 3 INT","yds":2816,"ypg":216.6,"td":17,"tdpg":1.31,"int":3},"rushingYards":{"name":"Braelon Allen","short":"B. Allen","pos":"RB","raw":"173 CAR, 829 YDS, 3 TD","yds":829,"ypg":63.8,"td":3,"tdpg":0.23,"car":173},"receivingYards":{"name":"Garrett Wilson","short":"G. Wilson","pos":"WR","raw":"62 REC, 812 YDS, 3 TD","yds":812,"ypg":62.5,"td":3,"tdpg":0.23,"rec":62,"rpg":4.8},"sacks":{"name":"David Bailey","short":"D. Bailey","pos":"LB","raw":"12.5","sacks":12.5}},"ARI":{"passingYards":{"name":"Kedon Slovis","short":"K. Slovis","pos":"QB","raw":"25/34, 407 YDS, 4 TD, 2 INT","yds":407,"ypg":31.3,"td":4,"tdpg":0.31,"int":2},"rushingYards":{"name":"Tyler Allgeier","short":"T. Allgeier","pos":"RB","raw":"151 CAR, 630 YDS, 3 TD","yds":630,"ypg":48.5,"td":3,"tdpg":0.23,"car":151},"receivingYards":{"name":"Trey McBride","short":"T. McBride","pos":"TE","raw":"96 REC, 820 YDS, 7 TD","yds":820,"ypg":63.1,"td":7,"tdpg":0.54,"rec":96,"rpg":7.4},"sacks":{"name":"Josh Sweat","short":"J. Sweat","pos":"LB","raw":"4","sacks":4}}},"last5":{"NYJ":[{"atVs":"vs","opp":"DEN","res":"L","my":22,"op":24,"tot":46},{"atVs":"@","opp":"MIA","res":"W","my":23,"op":12,"tot":35},{"atVs":"@","opp":"LAC","res":"W","my":27,"op":24,"tot":51},{"atVs":"vs","opp":"BUF","res":"L","my":12,"op":31,"tot":43},{"atVs":"@","opp":"KC","res":"L","my":12,"op":35,"tot":47}],"ARI":[{"atVs":"vs","opp":"PHI","res":"W","my":39,"op":38,"tot":77},{"atVs":"vs","opp":"WSH","res":"L","my":17,"op":27,"tot":44},{"atVs":"@","opp":"KC","res":"L","my":7,"op":34,"tot":41},{"atVs":"vs","opp":"LAR","res":"L","my":6,"op":34,"tot":40},{"atVs":"@","opp":"SEA","res":"L","my":3,"op":17,"tot":20}]},"injuries":{"NYJ":[{"name":"Blake Freeland","pos":"OL","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Back"},{"name":"Anez Cooper","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Shoulder"},{"name":"Max Mitchell","pos":"OT","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Concussion"},{"name":"Kiko Mauigoa","pos":"LB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Quadriceps"},{"name":"Braiden McGregor","pos":"DE","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Pectoral"}],"ARI":[{"name":"Carson Beck","pos":"QB","status":"Out","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Back"},{"name":"Eku Leota","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Ribs"},{"name":"Max Melton","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Foot"},{"name":"Cody Simon","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Shoulder"},{"name":"Jon Gaines II","pos":"G","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Ankle"},{"name":"Jeremiyah Love","pos":"RB","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Bam Knight","pos":"RB","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Back"}]},"enriched":true},{"id":"401873137","date":"2026-12-20T21:25Z","state":"pre","provider":"DraftKings","awayId":"7","homeId":"13","reportTime":1797272413000,"detail":"12/20 - 4:25 PM EST","away":{"ab":"DEN","name":"Broncos","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/den.png","rec":"10-3","roadRec":"4-3"},"home":{"ab":"LV","name":"Raiders","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lv.png","rec":"5-8","homeRec":"1-5"},"isDiv":true,"indoor":true,"venue":"Allegiant Stadium","weather":"Mostly sunny","temp":61,"spreadTxt":"DEN -6","openAwaySp":-4.5,"curAwaySp":-6,"openHomeSp":4.5,"curHomeSp":6,"spMove":-1.5,"openTot":41.5,"curTot":44.5,"totMove":3,"overDec":1.8771929824561404,"underDec":1.9523809523809523,"awaySpDec":1.9174311926605505,"homeSpDec":1.9090909090909092,"awayDec":1.3496503496503496,"homeDec":3.34,"fpiHome":17.1,"fpiAway":82.8,"restHome":7,"restAway":7,"teamStats":{"DEN":{"totalPointsPerGame":23.5,"yardsPerGame":302.5,"passingYardsPerGame":208.5,"rushingYardsPerGame":94,"totalPointsPerGameAllowed":20.7,"yardsPerGameAllowed":350.1,"passingYardsPerGameAllowed":230.1,"rushingYardsPerGameAllowed":120},"LV":{"totalPointsPerGame":23.8,"yardsPerGame":334.5,"passingYardsPerGame":253.3,"rushingYardsPerGame":81.2,"totalPointsPerGameAllowed":29.3,"yardsPerGameAllowed":390.4,"passingYardsPerGameAllowed":249.6,"rushingYardsPerGameAllowed":140.8}},"leaders":{"DEN":{"passingYards":{"name":"Bo Nix","short":"B. Nix","pos":"QB","raw":"262/426, 2,696 YDS, 16 TD, 8 INT","yds":2696,"ypg":207.4,"td":16,"tdpg":1.23,"int":8},"rushingYards":{"name":"Jonah Coleman","short":"J. Coleman","pos":"RB","raw":"118 CAR, 457 YDS, 8 TD","yds":457,"ypg":35.2,"td":8,"tdpg":0.62,"car":118},"receivingYards":{"name":"Jaylen Waddle","short":"J. Waddle","pos":"WR","raw":"47 REC, 552 YDS, 2 TD","yds":552,"ypg":42.5,"td":2,"tdpg":0.15,"rec":47,"rpg":3.6},"sacks":{"name":"Nik Bonitto","short":"N. Bonitto","pos":"LB","raw":"7","sacks":7}},"LV":{"passingYards":{"name":"Fernando Mendoza","short":"F. Mendoza","pos":"QB","raw":"69/122, 843 YDS, 4 TD, 1 INT","yds":843,"ypg":64.8,"td":4,"tdpg":0.31,"int":1},"rushingYards":{"name":"Ashton Jeanty","short":"A. Jeanty","pos":"RB","raw":"165 CAR, 555 YDS, 1 TD","yds":555,"ypg":42.7,"td":1,"tdpg":0.08,"car":165},"receivingYards":{"name":"Brock Bowers","short":"B. Bowers","pos":"TE","raw":"53 REC, 731 YDS, 6 TD","yds":731,"ypg":56.2,"td":6,"tdpg":0.46,"rec":53,"rpg":4.1},"sacks":{"name":"Maxx Crosby","short":"M. Crosby","pos":"DE","raw":"5.5","sacks":5.5}}},"last5":{"DEN":[{"atVs":"@","opp":"NYJ","res":"W","my":24,"op":22,"tot":46},{"atVs":"vs","opp":"MIA","res":"W","my":41,"op":10,"tot":51},{"atVs":"@","opp":"PIT","res":"L","my":5,"op":27,"tot":32},{"atVs":"vs","opp":"LV","res":"W","my":38,"op":24,"tot":62},{"atVs":"@","opp":"CAR","res":"W","my":26,"op":21,"tot":47}],"LV":[{"atVs":"vs","opp":"LAC","res":"L","my":18,"op":41,"tot":59},{"atVs":"@","opp":"CLE","res":"W","my":16,"op":13,"tot":29},{"atVs":"@","opp":"DEN","res":"L","my":24,"op":38,"tot":62},{"atVs":"vs","opp":"SEA","res":"L","my":13,"op":21,"tot":34},{"atVs":"@","opp":"SF","res":"L","my":17,"op":38,"tot":55}]},"injuries":{"DEN":[{"name":"Taylor Rapp","pos":"S","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Personal"},{"name":"Caleb Lohner","pos":"TE","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Foot"},{"name":"Sai'vion Jones","pos":"DE","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Hamstring"},{"name":"Jonah Elliss","pos":"LB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Jonathon Cooper","pos":"LB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Ankle"}],"LV":[{"name":"JJ Pegues","pos":"DT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Elbow"},{"name":"Darrell Luter Jr.","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Jackson Powers-Johnson","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Achilles"},{"name":"Jack Bech","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Concussion"},{"name":"Spencer Burford","pos":"G","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Head"}]},"enriched":true},{"id":"401873136","date":"2026-12-20T21:25Z","state":"pre","provider":"DraftKings","awayId":"6","homeId":"14","reportTime":1797272413000,"detail":"12/20 - 4:25 PM EST","away":{"ab":"DAL","name":"Cowboys","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png","rec":"5-8","roadRec":"3-3"},"home":{"ab":"LAR","name":"Rams","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lar.png","rec":"7-6","homeRec":"3-4"},"isDiv":false,"indoor":false,"venue":"SoFi Stadium","weather":"Mostly sunny","temp":72,"spreadTxt":"LAR -3.5","openAwaySp":5.5,"curAwaySp":3.5,"openHomeSp":-5.5,"curHomeSp":-3.5,"spMove":-2,"openTot":52.5,"curTot":51.5,"totMove":-1,"overDec":1.925925925925926,"underDec":1.900900900900901,"awaySpDec":1.99009900990099,"homeSpDec":1.8403361344537816,"awayDec":2.7800000000000002,"homeDec":1.4672897196261683,"fpiHome":68.5,"fpiAway":31.3,"restHome":7,"restAway":13,"teamStats":{"DAL":{"totalPointsPerGame":29.6,"yardsPerGame":381.8,"passingYardsPerGame":273.3,"rushingYardsPerGame":108.5,"totalPointsPerGameAllowed":29.8,"yardsPerGameAllowed":398.5,"passingYardsPerGameAllowed":249.1,"rushingYardsPerGameAllowed":149.5},"LAR":{"totalPointsPerGame":22.8,"yardsPerGame":382.2,"passingYardsPerGame":241.4,"rushingYardsPerGame":140.8,"totalPointsPerGameAllowed":18.8,"yardsPerGameAllowed":306.2,"passingYardsPerGameAllowed":209.2,"rushingYardsPerGameAllowed":96.9}},"leaders":{"DAL":{"passingYards":{"name":"Dak Prescott","short":"D. Prescott","pos":"QB","raw":"311/472, 3,533 YDS, 28 TD, 9 INT","yds":3533,"ypg":271.8,"td":28,"tdpg":2.15,"int":9},"rushingYards":{"name":"Javonte Williams","short":"J. Williams","pos":"RB","raw":"231 CAR, 892 YDS, 12 TD","yds":892,"ypg":68.6,"td":12,"tdpg":0.92,"car":231},"receivingYards":{"name":"CeeDee Lamb","short":"C. Lamb","pos":"WR","raw":"100 REC, 1,341 YDS, 10 TD","yds":1341,"ypg":103.2,"td":10,"tdpg":0.77,"rec":100,"rpg":7.7},"sacks":{"name":"Quinnen Williams","short":"Q. Williams","pos":"DT","raw":"9","sacks":9}},"LAR":{"passingYards":{"name":"Matthew Stafford","short":"M. Stafford","pos":"QB","raw":"298/451, 3,125 YDS, 20 TD, 13 INT","yds":3125,"ypg":240.4,"td":20,"tdpg":1.54,"int":13},"rushingYards":{"name":"Blake Corum","short":"B. Corum","pos":"RB","raw":"165 CAR, 931 YDS, 6 TD","yds":931,"ypg":71.6,"td":6,"tdpg":0.46,"car":165},"receivingYards":{"name":"Puka Nacua","short":"P. Nacua","pos":"WR","raw":"70 REC, 715 YDS, 4 TD","yds":715,"ypg":55,"td":4,"tdpg":0.31,"rec":70,"rpg":5.4},"sacks":{"name":"Byron Young","short":"B. Young","pos":"LB","raw":"6.5","sacks":6.5}}},"last5":{"DAL":[{"atVs":"@","opp":"SEA","res":"L","my":10,"op":36,"tot":46},{"atVs":"vs","opp":"PHI","res":"L","my":38,"op":39,"tot":77},{"atVs":"vs","opp":"TEN","res":"W","my":51,"op":30,"tot":81},{"atVs":"vs","opp":"SF","res":"L","my":40,"op":46,"tot":86},{"atVs":"@","opp":"IND","res":"W","my":27,"op":23,"tot":50}],"LAR":[{"atVs":"@","opp":"SF","res":"L","my":12,"op":27,"tot":39},{"atVs":"vs","opp":"KC","res":"L","my":10,"op":17,"tot":27},{"atVs":"vs","opp":"GB","res":"W","my":26,"op":13,"tot":39},{"atVs":"@","opp":"ARI","res":"W","my":34,"op":6,"tot":40},{"atVs":"@","opp":"WSH","res":"W","my":20,"op":13,"tot":33}]},"injuries":{"DAL":[{"name":"Jake Ferguson","pos":"TE","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - MCL"},{"name":"KaVontae Turpin","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Toe"},{"name":"Jonathan Mingo","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"T.J. Bass","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Knee"},{"name":"LT Overton","pos":"DT","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Shoulder"},{"name":"Javonte Williams","pos":"RB","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Ankle"},{"name":"CeeDee Lamb","pos":"WR","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Ankle"},{"name":"Otito Ogbonnia","pos":"DT","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Ankle"}],"LAR":[{"name":"Omar Speights","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee - MCL"},{"name":"Josh Wallace","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Davante Adams","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Hamstring"},{"name":"Ethan Evans","pos":"P","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Kneecap"},{"name":"Bill Murray","pos":"G","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Achilles"}]},"enriched":true},{"id":"401873138","date":"2026-12-21T01:20Z","state":"pre","provider":"DraftKings","awayId":"8","homeId":"16","reportTime":1797272413000,"detail":"12/20 - 8:20 PM EST","away":{"ab":"DET","name":"Lions","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png","rec":"10-3","roadRec":"3-2"},"home":{"ab":"MIN","name":"Vikings","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png","rec":"10-3","homeRec":"5-1"},"isDiv":true,"indoor":true,"venue":"U.S. Bank Stadium","weather":"Intermittent clouds","temp":35,"spreadTxt":"MIN -3.5","openAwaySp":-1.5,"curAwaySp":3.5,"openHomeSp":1.5,"curHomeSp":-3.5,"spMove":5,"openTot":46.5,"curTot":45.5,"totMove":-1,"overDec":1.8849557522123894,"underDec":1.9433962264150944,"awaySpDec":1.9174311926605505,"homeSpDec":1.9090909090909092,"awayDec":2.58,"homeDec":1.529100529100529,"fpiHome":49.7,"fpiAway":49.9,"restHome":10,"restAway":7,"teamStats":{"DET":{"totalPointsPerGame":28.8,"yardsPerGame":412.3,"passingYardsPerGame":277,"rushingYardsPerGame":135.3,"totalPointsPerGameAllowed":22.7,"yardsPerGameAllowed":356.9,"passingYardsPerGameAllowed":264.2,"rushingYardsPerGameAllowed":92.7},"MIN":{"totalPointsPerGame":19.5,"yardsPerGame":315.6,"passingYardsPerGame":210.9,"rushingYardsPerGame":104.7,"totalPointsPerGameAllowed":15.5,"yardsPerGameAllowed":305.7,"passingYardsPerGameAllowed":197.8,"rushingYardsPerGameAllowed":107.9}},"leaders":{"DET":{"passingYards":{"name":"Jared Goff","short":"J. Goff","pos":"QB","raw":"293/430, 3,573 YDS, 24 TD, 5 INT","yds":3573,"ypg":274.8,"td":24,"tdpg":1.85,"int":5},"rushingYards":{"name":"Jahmyr Gibbs","short":"J. Gibbs","pos":"RB","raw":"260 CAR, 1,337 YDS, 17 TD","yds":1337,"ypg":102.8,"td":17,"tdpg":1.31,"car":260},"receivingYards":{"name":"Amon-Ra St. Brown","short":"A. St. Brown","pos":"WR","raw":"93 REC, 1,091 YDS, 9 TD","yds":1091,"ypg":83.9,"td":9,"tdpg":0.69,"rec":93,"rpg":7.2},"sacks":{"name":"DJ Wonnum","short":"D. Wonnum","pos":"LB","raw":"9","sacks":9}},"MIN":{"passingYards":{"name":"Kirk Cousins","short":"K. Cousins","pos":"QB","raw":"118/178, 1,276 YDS, 5 TD, 6 INT","yds":1276,"ypg":98.2,"td":5,"tdpg":0.38,"int":6},"rushingYards":{"name":"Aaron Jones Sr.","short":"A. Jones Sr.","pos":"RB","raw":"164 CAR, 681 YDS, 5 TD","yds":681,"ypg":52.4,"td":5,"tdpg":0.38,"car":164},"receivingYards":{"name":"Justin Jefferson","short":"J. Jefferson","pos":"WR","raw":"75 REC, 929 YDS, 5 TD","yds":929,"ypg":71.5,"td":5,"tdpg":0.38,"rec":75,"rpg":5.8},"sacks":{"name":"Andrew Van Ginkel","short":"A. Van Ginkel","pos":"LB","raw":"10","sacks":10}}},"last5":{"DET":[{"atVs":"vs","opp":"TEN","res":"W","my":31,"op":24,"tot":55},{"atVs":"@","opp":"ATL","res":"W","my":20,"op":12,"tot":32},{"atVs":"vs","opp":"CHI","res":"L","my":35,"op":39,"tot":74},{"atVs":"vs","opp":"TB","res":"W","my":31,"op":21,"tot":52},{"atVs":"vs","opp":"NE","res":"W","my":35,"op":10,"tot":45}],"MIN":[{"atVs":"@","opp":"NE","res":"W","my":10,"op":9,"tot":19},{"atVs":"vs","opp":"CAR","res":"W","my":30,"op":17,"tot":47},{"atVs":"vs","opp":"ATL","res":"W","my":28,"op":14,"tot":42},{"atVs":"vs","opp":"SF","res":"L","my":35,"op":10,"tot":45},{"atVs":"@","opp":"GB","res":"W","my":30,"op":10,"tot":40}]},"injuries":{"DET":[{"name":"Tyler Lacy","pos":"DT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Shoulder"},{"name":"Jahmyr Gibbs","pos":"RB","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Seth McLaughlin","pos":"C","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Back"},{"name":"Ennis Rakestraw Jr.","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Shoulder"},{"name":"DeAndre Carter","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Abdomen"},{"name":"Joe Bachie","pos":"LB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Penei Sewell","pos":"OT","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Knee - MCL"},{"name":"Blake Miller","pos":"OT","status":"Questionable","isQB":false,"isSkill":false,"isTrench":true,"sev":1,"reason":"Knee"},{"name":"Sione Vaki","pos":"RB","status":"Questionable","isQB":false,"isSkill":true,"isTrench":false,"sev":1,"reason":"Ribs"}],"MIN":[{"name":"Myles Price","pos":"WR","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Groin"},{"name":"Isaiah Rodgers","pos":"CB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Thigh"},{"name":"Andrew Van Ginkel","pos":"LB","status":"Out","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Shoulder"},{"name":"Josh Oliver","pos":"TE","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Biceps"},{"name":"Gavin Bartholomew","pos":"TE","status":"Out","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Knee - MCL"}]},"enriched":true},{"id":"401873139","date":"2026-12-22T01:15Z","state":"pre","provider":"DraftKings","awayId":"17","homeId":"12","reportTime":1797272413000,"detail":"12/21 - 8:15 PM EST","away":{"ab":"NE","name":"Patriots","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ne.png","rec":"7-6","roadRec":"3-4"},"home":{"ab":"KC","name":"Chiefs","logo":"https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/kc.png","rec":"9-4","homeRec":"5-0"},"isDiv":false,"indoor":false,"venue":"Arrowhead Stadium","weather":"Cloudy","temp":47,"spreadTxt":"KC -10.5","openAwaySp":2.5,"curAwaySp":10.5,"openHomeSp":-2.5,"curHomeSp":-10.5,"spMove":8,"openTot":45.5,"curTot":38.5,"totMove":-7,"overDec":1.8547008547008548,"underDec":1.970873786407767,"awaySpDec":1.9090909090909092,"homeSpDec":1.9174311926605505,"awayDec":5.52,"homeDec":1.1639344262295082,"fpiHome":85.7,"fpiAway":14.2,"restHome":8,"restAway":11,"teamStats":{"NE":{"totalPointsPerGame":22.4,"yardsPerGame":352.2,"passingYardsPerGame":238,"rushingYardsPerGame":114.2,"totalPointsPerGameAllowed":22,"yardsPerGameAllowed":356.8,"passingYardsPerGameAllowed":248.4,"rushingYardsPerGameAllowed":108.4},"KC":{"totalPointsPerGame":24.5,"yardsPerGame":386.6,"passingYardsPerGame":264.7,"rushingYardsPerGame":121.9,"totalPointsPerGameAllowed":16.6,"yardsPerGameAllowed":308.9,"passingYardsPerGameAllowed":202.2,"rushingYardsPerGameAllowed":106.7}},"leaders":{"NE":{"passingYards":{"name":"Drake Maye","short":"D. Maye","pos":"QB","raw":"181/276, 2,330 YDS, 18 TD, 11 INT","yds":2330,"ypg":179.2,"td":18,"tdpg":1.38,"int":11},"rushingYards":{"name":"Rhamondre Stevenson","short":"R. Stevenson","pos":"RB","raw":"156 CAR, 638 YDS, 5 TD","yds":638,"ypg":49.1,"td":5,"tdpg":0.38,"car":156},"receivingYards":{"name":"DeMario Douglas","short":"D. Douglas","pos":"WR","raw":"42 REC, 583 YDS, 4 TD","yds":583,"ypg":44.8,"td":4,"tdpg":0.31,"rec":42,"rpg":3.2},"sacks":{"name":"Elijah Ponder","short":"E. Ponder","pos":"LB","raw":"8.5","sacks":8.5}},"KC":{"passingYards":{"name":"Patrick Mahomes","short":"P. Mahomes","pos":"QB","raw":"289/443, 3,441 YDS, 24 TD, 8 INT","yds":3441,"ypg":264.7,"td":24,"tdpg":1.85,"int":8},"rushingYards":{"name":"Kenneth Walker III","short":"K. Walker III","pos":"RB","raw":"198 CAR, 991 YDS, 8 TD","yds":991,"ypg":76.2,"td":8,"tdpg":0.62,"car":198},"receivingYards":{"name":"Travis Kelce","short":"T. Kelce","pos":"TE","raw":"55 REC, 771 YDS, 5 TD","yds":771,"ypg":59.3,"td":5,"tdpg":0.38,"rec":55,"rpg":4.2},"sacks":{"name":"George Karlaftis","short":"G. Karlaftis","pos":"DE","raw":"9.5","sacks":9.5}}},"last5":{"NE":[{"atVs":"vs","opp":"MIN","res":"L","my":9,"op":10,"tot":19},{"atVs":"vs","opp":"BUF","res":"W","my":26,"op":24,"tot":50},{"atVs":"@","opp":"LAC","res":"W","my":35,"op":10,"tot":45},{"atVs":"vs","opp":"DET","res":"L","my":35,"op":10,"tot":45},{"atVs":"vs","opp":"GB","res":"L","my":27,"op":45,"tot":72}],"KC":[{"atVs":"@","opp":"CIN","res":"L","my":20,"op":30,"tot":50},{"atVs":"@","opp":"LAR","res":"W","my":17,"op":10,"tot":27},{"atVs":"@","opp":"BUF","res":"L","my":10,"op":13,"tot":23},{"atVs":"vs","opp":"ARI","res":"W","my":34,"op":7,"tot":41},{"atVs":"@","opp":"ATL","res":"W","my":35,"op":13,"tot":48}]},"injuries":{"NE":[{"name":"Drake Maye","pos":"QB","status":"Out","isQB":true,"isSkill":false,"isTrench":false,"sev":3,"reason":"Lower Leg"},{"name":"Tommy DeVito","pos":"QB","status":"Questionable","isQB":true,"isSkill":false,"isTrench":false,"sev":1,"reason":"Ribs"},{"name":"TreVeyon Henderson","pos":"RB","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Illness"},{"name":"Caleb Lomu","pos":"OT","status":"Doubtful","isQB":false,"isSkill":false,"isTrench":true,"sev":2,"reason":"Knee"},{"name":"Marcus Jones","pos":"CB","status":"Questionable","isQB":false,"isSkill":false,"isTrench":false,"sev":1,"reason":"Chest"}],"KC":[{"name":"Patrick Mahomes","pos":"QB","status":"Questionable","isQB":true,"isSkill":false,"isTrench":false,"sev":1,"reason":"Hamstring"},{"name":"Omarr Norman-Lott","pos":"DT","status":"Out","isQB":false,"isSkill":false,"isTrench":true,"sev":3,"reason":"Knee"},{"name":"L'Jarius Sneed","pos":"CB","status":"Injured Reserve","isQB":false,"isSkill":false,"isTrench":false,"sev":3,"reason":"Knee"},{"name":"Tyquan Thornton","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ankle"},{"name":"Jalen Royals","pos":"WR","status":"Injured Reserve","isQB":false,"isSkill":true,"isTrench":false,"sev":3,"reason":"Ankle"}]},"enriched":true}]};
 /* ===================== END OF CONFIG ===================== */
@@ -2808,13 +3252,6 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   .pre-kicker{font:800 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--txt)}
   .pre-sub{font:600 12px/1.2 'Inter',sans-serif;color:var(--mut)}
   .pre-flts{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .pre-flt{appearance:none;border:1px solid var(--bd);background:var(--card2);color:var(--mut);
-    font:700 11px/1 'JetBrains Mono',monospace;padding:6px 10px;border-radius:999px;cursor:pointer;transition:.14s;white-space:nowrap}
-  .pre-flt:hover{color:var(--txt);border-color:var(--bd-hi)}
-  .pre-flt.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}
-  .pre-flt.fade.on{background:var(--lose);color:#fff;border-color:var(--lose)}
-  .pre-flt.same.on{background:var(--win);color:#04120c;border-color:var(--win)}
-  .pre-flt.sweat.on{background:var(--warn);color:#090d11;border-color:var(--warn)}
 
   .pre-tbl{background:var(--card);border:1px solid var(--bd);border-radius:15px;overflow:hidden}
   .pt-head,.pt-row{display:grid;grid-template-columns:minmax(188px,1.02fr) minmax(195px,1.08fr) minmax(245px,1.38fr) minmax(134px,.72fr);align-items:center;gap:12px;padding:0 16px}
@@ -3062,10 +3499,11 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 
   @media(max-width:860px){.dna-row{grid-template-columns:1fr;gap:6px}}
 </style>
-<link data-board rel="stylesheet" href="sports.css?v=4">
+<link data-board rel="stylesheet" href="sports.css?v=5">
 <link data-board rel="stylesheet" href="reactions.css?v=8">
 <link data-board rel="stylesheet" href="review.css?v=10">
-<script src="tickets.js?v=6"></script>
+<script src="tickets.js?v=7"></script>
+<script src="duels.js?v=1"></script>
 <script src="perspective.js?v=4"></script>
 <script src="debrief.js?v=3"></script>
 <script src="weather.js?v=1"></script>
@@ -3089,7 +3527,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 <script src="show.js?v=1"></script>
 <script src="roast-index.js?v=1"></script>
 <script src="roasts.js?v=1"></script>
-<script src="reactions.js?v=11"></script>
+<script src="reactions.js?v=12"></script>
 <script>
 (function(){
   const session = window.sundaySession || {};
@@ -3247,6 +3685,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   function extractPlayerRows(g){
     if (g._players && !summaryCache[g.id]?.final) return { hasBox: true, rows: g._players };
     const rec = summaryCache[String(g.id)];
+    if (g.state==='post' && !rec?.final) return {hasBox:false,rows:[]};
     const data = rec && rec.data;
     const blocks = (data && data.boxscore && data.boxscore.players) || [];
     const out = [];
@@ -3316,16 +3755,13 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   }
   function cmpOp(v, op, line){ return op==='>='?v>=line : op==='>'?v>line : op==='<='?v<=line : op==='<'?v<line : v===line; }
   function gradeProp(g, prop, box){
-    prop._lock = null; prop._live = 0;
+    prop._lock = null; prop._live = null;
     if (g.state === 'pre') return (prop._st = 'pre');
     if (!box.hasBox) return (prop._st = g.state === 'post' ? 'manual' : 'open');
     const pool = prop.team ? box.rows.filter(r => !r.team || r.team === prop.team) : box.rows;
-    let hits = pool.filter(r => namesMatch(r.name, prop.player));
-    if (!hits.length && prop.team) hits = box.rows.filter(r => namesMatch(r.name, prop.player));
-    if (!hits.length) {
-      if (g.state === 'post') return (prop._st = 'manual');
-      return (prop._st = (prop.op==='<'||prop.op==='<=') ? 'win' : 'open');
-    }
+    const hits = pool.filter(r => namesMatch(r.name, prop.player));
+    // A missing player is not evidence of zero catches or of participation.
+    if (!hits.length) return (prop._st = g.state === 'post' ? 'manual' : 'open');
     let val = 0;
     if (prop.stat === 'anytimeTouchdowns') {
       val = hits.reduce((s, h) => s
@@ -3498,7 +3934,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   }
   function legShort(leg){ return leg.label || mainCode(leg); }
   function propShort(p){
-    const last = String(p.player||'').trim().match(/(?:St\.\s+)?\S+$/i)?.[0] || p.player;
+    const last = String(p.player||'').replace(/\s+(?:Jr|Sr|II|III|IV)\.?$/i,'').trim().match(/(?:St\.\s+)?\S+$/i)?.[0] || p.player;
     const s = String(p.stat||'');
     const u = /anytimeTouchdowns/i.test(s) ? 'TD'
       : /passingTouchdowns/i.test(s) ? 'pass TD'
@@ -3514,6 +3950,12 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     if (p.op === '>') return `${last} >${p.line} ${u}`;
     if (p.op === '=') return `${last} =${p.line} ${u}`;
     return `${last} ${p.line}+ ${u}`;
+  }
+  function propProgress(p){
+    if(p._st==='pre')return 'Upcoming';
+    if(p._live==null)return p._st==='manual'?'Check stats':'Stats pending';
+    const unit= /yards/i.test(p.stat)?'yds':p.stat==='receptions'?'rec':'TD';
+    return p._live+' '+unit;
   }
   function splitLegs(items){
     if (!items || !items.length) return { main:null, propCount:0, propTone:'none' };
@@ -3563,7 +4005,8 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   }
 
   /* ---------- Full State Evaluation ---------- */
-  const tickets=ticketBoard({football:false,esc,gbp,pick:x=>legShort(x.leg),
+  const duel=duelView(esc);
+  const tickets=ticketBoard({football:false,esc,gbp,duel,pick:x=>legShort(x.leg),
     price(row,legs,pool){
       const {bet}=row;
       const include=x=>!bet.only || bet.only.includes(x.leg.idx);
@@ -3600,6 +4043,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
           : g.state==='post'
             ? (gr.status==='win' ? (leg._earlyPaid && (c == null || c <= 0) ? 'WON (EP)' : 'WON') : gr.status==='lose' ? (((c>0 || leg._earlyPaid)&&(leg.props&&leg.props.length)) ? 'PROP LOST' : 'LOST') : 'PUSH') + (showBy && !(leg._earlyPaid && c<=0) ? ' '+fmtNum(c) : '')
           : gr.settled === 'lose' ? 'LOST'
+          : leg.type==='prop' && leg.props?.length===1 ? propProgress(leg.props[0])
           : gr.progress ? (leg._earlyPaid ? 'EP · ' : '') + gr.progress
           : leg._earlyPaid && gr.status==='win' ? 'EP ✓'
           : c!=null ? (c>0?'Up +'+fmtNum(c):c<0?'Down −'+fmtNum(c):'Level') : gr.status==='win' ? 'HIT' : 'Live';
@@ -3694,7 +4138,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       const stuLegs = models.stu.legs.filter(x => x.leg.gameKey === key);
       const bruLegs = models.bruce.legs.filter(x => x.leg.gameKey === key);
       const witch = checkWitchingHour(g, stuLegs, bruLegs);
-      return { game:g, key, stuLegs, bruLegs, hasStu:stuLegs.length>0, hasBru:bruLegs.length>0, witching:witch.active, flipIds:witch.flips };
+      return { game:g, key, stuLegs, bruLegs, duel:scoreDuel(g,stuLegs,bruLegs), hasStu:stuLegs.length>0, hasBru:bruLegs.length>0, witching:witch.active, flipIds:witch.flips };
     });
 
     const sortStable = list => list.slice().sort((a,b) =>
@@ -3878,7 +4322,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       if (missing.length && !extractPlayerRows(g).hasBox) needs.push('player stats pending');
       else for (const p of missing) {
         const label=propShort(p);
-        needs.push(p.op==='>=' && p.line>1 ? label.replace(p.line+'+',p._live+'/'+p.line) : label);
+        needs.push(p._live==null?'player stats pending':p.op==='>=' && p.line>1 ? label.replace(p.line+'+',p._live+'/'+p.line) : label);
       }
       need=needs.length?needs.slice(0,2).join(' · ')+(needs.length>2?' +'+(needs.length-2)+' more':''):'All targets currently met';
       if (main?.type==='total' && main.side==='under' && main._st==='win') {
@@ -4289,10 +4733,16 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     if (g.state !== 'pre' && !DEMO_MODE && !(g._box && isPost)) fetchSummary(g.id, () => { if (openModalState && openModalState.kind==='game' && openModalState.key===gameKey) render(activeGames); });
 
     const st = getStatsData(g);
+    const slipNames=(who,x)=>{
+      const slips=m[who].bets;
+      if(!slips.some(b=>b.bet.only))return '';
+      const selected=slips.filter(b=>!b.bet.only || b.bet.only.includes(x.leg.idx));
+      return '<small class="pick-membership">'+esc(selected.map(b=>b.bet.type.split(' · ').at(-1)).join(' + '))+'</small>';
+    };
     const renderLegs = (who, list) => !list.length ? `<div style="font-size:12px;color:var(--dim)">No bets placed.</div>`
       : list.map(x => `<div class="pm-leg ${who}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <div><strong>${esc(legShort(x.leg))}</strong> <span class="mono" style="font-size:11px;color:var(--dim)">@${x.leg.odds?x.leg.odds.toFixed(2):'—'}</span></div>
+            <div>${slipNames(who,x)}<strong>${esc(legShort(x.leg))}</strong> <span class="mono" style="font-size:11px;color:var(--dim)">@${x.leg.odds?x.leg.odds.toFixed(2):'—'}</span></div>
             <span class="pm-pill ${x.status}">${esc(x.note)}</span>
           </div>
           ${x.riding>=25 && !x.settled ? `<div class="mono" style="font-size:11px;color:var(--warn)">${gbp(x.riding)} acca return riding</div>` : ''}
@@ -4317,9 +4767,11 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
           ${x.leg.type==='team_stat' && x.leg._live != null ? (()=>{ const v=x.leg._live, ln=Number(x.leg.line), pct=ln>0?Math.min(100,Math.round(v/ln*100)):0, c=x.status==='win'?'var(--win)':x.status==='lose'?'var(--lose)':'var(--warn)'; return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600">${esc(x.leg.team+' rush att '+(x.leg.side==='over'?'>':'<')+ln)}</span><div class="pm-pbar"><i style="width:${pct}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${v} / ${ln}</span></div>`; })() : ''}
           ${x.leg.type==='both_min' && g.state!=='pre' ? (()=>{ const mn=Math.min(aw.score,ho.score), ln=Number(x.leg.line), pct=ln>0?Math.min(100,Math.round(mn/ln*100)):0, hit=mn>=ln, c=hit?'var(--win)':g.state==='post'?'var(--lose)':'var(--warn)'; return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600">Both ${ln}+ pts</span><div class="pm-pbar"><i style="width:${pct}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${aw.score} &amp; ${ho.score}${hit?' ✓':''}</span></div>`; })() : ''}
           ${(x.leg.props||[]).map(p => {
-            const v = p._live ?? 0, pct = p.line > 0 ? Math.min(100, Math.round(v/p.line*100)) : 0;
+            if(p._st==='pre')return '';
+            if(p._live==null)return '<small>'+esc(propProgress(p))+'</small>';
+            const v = p._live, pct = p.line > 0 ? Math.max(0,Math.min(100, Math.round(v/p.line*100))) : 0;
             const c = p._st==='win'?'var(--win)':p._st==='lose'?'var(--lose)':'var(--warn)';
-            return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600">${esc(propShort(p))}</span><div class="pm-pbar"><i style="width:${pct}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${v}/${p.line}${p._st==='win'?' ✓':''}</span></div>`;
+            return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600">${esc(propShort(p))}</span><div class="pm-pbar"><i style="width:${pct}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${esc(propProgress(p))}${p._st==='win'?' ✓':''}</span></div>`;
           }).join('')}
         </div>`).join('');
 
@@ -4457,7 +4909,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
           <button type="button" class="pm-tab ${tab==='bets'?'on':''}" data-t="bets">Bets &amp; Props (${r.stuLegs.length+r.bruLegs.length})</button>
           <button type="button" class="pm-tab ${tab==='stats'?'on':''}" data-t="stats">${isPost ? 'Box Score &amp; Stats' : 'Live Stats &amp; Plays'}</button>
         </div>
-        ${tab==='stats'?'':tickets.breakdown(m,r)}
+        ${tab==='stats'?'':duel.describe(r,m,'popup')+tickets.breakdown(m,r)}
         ${tab === 'recap' && isPost ? recapTab : (tab === 'bets' ? betsTab : statsTab)}
       </div>`;
     modal.querySelector('#mClose').onclick = closeModal;
@@ -4494,12 +4946,12 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
           const label=esc(legShort(x.leg));
           const when=g ? clockMini(g) : 'Time TBC';
           const tag=tickets.names[result];
-          const note=id==='pre' ? 'Not started' : id==='post' && result!=='check'
+          const note=id==='pre' ? 'Not started' : x.leg.type==='prop' && x.leg.props?.length===1 ? propProgress(x.leg.props[0]) : id==='post' && result!=='check'
             ? x.note.replace(/^(WON|LOST|PUSH)\s*/,'').replace(/^\(EP\)/,'Early payout')
             : x.note.replace(/^(Up|Down) /,'');
           return `<div class="slip-leg">
             <span class="slip-match">${esc(score)}<small>${esc(when)}</small></span>
-            <strong>${label}</strong>
+            <strong>${label}${x.leg.odds?` <small>@${x.leg.odds.toFixed(2)}</small>`:''}</strong>
             <span class="slip-result ${tickets.mapper[result]}">${tag}${note && note.toLowerCase()!==tag.toLowerCase() ? `<small>${esc(note)}</small>`:''}</span>
           </div>`;
         }).join('')}
@@ -4526,10 +4978,14 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   }
 
   function openPlayerPopup(m, who){
-    const y=openModalState?.kind==='player' && openModalState.key===who ? modal.scrollTop : 0;
-    openModalState = { kind:'player', key:who };
+    const same=openModalState?.kind==='player' && openModalState.key===who;
+    const y=same?modal.scrollTop:0;
+    const selectedSlip=same?openModalState.slip || 0:0;
+    openModalState = { kind:'player', key:who, slip:selectedSlip };
     modal.classList.remove('wide');
     const p = m[who], col = who === 'stu' ? 'var(--stu)' : 'var(--bru)';
+    const separate=p.bets.length>1 && p.bets.every(b=>b.bet.only?.length && b.totalLines===1);
+    const active=separate?p.bets[selectedSlip].bet:null;
     const amount = n => n < 10000 ? gbp(n) : gbpShort(n);
     const allUnk = p.bets.length > 0 && p.bets.every(b => b.bet.stakeUnknown);
     modal.innerHTML = `
@@ -4548,10 +5004,17 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         ${tickets.slip(p)}
         ${accaSettings(p)}
         ${p.tally.manual ? `<div style="font-size:11px;color:#c084fc;padding:8px 10px;border-radius:8px;background:rgba(168,85,247,.12)">${p.tally.manual} custom special leg${p.tally.manual>1?'s':''} marked Check (excluded from Banked until confirmed, still included in Max Alive).</div>` : ''}
-        <h3 class="legs-title">All ${p.legs.length} legs</h3>
-        ${slipLegs(p)}
+        ${separate?'<nav class="pm-tabs pick-tabs" aria-label="Picks by slip">'+p.bets.map(({bet},i)=>
+          `<button type="button" class="pm-tab ${i===selectedSlip?'on':''}" aria-pressed="${i===selectedSlip}" data-slip="${i}">${esc(bet.type.split(' · ').at(-1))} · ${bet.only.length}</button>`).join('')+'</nav>':
+          `<h3 class="legs-title">All ${p.legs.length} legs</h3>`}
+        ${slipLegs(active?{...p,legs:active.only.map(i=>p.legs[i])}:p)}
       </div>`;
     modal.scrollTop=y;
+    modal.querySelectorAll('[data-slip]').forEach(btn=>btn.onclick=()=>{
+      openModalState.slip=Number(btn.dataset.slip);
+      openPlayerPopup(m,who);
+      modal.querySelector('[data-slip][aria-pressed=true]').focus({preventScroll:true});
+    });
     modal.querySelectorAll('[data-acca]').forEach(select=>select.onchange=()=>{
       const item=p.accas[Number(select.dataset.acca)];
       foldChoices.set(item.key,Number(select.value));
@@ -6217,7 +6680,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     if (activeView==='scout') scoutView.bind(document.getElementById('app'));
   }
 
-  let lastModel = null, espnOk = null, lastUpdStr = '', preFilter = 'all';
+  let lastModel = null, espnOk = null, lastUpdStr = '';
 
   function isPushLineLeg(leg){
     if (!leg) return false;
@@ -6246,25 +6709,17 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     }
     return out;
   }
-  function classifyMatchup(stuLegs, bruLegs){
+  function classifyMatchup({stuLegs,bruLegs,duel}){
     const hs = stuLegs && stuLegs.length > 0, hb = bruLegs && bruLegs.length > 0;
     if (!hs && !hb) return { kind:'none', label:'No bet' };
     if (hs && !hb) return { kind:'split', label:'Scotchi only' };
     if (!hs && hb) return { kind:'split', label:'Boet only' };
     const sc = extractScoreConds(stuLegs), bc = extractScoreConds(bruLegs);
-    // 1. Direct Total Fade (Over vs Under on same game)
+    if (duel?.direct) return {kind:'fade',label:'Head-to-head'};
     const sTot = sc.find(c => c.type === 'total'), bTot = bc.find(c => c.type === 'total');
-    if (sTot && bTot && sTot.side !== bTot.side) {
-      const exact = Number(sTot.line) === Number(bTot.line) && stuLegs.length === 1 && bruLegs.length === 1 && stuLegs[0].leg.type === 'total' && bruLegs[0].leg.type === 'total';
-      return { kind:'fade', label: exact ? '⚡ Exact Fade' : '⚡ Total Fade' };
-    }
-    // 2. Direct Directional Fade (opposite teams on ML / Spread)
     const sDir = sc.find(c => c.type === 'ml' || c.type === 'spread');
     const bDir = bc.find(c => c.type === 'ml' || c.type === 'spread');
-    if (sDir && bDir && sDir.team !== bDir.team) {
-      return { kind:'fade', label:'⚡ Head-to-Head' };
-    }
-    // 3. Exact Same Pick
+    // Exact same pick
     if (stuLegs.length === 1 && bruLegs.length === 1 && !isBuilderLeg(stuLegs[0].leg) && !isBuilderLeg(bruLegs[0].leg)) {
       const sl = stuLegs[0].leg, bl = bruLegs[0].leg;
       if (sl.type === bl.type) {
@@ -6281,7 +6736,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         }
       }
     }
-    // 4. Same total side or same team spread with line gap (incl. Bet Builders)
+    // Same total side or same team spread with line gap (incl. Bet Builders)
     if (sTot && bTot && sTot.side === bTot.side) {
       const diff = Math.abs(Number(sTot.line) - Number(bTot.line));
       return diff < 0.001 ? { kind:'align', label:'✓ Same Total' } : { kind:'sweat', label:`🎯 ${fmtNum(diff)}-pt Gap` };
@@ -6331,7 +6786,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     syncWakeLock(m.liveGames.length > 0);
 
     const s = m.stu, b = m.bruce;
-    const tetherLane = (who, r, legs) => {
+    const tetherLane = (who, r, legs, showExtra=false) => {
       const sp = splitLegs(legs), ini = who === 'stu' ? 'S' : 'B';
       if (!sp.main && !sp.propCount) return `<div class="lane"><div class="l-pick" style="opacity:.32"><span class="l-tag ${who}">${ini}</span><span class="l-code">—</span></div><div class="l-track"><div class="l-rail"></div></div><div class="l-end"><span class="l-val none">—</span></div></div>`;
       const mb = sp.main
@@ -6342,7 +6797,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       const isRisk = sp.main && r.flipIds.has(sp.main.leg.id);
       const beam = c != null && c !== 0 ? `<span class="l-beam ${c>0?'pos':'neg'}" style="width:${w.toFixed(1)}%"></span>` : '';
       const bead = c != null ? `<span class="l-bead ${who} ${isRisk?'flip-risk':''}" style="left:${x.toFixed(1)}%"></span>` : '';
-      const prop = sp.propCount ? `<button type="button" class="prop-ico ${sp.propTone}" data-prop="${esc(r.key)}">★${sp.propCount}</button>` : '';
+      const prop = sp.propCount && !showExtra ? `<button type="button" class="prop-ico ${sp.propTone}" data-prop="${esc(r.key)}">★${sp.propCount}</button>` : '';
       const pickLbl = sp.main ? tetherCode(sp.main.leg) : 'Props';
       const pickTip = sp.main ? legShort(sp.main.leg) : (legs.length ? legShort(legs[0].leg) : 'Props');
       return `<div class="lane">
@@ -6359,6 +6814,17 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
           <path stroke="#ffd24b" stroke-width="1.35" fill="none" d="M5 4v12M19 4v12M7.5 10h9M9 8v4m3-4v4m3-4v4"/>
         </g>
       </svg>BALL</span>`;
+    const duelClass = r => r.duel?.direct ? ' head-to-head' : '';
+    function extraPick(r){
+      const {main}=splitLegs(r.stuLegs);
+      const extras=r.stuLegs.filter(x=>x!==main);
+      if(!main || extras.length!==1 || !s.bets.some(b=>b.bet.only))return '';
+      const x=extras[0], prop=x.leg.props?.[0];
+      const text=prop?propShort(prop):mainCode(x.leg);
+      const value=prop?propProgress(prop):x.note;
+      const state=tickets.state(x);
+      return `<div class="extra-pick"><small>${esc(s.name)} · Mix</small><span>${esc(text)}</span><b class="${tickets.mapper[state]}">${esc(value)}</b></div>`;
+    }
     const liveCard = r => {
       const g = r.game, aw = g.teams[0], ho = g.teams[1];
       const lead = aw.score === ho.score ? -1 : (aw.score > ho.score ? 0 : 1);
@@ -6368,9 +6834,10 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       const yl = poss >= 0 && Number.isFinite(g.yardLine) ? Math.max(5, Math.min(95, 100 - g.yardLine)) : null;
       const tdL = zoomPct(-7).toFixed(1), tdR = zoomPct(7).toFixed(1);
       const rz = !half && g.redZone;
+      const mix = extraPick(r);
       const clkCls = r.witching ? 'wh' : (rz ? 'rz' : '');
       const clkTxt = (r.witching ? 'SWEAT · ' : rz ? 'RZ · ' : '') + clock;
-      return `<article class="gcard ${r.witching?'witching':''}" data-g="${esc(r.key)}">
+      return `<article class="gcard ${r.witching?'witching':''}${duelClass(r)}" data-g="${esc(r.key)}">
         <div class="pitch-band ${rz?'rz':''}">
           <div class="pb-tm${poss===0?' has-ball':''}" style="--tc:#${esc(aw.color||'233')}">
             ${logoImg(aw)}<div><div class="pb-ab">${esc(aw.ab)}</div><div class="pb-sc ${lead===0?'lead':''}">${aw.score}</div></div>
@@ -6386,14 +6853,16 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
             ${poss===1 ? ballBadge(ho) : ''}
           </div>
         </div>
+        ${duel.describe(r,m,'live')}
         <div class="tether-box">
           <div class="t-head"><span>PICK</span><div class="t-scale"><span>−21</span><span>−7</span><span class="z">0</span><span>+7</span><span>+21</span></div><span style="text-align:right">DIFF</span></div>
           <div class="t-lanes">
             <div class="t-guides"><span class="tg td" style="left:${tdL}%"></span><span class="tg zero" style="left:50%"></span><span class="tg td" style="left:${tdR}%"></span></div>
-            ${tetherLane('stu', r, r.stuLegs)}
+            ${tetherLane('stu', r, r.stuLegs, !!mix)}
             ${tetherLane('bruce', r, r.bruLegs)}
           </div>
         </div>
+        ${mix}
       </article>`;
     };
 
@@ -6467,7 +6936,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         }
       }
 
-      return `<div class="ft-row ${nb ? 'nobet' : ''}" data-g="${esc(r.key)}">
+      return `<div class="ft-row ${nb ? 'nobet' : ''}${duelClass(r)}" data-g="${esc(r.key)}">
         <div class="ft-game">
           <span class="ft-tm ${awWin ? 'win' : ''}">${logoImg(aw)}<span class="ft-ab">${esc(aw.ab)}</span><span class="ft-sc">${aw.score}</span></span>
           <span class="ft-sep">–</span>
@@ -6476,7 +6945,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         </div>
         ${cell('stu', r.stuLegs)}
         ${cell('bruce', r.bruLegs)}
-        <div class="ft-fin">${finTag}<span class="ft-chev">›</span></div>
+        <div class="ft-fin">${duel.describe(r,m,'final')}${finTag}<span class="ft-chev">›</span></div>
       </div>`;
     };
 
@@ -6491,14 +6960,15 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         const c = tone==='win'?'var(--win)':tone==='lose'?'var(--lose)':tone==='open'?'var(--warn)':'var(--mut)';
         const dot = who === 'stu' ? 'var(--stu)' : 'var(--bru)';
         const showStar = sp.propCount && !(sp.main && sp.main.leg.type === 'combo' && !(sp.main.leg.props && sp.main.leg.props.length));
-        return `<span style="color:${c}"><i style="display:inline-block;width:6px;height:6px;border-radius:2px;background:${dot};margin-right:4px"></i>${esc(sp.main?mainCode(sp.main.leg):'Props')} ${val}${showStar?` ★${sp.propCount}`:''}</span>`;
+        return `<span style="color:${c}"><i style="display:inline-block;width:6px;height:6px;border-radius:2px;background:${dot};margin-right:4px"></i>${esc(sp.main?mainCode(sp.main.leg):'Props')} ${val}${showStar?` <b class="pick-plus">+${sp.propCount}</b>`:''}</span>`;
       };
-      return `<article class="mcard ${nb?'nobet':''}" data-g="${esc(r.key)}">
+      return `<article class="mcard ${nb?'nobet':''}${duelClass(r)}" data-g="${esc(r.key)}">
         <div class="mc-h">
           <span>${logoImg(aw)} ${aw.ab} ${g.state==='pre'?'@':aw.score+'–'+ho.score} ${ho.ab} ${logoImg(ho)}</span>
           <span style="font-size:10px;color:var(--dim)">${esc(clockMini(g))}</span>
         </div>
         <div class="mc-row">${nb ? '<span style="color:var(--dim)">No bet</span>' : fmt('stu', spS, mbS) + fmt('bruce', spB, mbB)}</div>
+        ${duel.describe(r,m,'mini')}
       </article>`;
     };
 
@@ -6517,27 +6987,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 
     const renderPreGameSlate = () => {
       const up = m.upcomingGames;
-      const rows = up.map(r => {
-        const rel = classifyMatchup(r.stuLegs, r.bruLegs);
-        const hasBB = r.stuLegs.some(x => isBuilderLeg(x.leg)) || r.bruLegs.some(x => isBuilderLeg(x.leg));
-        const hasPush = r.stuLegs.some(x => isPushLineLeg(x.leg)) || r.bruLegs.some(x => isPushLineLeg(x.leg));
-        return { r, rel, hasBB, hasPush };
-      });
-      const nFade = rows.filter(x => x.rel.kind === 'fade').length;
-      const nSame = rows.filter(x => x.rel.kind === 'same' || x.rel.kind === 'align').length;
-      const nSweat = rows.filter(x => x.rel.kind === 'sweat').length;
-      const nBB = rows.filter(x => x.hasBB).length;
-      const nPush = rows.filter(x => x.hasPush).length;
-
-      const vis = rows.filter(x => {
-        if (preFilter === 'fade') return x.rel.kind === 'fade';
-        if (preFilter === 'same') return x.rel.kind === 'same' || x.rel.kind === 'align';
-        if (preFilter === 'sweat') return x.rel.kind === 'sweat';
-        if (preFilter === 'bb') return x.hasBB;
-        if (preFilter === 'push') return x.hasPush;
-        return true;
-      });
-
+      const rows = up.map(r => ({r,rel:classifyMatchup(r)}));
       const fmtPickText = leg => {
         if (leg.label) return leg.label.replace(/^BB:\s*/i, '').replace(/\s*\(EP\)/i, '');
         if (leg.type === 'total') return `${leg.side==='over'?'Over':'Under'} ${fmtNum(leg.line)}`;
@@ -6565,7 +7015,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 
       // Group visible games by kick-off wave
       const groups = [];
-      for (const item of vis) {
+      for (const item of rows) {
         const wv = kickoffWave(item.r.game.date);
         let grp = groups.find(g => g.key === wv.key);
         if (!grp) { grp = { key: wv.key, title: wv.title, items: [] }; groups.push(grp); }
@@ -6577,7 +7027,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         ${grp.items.map(({ r, rel }) => {
           const g = r.game, aw = g.teams[0], ho = g.teams[1], nb = !r.hasStu && !r.hasBru;
           const relCls = rel.kind === 'fade' ? 'rel-fade' : (rel.kind === 'same' ? 'rel-same' : (rel.kind === 'sweat' ? 'rel-sweat' : ''));
-          return `<div class="pt-row ${nb?'nobet':''} ${relCls}" data-g="${esc(r.key)}">
+          return `<div class="pt-row ${nb?'nobet':''} ${relCls}${duelClass(r)}" data-g="${esc(r.key)}">
             <div class="pt-game">
               <span class="pt-time">${esc(shortUkTime(g.date))}</span>
               <div class="pt-match">
@@ -6588,7 +7038,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
             </div>
             ${preCell('stu', r.stuLegs)}
             ${preCell('bruce', r.bruLegs)}
-            <div class="pt-rel"><span class="pt-badge ${rel.kind}">${esc(rel.label)}</span><span class="ft-chev">›</span></div>
+            <div class="pt-rel"><span class="pt-badge ${rel.kind}">${rel.kind==='fade'?duel.symbol:''}${esc(rel.label)}</span><span class="ft-chev">›</span></div>
           </div>`;
         }).join('')}
       `).join('') : `<div style="padding:20px;text-align:center;color:var(--dim);font-size:13px">No games match this filter.</div>`;
@@ -6600,7 +7050,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         ? `${sameTimeCount} games at ${clockMini(firstG)} UK`
         : `${firstG.teams[0].ab} @ ${firstG.teams[1].ab} (${clockMini(firstG)} UK)`;
       return `
-        <div class="sec-h" style="justify-content:space-between">
+        <div class="sec-h pre-heading" style="justify-content:space-between">
           <span style="display:inline-flex;align-items:center;gap:8px"><span class="dot" style="background:var(--warn)"></span>Pre-Game Slate · ${up.length}</span>
           <span style="font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.75">Tap any game for props &amp; money on the line</span>
         </div>
@@ -6610,14 +7060,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
             <span class="pre-kicker">${esc(cdTxt)}</span>
             <span class="pre-sub">${esc(nextTxt)}</span>
           </div>
-          <div class="pre-flts">
-            <button type="button" class="pre-flt ${preFilter==='all'?'on':''}" data-preflt="all">All (${rows.length})</button>
-            ${nFade ? `<button type="button" class="pre-flt fade ${preFilter==='fade'?'on':''}" data-preflt="fade">⚡ Fades (${nFade})</button>` : ''}
-            ${nSame ? `<button type="button" class="pre-flt same ${preFilter==='same'?'on':''}" data-preflt="same">🤝 Same (${nSame})</button>` : ''}
-            ${nSweat ? `<button type="button" class="pre-flt sweat ${preFilter==='sweat'?'on':''}" data-preflt="sweat">🎯 Line Gaps (${nSweat})</button>` : ''}
-            ${nBB ? `<button type="button" class="pre-flt ${preFilter==='bb'?'on':''}" data-preflt="bb">★ Builders (${nBB})</button>` : ''}
-            ${nPush ? `<button type="button" class="pre-flt sweat ${preFilter==='push'?'on':''}" data-preflt="push">Push Lines (${nPush})</button>` : ''}
-          </div>
+          <div class="pre-flts"></div>
         </section>
         <section class="pre-tbl">
           <div class="pt-head">
@@ -6634,7 +7077,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     const showPreTable = m.liveGames.length === 0 && m.upcomingGames.length > 0;
     const liveLabel = m.liveGames.length ? `<div class="sec-h live-heading"><span class="dot"></span> <span>Live · ${m.liveGames.length}</span>${whCount?`<span class="wh-pill">Witching hour · ${whCount}</span>`:''}</div>` : '';
     const liveBodyHtml = `
-      ${tickets.summary(m,liveLabel,WEEK.players?.stu?.slip_note)}
+      ${tickets.summary(m,liveLabel,[s,b].map(p=>WEEK.players?.[p.who]?.slip_note).filter(Boolean).join(' '))}
       ${showPreTable ? renderPreGameSlate() : m.liveGames.length ? `
         <section class="live-grid">${m.liveGames.map(liveCard).join('')}</section>` : ''}
 
@@ -6684,11 +7127,15 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     document.getElementById('shareBtn').onclick = () => openSharePopup(m);
     document.getElementById('fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
 
-    tickets.bind(m);
+    tickets.bind(m,showPreTable?[
+      ['same','Same','Matching picks or sides',r=>['align','same'].includes(classifyMatchup(r).kind)],
+      ['sweat','Line gaps','Same side with different lines',r=>classifyMatchup(r).kind==='sweat'],
+      ['bb','Builders','Games with bet builders',r=>[...r.stuLegs,...r.bruLegs].some(x=>isBuilderLeg(x.leg))],
+      ['push','Push lines','Games with an integer line',r=>[...r.stuLegs,...r.bruLegs].some(x=>isPushLineLeg(x.leg))]
+    ]:null);
     document.querySelectorAll('[data-p]').forEach(el => el.onclick = () => openPlayerPopup(m, el.dataset.p));
     document.querySelectorAll('[data-prop]').forEach(el => el.onclick = e => { e.stopPropagation(); openGamePopup(m, el.dataset.prop, 'bets'); });
     document.querySelectorAll('[data-g]').forEach(el => el.onclick = () => openGamePopup(m, el.dataset.g));
-    document.querySelectorAll('[data-preflt]').forEach(el => el.onclick = () => { preFilter = el.dataset.preflt; render(activeGames); });
     bindViewEvents(m);
     const budgetField=document.getElementById('heat-budget');
     if(editingBudget!=null && budgetField){
