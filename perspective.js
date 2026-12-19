@@ -234,9 +234,10 @@ function createPerspective({esc,logoImg,signal,redraw,season}) {
   function bookInfo(g,open){
     const teams=[g.away.ab,g.home.ab];
     const match=data?.games.find(x=>x.week===through+1 && x.away===teams[0] && x.home===teams[1] && x.day===dateKey(g.date));
-    const age=Date.now()-Date.parse(match?.at);
-    const stale=age>24*3600000;
-    const books=open && !stale && age>=-300000?Object.entries(match?.books||{}).filter(([,q])=>
+    // Each book keeps its own quote time: one refresh can miss a book that the last one saw.
+    const fresh=at=>{const age=Date.now()-Date.parse(at);return age<=24*3600000 && age>=-300000};
+    const stale=Date.now()-Date.parse(match?.at)>24*3600000;
+    const books=open?Object.entries(match?.books||{}).filter(([,q])=>fresh(q?.at||match.at) &&
       Array.isArray(q?.moneyline) && q.moneyline.length===2 && q.moneyline.every(n=>Number.isFinite(n)&&n>1)):[];
     const pct=books.length?100*books.reduce((p,[,q])=>p+share(...q.moneyline),0)/books.length:0;
     const lines=books.map(([,q])=>q.spread).filter(Number.isFinite).sort((a,b)=>a-b);

@@ -5269,13 +5269,16 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       }
     };
 
+    // Open on the next game to kick off, not one already played.
+    const nextScoutGame = games => games.filter(x => x.state === 'pre' && Date.parse(x.date) > Date.now())
+      .sort((x, y) => Date.parse(x.date) - Date.parse(y.date))[0] || games[0];
     // Instant hydration from BAKED_SCOUT when available (then silently refresh live from ESPN)
     const hasBaked = typeof BAKED_SCOUT !== 'undefined' && BAKED_SCOUT && BAKED_SCOUT.key === key && Array.isArray(BAKED_SCOUT.games) && BAKED_SCOUT.games.length;
     if (hasBaked && !scoutState.games.length) {
       scoutState.updated=BAKED_SCOUT.updated;
       scoutState.standings = BAKED_SCOUT.standings;
       scoutState.games = BAKED_SCOUT.games.map(g => ({ ...g }));
-      if (!scoutState.activeId && scoutState.games[0]) scoutState.activeId = scoutState.games[0].id;
+      if (!scoutState.activeId && scoutState.games[0]) scoutState.activeId = nextScoutGame(scoutState.games).id;
     }
 
     attachSlip();
@@ -5369,7 +5372,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         };
       });
       if (!scoutState.games.some(x => x.id === scoutState.activeId) && scoutState.games[0]) {
-        scoutState.activeId = scoutState.games[0].id;
+        scoutState.activeId = nextScoutGame(scoutState.games).id;
       }
       attachSlip();
       scoutState.loading = false;

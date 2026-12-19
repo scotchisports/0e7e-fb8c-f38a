@@ -35,6 +35,8 @@ function kickoffWeather(hourly,kickoff){
 function weatherLevel(w){
   if(!w)return 'unknown';
   if(w.indoor)return 'dome';
+  // ESPN's text alone has no wind or rain chance: say unknown, not clear.
+  if(w.wind==null && w.rain==null && !w.snow)return w.temp!=null && w.temp<=25?'watch':'unknown';
   if(w.wind>=20 || w.gust>=30 || w.rain>=60 || w.snow)return 'bad';
   if(w.wind>=13 || w.rain>=35 || w.temp!=null && w.temp<=25)return 'watch';
   return 'ok';
@@ -63,7 +65,10 @@ function createWeather({redraw}){
         if(w)cache.set(g.id,{...w,source:'Open-Meteo'});
       });
       redraw();
-    }).catch(()=>{});
+    }).catch(()=>{
+      // Rate limits and outages: try again in ten minutes rather than never.
+      setTimeout(()=>{if(asked===key)asked=''},600000);
+    });
   }
   // Forecast when we have it, otherwise ESPN's own line.
   function get(g){

@@ -45,6 +45,12 @@ test('no future weeks, reversed fixtures, stale odds or live prices in the Scout
   assert.doesNotMatch(view.compare(g,false),/market-table/);
   assert.doesNotMatch(view.compare({...g,home:g.away,away:g.home},true),/market-table/);
   assert.doesNotMatch(view.compare({...g,date:'2026-12-21T20:00:00Z'},true),/market-table/);
+  // A book carried over from an earlier refresh counts only while its own quote is fresh.
+  fixture.books.D={moneyline:[1.2,4],at:new Date(Date.now()-25*3600000).toISOString()};
+  assert.match(view.compare(g,true),/2 books/);
+  fixture.books.D.at=new Date(Date.now()-3600000).toISOString();
+  assert.match(view.compare(g,true),/3 books/);
+  delete fixture.books.D;
   fixture.at=new Date(Date.now()-25*3600000).toISOString();
   assert.match(view.compare(g,true),/Prices expired/);
   assert.doesNotMatch(view.compare(g,true),/market-table/);

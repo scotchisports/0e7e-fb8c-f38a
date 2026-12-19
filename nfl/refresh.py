@@ -173,6 +173,29 @@ def props(html, away, home):
     return list(found.values())
 
 
+BOOK_KEEP = timedelta(hours=36)
+
+
+def merge_books(old_game, fresh, stamp, now):
+    """Fresh quotes per book, keeping earlier quotes from books this run did not see.
+
+    Covers shows US sportsbooks to some visitors and prediction markets (Polymarket,
+    Novig...) to others, so one run can miss bet365 entirely. Replacing the whole set
+    lost bet365 until a later run happened to see it again. Each quote carries its own
+    time so the page can drop old ones.
+    """
+    kept = {}
+    for name, q in (old_game.get("books") or {}).items():
+        at = q.get("at") or old_game.get("at")
+        try:
+            fresh_enough = at and now - datetime.fromisoformat(at) < BOOK_KEEP
+        except ValueError:
+            fresh_enough = False
+        if fresh_enough:
+            kept[name] = {**q, "at": at}
+    return {**kept, **{name: {**q, "at": stamp} for name, q in fresh.items()}}
+
+
 def build(previous, now):
     stamp = now.isoformat(timespec="seconds")
     season = now.year - (now.month < 4)
@@ -211,12 +234,12 @@ def build(previous, now):
             game.update(propsAt=stamp, props=found)
         elif old.get(key, {}).get("props"):
             game.update(propsAt=old[key]["propsAt"], props=old[key]["props"])
-        books = {name: q for name, q in board.get(key, {}).items() if isinstance(q, dict) and "moneyline" in q}
-        if books:
+        fresh = {name: q for name, q in board.get(key, {}).items() if isinstance(q, dict) and "moneyline" in q}
+        if fresh:
             matched += 1
-            game.update(at=stamp, books=books)
-        elif old.get(key, {}).get("books"):
-            game.update(at=old[key]["at"], books=old[key]["books"])
+        books = merge_books(old.get(key, {}), fresh, stamp, now)
+        if books:
+            game.update(at=max(q["at"] for q in books.values()), books=books)
     print(season, len(games), "fixtures,", matched, "with fresh prices,", priced, "with player props")
     return dict(season=season, statsAt=stats_at, games=games)
 

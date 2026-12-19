@@ -28,14 +28,15 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   function remember(){
     try{localStorage.setItem('st_heat',JSON.stringify({v:2,book,heat,num}))}catch{}
   }
-  const flagged = g=>g.qbs.length || !g.report;
+  const qbFlag = g=>g.qbs.length || g.qbSwap.length;
+  const flagged = g=>qbFlag(g) || !g.report;
   const pickFor = g=>s.slip.find(x=>x.gameId===g.id);
 
   function prepare(g){
     const home=g.home.ab, away=g.away.ab, title=marketName(g);
     const info=perspective.bookInfo(g,isOpen(g));
     const offer=info.books.find(([key])=>key.toLowerCase()==='bet365')?.[1];
-    const quoteTime=offer?info.match.at:null;
+    const quoteTime=offer?offer.at||info.match.at:null;
     // No bet365 quote for this game: fall back to ESPN's prices, labelled as ESPN.
     const use365=book==='bet365' && !!offer;
     const modelBase=g;
@@ -48,7 +49,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
         totalDiff:tot!=null?g.modelTotal-tot:0};
     }
     const make=(suffix,label,odds,mkt,valid=true)=>valid && odds>1 && Number.isFinite(odds)?
-      {id:g.id+':'+suffix,gameId:g.id,gameTitle:title,label,odds,mkt,source:use365?'bet365':'espn',at:use365?quoteTime:s.updated}:null;
+      {id:g.id+':'+suffix,gameId:g.id,gameTitle:title,label,odds,mkt,source:use365?'bet365':'espn',book:use365?'bet365':g.provider||'ESPN',at:use365?quoteTime:s.updated}:null;
     const prices=[
       [make('aml',away+' ML',g.awayDec,'side'),make('hml',home+' ML',g.homeDec,'side')],
       [make('asp',away+' '+sign(g.curAwaySp),g.awaySpDec,'side',g.curAwaySp!=null),
@@ -57,11 +58,22 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     ];
     const qbs=[away,home].flatMap(ab=>(g.injuries?.[ab]||[]).filter(i=>i.isQB).map(i=>({...i,ab})));
     const report=[away,home].every(ab=>Array.isArray(g.injuries?.[ab])) && g.reportTime && Date.now()-g.reportTime<86400000;
+    // A benched starter is not on the injury report. The books only
+    // price the QB who is expected to start, so a different name from the season's
+    // passing leader means a change at QB.
+    const qbSwap=[away,home].flatMap(ab=>{
+      const lead=g.leaders?.[ab]?.passingYards;
+      const priced=[...new Set((info.props||[]).filter(p=>p.t===ab && p.pos==='QB' && (p.k==='pass'||p.k==='ptd')).map(p=>p.p))];
+      if(!lead?.name || priced.length!==1 || sameName(priced[0],lead.name))return [];
+      // A leader on the injury report is already in the QB watch: only flag the unexplained.
+      if((g.injuries?.[ab]||[]).some(i=>i.name.toLowerCase()===lead.name.toLowerCase()))return [];
+      return [{ab,starter:priced[0],leader:lead.short||lead.name,yds:lead.yds}];
+    });
     const fpi=[g.fpiAway,g.fpiHome].every(x=>Number.isFinite(x)&&x>=0&&x<=100) && g.fpiAway+g.fpiHome>0;
     const numbers=!!((g.tsA.totalPointsPerGame||g.stA.gp) && (g.tsH.totalPointsPerGame||g.stH.gp));
     const builders=modelBase.curTot!=null && modelBase.curAwaySp!=null && numbers && report ?
       g.combos.filter(c=>!c.title.includes('null')).map(c=>({id:c.id,gameId:g.id,gameTitle:title,mkt:'bb',label:c.title,odds:c.odds,isEst:true})):[];
-    return {...g,prices,qbs,report,fpi,numbers,builders,quoteTime,rawProps:info.props,propsAt:info.propsAt,espnLine:{homeSp:modelBase.curHomeSp,tot:modelBase.curTot}};
+    return {...g,prices,qbs,qbSwap,report,fpi,numbers,builders,quoteTime,rawProps:info.props,propsAt:info.propsAt,espnLine:{homeSp:modelBase.curHomeSp,tot:modelBase.curTot}};
   }
 
   function sample(n) {
@@ -111,7 +123,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const out=[];
     if(Math.abs(g.spMove)>=2 && g.openAwaySp!=null){
       const to=g.spMove<0?g.away.ab:g.home.ab;
-      out.push({g,text:`${g.away.ab} ${sign(g.openAwaySp)} → ${sign(+(g.openAwaySp+g.spMove).toFixed(1))}`,why:'Money on '+to,size:Math.abs(g.spMove)});
+      out.push({g,text:`${g.away.ab} ${sign(g.openAwaySp)} → ${sign(+(g.openAwaySp+g.spMove).toFixed(1))}`,why:'Toward '+to,size:Math.abs(g.spMove)});
     }
     if(Math.abs(g.totMove)>=2.5 && g.openTot!=null)
       out.push({g,text:`Total ${g.openTot} → ${+(g.openTot+g.totMove).toFixed(1)}`,why:g.totMove>0?'Up':'Down',size:Math.abs(g.totMove)});
@@ -179,7 +191,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
         <div class="sc-best-heat" role="group" aria-label="${title} risk">${scale}</div>
         ${b?`<button class="sc-best-pick" data-pick="${esc(b.leg.id)}" ${open?'':'disabled'} aria-pressed="${mine}">
           <strong>${mine?'✓ ':''}${esc(b.leg.label)}</strong>
-          <span><b>${format(b.leg.odds)}</b>${b.leg.mkt==='prop'?esc(b.leg.source):'odds'}</span><span><b>${Math.round(b.p*100)}%</b>chance</span>
+          <span><b>${format(b.leg.odds)}</b>${esc(b.leg.mkt==='prop'?b.leg.source:b.leg.book||'odds')}</span><span><b>${Math.round(b.p*100)}%</b>chance</span>
           <span class="${b.edge>=0?'positive':'negative'}"><b>${b.edge>=0?'+':'−'}${Math.abs(Math.round(b.edge*100))}%</b>value</span>
         </button>`:`<div class="sc-best-pick empty">${type==='player'?'No player prices yet':'No prices yet'}</div>`}
       </div>`;
@@ -189,7 +201,10 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   function prediction(g){
     const p=predictFor(g);
     if(!p)return '<div class="sc-predict empty">No prediction · lines not out</div>';
-    const fav=p.margin>=0?g.home.ab:g.away.ab, win=p.margin>=0?p.homeWin:1-p.homeWin;
+    // Same chance as the Moneyline column: the book's price, moved by our margin.
+    const home=marketChances(p,g.prices[0],{homeSp:g.curHomeSp,total:g.curTot}).hml;
+    const homeWin=Number.isFinite(home)?home:p.homeWin;
+    const fav=homeWin>=0.5?g.home.ab:g.away.ab, win=Math.max(homeWin,1-homeWin);
     const leans=[p.lean.side?`<span class="sc-chip lean">${esc(p.lean.side.team)} ${sign(p.lean.side.line)} <b>+${p.lean.side.edge}</b></span>`:'',
       p.lean.total?`<span class="sc-chip lean">${p.lean.total.side} ${p.lean.total.line} <b>+${p.lean.total.edge}</b></span>`:''].join('');
     return `<div class="sc-predict">
@@ -197,6 +212,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       <div class="sc-score"><span>${logo(g.away)}${esc(g.away.ab)}</span><b class="${p.awayPts>p.homePts?'win':''}">${p.awayPts}</b><i>–</i><b class="${p.homePts>p.awayPts?'win':''}">${p.homePts}</b><span>${esc(g.home.ab)}${logo(g.home)}</span></div>
       <div class="sc-facts"><span><b>${Math.round(win*100)}%</b> ${esc(fav)} win</span><span><b>${Math.abs(p.margin)}</b> margin</span><span><b>${p.total}</b> total</span></div>
       ${leans?`<div class="sc-chips center">${leans}</div>`:''}
+      ${book==='bet365' && isOpen(g) && !g.quoteTime?`<div class="sc-warn">No bet365 quote · ${esc(g.provider||'ESPN')} prices shown</div>`:''}
       ${bestBlock(g)}
       <div class="sc-chips center why">${p.chips.map(c=>`<span class="sc-chip ${c.tone}">${esc(c.text)}</span>`).join('')}</div>
     </div>`;
@@ -214,7 +230,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const game=(g,body,cls)=>`<button class="${cls}" data-game="${esc(g.id)}" aria-pressed="${s.activeId===g.id}">${logo(g.home)}<span>${esc(g.away.ab+' @ '+g.home.ab)}</span>${body}</button>`;
     const w=x=>sky.get(x.g);
     return `<section class="sc-cond">
-      <div class="sc-cond-row"><h3>Weather</h3><div class="sc-cond-list">${outdoor.map(x=>game(x.g,`<b>${x.level==='unknown'?'—':x.level==='ok'?'Clear':
+      <div class="sc-cond-row"><h3>Weather</h3><div class="sc-cond-list">${outdoor.map(x=>game(x.g,`<b>${x.level==='unknown'?esc([w(x)?.espn,w(x)?.temp!=null?w(x).temp+'°':''].filter(Boolean).join(' ')||'—'):x.level==='ok'?'Clear':
         esc([w(x).wind!=null?Math.round(w(x).wind)+'mph':'',w(x).rain!=null?w(x).rain+'%':'',w(x).temp!=null?w(x).temp+'°':''].filter(Boolean).join(' ')||w(x).espn||'—')}</b>`,'wx '+x.level)).join('')}
         ${domes?`<span class="sc-chip dome">${domes} dome${domes>1?'s':''} · no effect</span>`:''}</div></div>
       ${shifts.length?`<div class="sc-cond-row"><h3>Line moves<small>since open</small></h3><div class="sc-cond-list">${shifts.map(m=>game(m.g,`<b>${esc(m.text.replace('Total ','O/U '))}</b>`,'mv')).join('')}</div></div>`:''}
@@ -222,23 +238,25 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   }
   function qbWatch(){
     const all=slate.flatMap(g=>g.qbs.map(i=>({...i,game:g})));
+    const swaps=slate.flatMap(g=>g.qbSwap.map(x=>({...x,game:g})));
     const missing=slate.filter(g=>!g.report).length;
     if (!slate.length) return '';
     return `<section class="sc-watch">
-      <div><h3>QB watch <span>${all.length}</span></h3><small>${missing?missing+' games to check':'ESPN reports'}</small></div>
-      <div class="sc-watch-list">${all.length?all.map(i=>`<button class="${i.sev===1?'doubt':''}" data-game="${esc(i.game.id)}" aria-pressed="${s.activeId===i.game.id}" title="${esc(i.name+' · '+i.status+' · '+marketName(i.game))}">
-        ${logo({ab:i.ab})}<span>${esc(i.name.split(' ').slice(1).join(' ')||i.name)}</span><b>${esc(badge(i)==='Questionable'?'Q':badge(i))}</b></button>`).join(''):'<span class="muted">'+(missing?'Reports pending':'No QBs listed')+'</span>'}</div>
+      <div><h3>QB watch <span>${all.length+swaps.length}</span></h3><small>${missing?missing+' games to check':'ESPN reports'}</small></div>
+      <div class="sc-watch-list">${swaps.map(x=>`<button class="doubt" data-game="${esc(x.game.id)}" aria-pressed="${s.activeId===x.game.id}" title="${esc(x.starter+' starts · season leader '+x.leader+' · '+marketName(x.game))}">
+        ${logo({ab:x.ab})}<span>${esc(x.starter.split(' ').slice(1).join(' ')||x.starter)}</span><b>Starts</b></button>`).join('')}${all.length?all.map(i=>`<button class="${i.sev===1?'doubt':''}" data-game="${esc(i.game.id)}" aria-pressed="${s.activeId===i.game.id}" title="${esc(i.name+' · '+i.status+' · '+marketName(i.game))}">
+        ${logo({ab:i.ab})}<span>${esc(i.name.split(' ').slice(1).join(' ')||i.name)}</span><b>${esc(badge(i)==='Questionable'?'Q':badge(i))}</b></button>`).join(''):swaps.length?'':'<span class="muted">'+(missing?'Reports pending':'No QBs listed')+'</span>'}</div>
     </section>`;
   }
   function fixture(g) {
     const selected=preview===null?pickFor(g):sample(preview).find(x=>x.gameId===g.id);
     return `<button data-game="${esc(g.id)}" aria-pressed="${g.id===s.activeId}" class="sc-game">
       <span>${logo(g.away)}${esc(g.away.ab)} <i>@</i> ${esc(g.home.ab)}${logo(g.home)}</span>
-      ${selected?'<b class="positive">✓</b>':g.qbs.length?'<b class="amber">QB</b>':!g.report?'<b class="muted">?</b>':''}
+      ${selected?'<b class="positive">✓</b>':qbFlag(g)?'<b class="amber">QB</b>':!g.report?'<b class="muted">?</b>':''}
       <small>${(p=>p?`<em class="sc-mini">${p.awayPts}–${p.homePts}</em>`:'')(predictFor(g))}<span class="sc-day">${esc(g.ko.full.split(' · ')[0])} · </span>${isOpen(g)?esc(g.ko.full.split(' · ').pop().replace(' UK','')):g.state==='post'?'Final':'Live'}</small></button>`;
   }
   function rail() {
-    const visible=slate.filter(g=>s.filter==='qb'?g.qbs.length:s.filter==='left'?!pickFor(g) && isOpen(g):true);
+    const visible=slate.filter(g=>s.filter==='qb'?qbFlag(g):s.filter==='left'?!pickFor(g) && isOpen(g):true);
     let day='';
     return `<aside class="sc-rail sc-panel"><div class="rv-switch">
       ${[['all','All '+slate.length],['qb','QB flags'],['left','Unpicked']].map(([val,label])=>`<button data-filter-game="${val}" aria-pressed="${s.filter===val}">${label}</button>`).join('')}
@@ -254,7 +272,10 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   }
   function playerReport(g,ab,full=false){
     const players=(g.injuries?.[ab]||[]).filter(i=>full || i.isQB);
-    if (!players.length) return `<span class="muted">${g.report?'None listed':'Report pending'}</span>`;
+    const swap=full?null:g.qbSwap.find(x=>x.ab===ab);
+    const change=swap?`<div class="sc-injury"><span>Starting · ${esc(swap.starter)}<small>Season leader ${esc(swap.leader)}${swap.yds!=null?' · '+esc(swap.yds)+' yd':''}</small></span><b class="amber">New QB</b></div>`:'';
+    if (!players.length) return change||`<span class="muted">${g.report?'None listed':'Report pending'}</span>`;
+    if (change) return change+players.map(i=>`<div class="sc-injury"><span>${esc(i.name)}</span><b class="${i.sev===1?'amber':'negative'}">${esc(badge(i))}</b></div>`).join('');
     return players.map(i=>`<div class="sc-injury"><span>${full?esc(i.pos)+' · ':''}${esc(i.name)}${i.reason && full?'<small>'+esc(i.reason)+'</small>':''}</span><b class="${i.sev===1?'amber':'negative'}">${esc(badge(i))}</b></div>`).join('');
   }
   function gameView(g){
@@ -271,7 +292,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     return `<article class="sc-focus sc-panel" id="sc-match">
       <div class="sc-title"><small>${esc(g.ko.full)}${g.isDiv?' · Division':''}</small>
       <div class="sc-arrows"><button aria-label="Previous game" data-step-game="-1">‹</button><button aria-label="Next game" data-step-game="1">›</button></div></div>
-      <div class="sc-chips">${weatherChips(g)}${moveChips(g)}</div>
+      <div class="sc-chips">${g.qbSwap.map(x=>`<span class="sc-chip watch">${esc(x.ab)} QB · ${esc(x.starter)} starts</span>`).join('')}${weatherChips(g)}${moveChips(g)}</div>
       <div class="sc-matchup">${team(g,'away')}<span>@</span>${team(g,'home')}</div>
       ${prediction(g)}
       <div class="sc-prob">${g.fpi?`<b>${percentages[0].toFixed(1)}%</b><span>ESPN win probability</span><b>${percentages[1].toFixed(1)}%</b>
@@ -281,7 +302,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       <div class="wk-coach">${perspective.lesson('stu','next')}${perspective.lesson('bruce','next')}</div>
       <div class="sc-title sc-odds-head"><div class="rv-switch">${[['odds','Markets'],['props','Props'],['combos','Builders'],['teams','Team stats']].map(([id,t])=>`<button data-market="${id}" aria-pressed="${marketTab===id}">${t}</button>`).join('')}</div>
       <small>${!isOpen(g)?'Closed':marketTab==='odds'?esc(g.provider||'ESPN'):marketTab==='props'?'Price · chance · value':marketTab==='combos'?'Model estimates':'Season'}</small></div>
-      ${marketTab==='odds' && book==='bet365' && isOpen(g) && !g.quoteTime?'<div class="sc-warn">No bet365 quote · ESPN prices shown</div>':''}
+      ${marketTab==='odds' && book==='bet365' && isOpen(g) && !g.quoteTime?`<div class="sc-warn">No bet365 quote · ${esc(g.provider||'ESPN')} prices shown</div>`:''}
       ${preview!==null && marketTab!=='teams'?'<div class="sc-warn">Preview · Use picks or cancel to edit</div>':''}
       ${marketTab==='odds'?rows:marketTab==='props'?propRows(g,bestIds):marketTab==='combos'?`<div class="sc-combos">${g.builders.map(option).join('')||'<div class="sc-empty">No builder data</div>'}</div>`:
         stats.map(([name,left,right])=>`<div class="sc-stat"><b>${left??'—'}</b>${name}<b>${right??'—'}</b></div>`).join('')}
@@ -370,7 +391,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       ${draft?`<div class="sc-draft"><span>${n<preview?n+' of '+preview+' available':n+' games'}</span>${btn('discard-preview','Cancel')}${btn('apply-preview',s.slip.length?'Replace picks':'Use picks',!n||isClosed||n!==preview)}</div>`:''}
       ${n?`<div class="sc-slips" id="draft-list">${legs.map(x=>{
         const game=slate.find(g=>g.id===x.gameId);
-        return `<div><button class="sc-jump" data-game="${esc(x.gameId)}"><span>${esc(x.gameTitle||'Game')} · ${x.isEst?'Model':x.source==='espn'?'ESPN':esc(x.source)} ${game&&flagged(game)?'<b class="amber">'+(game.qbs.length?'QB':'?')+'</b>':''}</span>
+        return `<div><button class="sc-jump" data-game="${esc(x.gameId)}"><span>${esc(x.gameTitle||'Game')} · ${x.isEst?'Model':x.source==='espn'?esc(x.book||'ESPN'):esc(x.source)} ${game&&flagged(game)?'<b class="amber">'+(qbFlag(game)?'QB':'?')+'</b>':''}</span>
           <strong>${esc(x.label)}</strong>${perspective.warning(x)}</button><b>${x.isEst?'~':''}${format(x.odds)}</b>${draft?'':`<button data-remove="${esc(x.id)}" aria-label="Remove ${esc(x.label)}">×</button>`}</div>`;
       }).join('')}</div>`:`<div class="sc-empty"><div class="sc-empty-art" aria-hidden="true"><i></i><i></i><i></i></div>${draft?'No eligible games':'Pick a market or preview a fold'}</div>`}
       ${warnings||isClosed||n&&!odds?`<div class="sc-warn">${[warnings?warnings+' QB flags or missing reports':'',isClosed?'Check closed fixtures':'',n&&!odds?'Check duplicate games or prices':''].filter(Boolean).join(' · ')}</div>`:''}
@@ -382,7 +403,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     </aside>`;
   }
   function render(games){
-    slate=games.map(prepare);
+    slate=games.map(prepare).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
     if(slate.length)num=Math.min(num,Math.max(2,slate.length));
     const opts=s.stage==='playoffs'?Object.entries(stages):Array.from({length:18},(_,i)=>[i+1,'Week '+(i+1)]);
     const controls=`<div class="rv-tools"><div class="rv-switch"><button data-stage="reg" aria-pressed="${s.stage==='reg'}">Regular season</button><button data-stage="playoffs" aria-pressed="${s.stage==='playoffs'}">Playoffs</button></div>
@@ -391,7 +412,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       ${btn('scRefreshBtn',s.loading||s.enriching?'Updating…':'↻ Refresh data',s.loading||s.enriching)}
       ${slate.length?btn('to-stack','Stacker · '+s.slip.length):''}</div>`;
     if(!slate.length) return `<div class="rv scout">${controls}<div class="sc-empty sc-panel">${s.loading?'Loading ESPN…':esc(s.error||'No fixtures listed')}</div></div>`;
-    const g=slate.find(x=>x.id===s.activeId)||slate[0];s.activeId=g.id;
+    const g=slate.find(x=>x.id===s.activeId)||slate.find(isOpen)||slate[0];s.activeId=g.id;
     sky.load(slate);
     return `<div class="rv scout">${controls}${conditions()}${qbWatch()}${perspective.watch(slate,g.id)}<div class="sc-workspace">${rail()}${gameView(g)}${stack()}</div></div>`;
   }
@@ -419,7 +440,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const chart=document.getElementById('heat-chart');
     const plan=chart?.dataset.blocked==='false' && document.getElementById('heat-budget')?.validity.valid && heatPlan(s.slip,s.stake,SCOUT_HEAT[heat][1]);
     const text=['scotchisports · '+week()+' · '+s.slip.length+' picks',
-      ...s.slip.map(x=>[x.gameTitle,x.label,format(x.odds),x.isEst?'Model':x.source==='espn'?'ESPN':x.source+' via Covers'].join(' · ')),
+      ...s.slip.map(x=>[x.gameTitle,x.label,format(x.odds),x.isEst?'Model':x.source==='espn'?(x.book||'ESPN')+' via ESPN':x.source+' via Covers'].join(' · ')),
       'Budget '+gbp(s.stake)+(plan && !plan.tooSmall?' · Full '+gbp(plan.full/100)+' · Doubles '+gbp(plan.rest/100):' · Split unavailable')].join('\n');
     try {await navigator.clipboard.writeText(text);toast('Picks copied','var(--win)')}
     catch{toast('Clipboard unavailable','var(--warn)')}
