@@ -20,6 +20,9 @@
     cricket: '<path d="M3 16 13 6l5 5L8 21H6l-3-3Zm12.5-7.5 6-6"/><circle cx="18.7" cy="18.7" r="2.4"/>',
     golf: '<path d="M8 19V2l12 4-12 4m-3 6c-5 2-2 6 6 6s13-4 6-6c-1-.4-3-1-6-1"/>',
     tennis: '<circle cx="12" cy="12" r="10"/><path d="M10 2A9 9 0 0 1 2 13m12 9a9 9 0 0 1 8-11"/>',
+    darts: '<circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="5"/><path d="m11 13 7-7m0 0V4l3-3v3h2l-3 3Z"/>',
+    snooker: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+    motorsport: '<path d="M4 16h16M6 16l2-6h8l2 6M8 10V7h8v3"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/>',
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
     clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/>',
@@ -92,7 +95,7 @@
     }
   }
 
-  const sports = { football:'Football', rugby:'Rugby Union', cricket:'Cricket', nfl:'NFL', golf:'Golf', tennis:'Tennis' };
+  const sports = { football:'Football', rugby:'Rugby Union', cricket:'Cricket', darts:'Darts', nfl:'NFL', golf:'Golf', tennis:'Tennis', snooker:'Snooker', motorsport:'Motorsport' };
   const teams = [
     ['Celtic','football'], ['Manchester United','football'], ['Newcastle United','football'],
     ['Sharks','rugby','Sharks (South Africa)'], ['South Africa',null,'South Africa men’s national teams'],

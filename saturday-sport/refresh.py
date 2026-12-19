@@ -21,7 +21,7 @@ from playwright.sync_api import sync_playwright
 UK = ZoneInfo('Europe/London')
 NOW = datetime.now(UK)
 DAYS = [NOW.date() + timedelta(days=i) for i in range(8)]
-SPORTS = ('football', 'rugby', 'cricket', 'nfl', 'golf', 'tennis')
+SPORTS = ('football', 'rugby', 'cricket', 'darts', 'nfl', 'golf', 'tennis', 'snooker', 'motorsport')
 EXCLUDE = re.compile(r"\b(women\w*|ladies|girls|WTA|LPGA|SWPL\d*|WBBL|WTGL|female|frauen)\b", re.I)
 # Match competition names, never the division of the clubs taking part in a cup.
 LEAGUES = {'Premier League', 'Scottish Premiership'}
@@ -62,6 +62,19 @@ def competition(label):
                      label, maxsplit=1, flags=re.I)
     parts[0] = ALIASES.get(parts[0], parts[0])
     return ' · '.join(parts)
+
+
+EXTRA_FOOTBALL = {
+    'Championship', 'League One', 'League Two', 'EFL Trophy', 'Carabao Cup',
+    'La Liga', 'Serie A', 'Bundesliga', 'Belgian Pro League', 'Ligue 1',
+    'Italian Super Cup', 'UEFA Champions League', 'UEFA Europa League', 'UEFA Conference League',
+}
+
+
+def extra_football(item):
+    # Keep televised EFL and major European fixtures added from WherestheMatch.
+    title = competition(item['comp']).split(' · ')[0]
+    return title in EXTRA_FOOTBALL and not item.get('off')
 
 
 def included(comp, name):
@@ -300,7 +313,7 @@ def verified_cricket_times(results):
 def generate(previous):
     retained = {key(x): x for x in previous['events'] if date.fromisoformat(x['date']) in DAYS
                 and 'FloSports' not in x['channels']
-                and (x['sport'] != 'football' or included(x['comp'], x['name']))}
+                and (x['sport'] != 'football' or included(x['comp'], x['name']) or extra_football(x))}
     results = {}
     warnings = []
 
@@ -359,7 +372,7 @@ def generate(previous):
             same_game = any(j[:2] == k[:2] and any(a == b and a != 'tbc' for a,b in zip(j[2],k[2]))
                             for j in results)
             missing_day = f"Football {old['date']}" in warnings
-            if not same_game and (started or old['sport'] != 'football' or missing_day or 'UK football TV' in warnings):
+            if not same_game and (started or old['sport'] != 'football' or extra_football(old) or missing_day or 'UK football TV' in warnings):
                 results[k] = old
             continue
         current = results[k]
