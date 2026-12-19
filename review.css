@@ -612,3 +612,43 @@ body.reviewing .rx-resume{display:none}
  .heat-scale button{font-size:9px}
  .heat-break{font-size:10px}
 }
+
+/* Same-line market comparison above the pre-game slate. */
+.value-board{margin:0 0 14px;padding:14px 16px;border-top:2px solid var(--accent)}
+.value-heading,.value-fixture,.value-label,.value-line{display:flex;align-items:center;gap:8px}
+.value-heading{margin-bottom:10px;flex-wrap:wrap}
+.value-heading h3{font-size:21px}
+.value-heading>span{margin-right:auto;color:var(--mut);font-size:12px}
+.rv #value-preview{background:var(--accent);color:var(--bg);font-size:12px}
+.value-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rv button.value-card{display:grid;gap:7px;min-width:0;background:var(--bg);border:var(--rule);border-radius:10px;padding:11px 13px;text-align:left;color:var(--txt);font-variant-numeric:tabular-nums}
+.rv button.value-card:hover,.rv button.value-card:focus-visible{border-color:var(--accent);background:var(--card3)}
+.value-fixture{font-weight:800;font-size:11px;letter-spacing:.04em}
+.value-fixture .sc-logo{width:21px;height:21px}
+.value-fixture i{margin-left:auto;color:var(--warn);font-style:normal;font-weight:600;letter-spacing:0}
+.value-label{font-size:16px;justify-content:space-between}
+.value-label>b,.sc-slips .value-hint{color:var(--win)}
+.value-label>b{white-space:nowrap}
+.value-label small{font-size:10px;font-weight:600}
+.value-line{justify-content:space-between;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.value-line b{font-size:12px;color:var(--txt)}
+.value-line span:last-child b{color:var(--accent)}
+.value-board details,.value-none{font-size:12px;color:var(--mut);line-height:1.55}
+.sc-panel.value-board details{border:0;padding:8px 0 0;margin:0}
+.value-board details summary{cursor:pointer;line-height:1.4}
+@media(max-width:1100px){.value-line b{display:block}.value-label{font-size:14px}}
+@media(max-width:790px){
+  .value-board{padding:12px}
+  .value-grid{grid-template-columns:1fr;gap:6px}
+  .value-heading>span{order:3;flex-basis:100%;font-size:11px}
+  .value-heading h3{margin-right:auto;font-size:19px}
+  .rv button.value-card{gap:4px;padding:8px 10px}
+  .value-line b{display:inline}
+  .value-line{font-size:10px;gap:3px}
+  .value-fixture .sc-logo{width:17px;height:17px}
+  .sc-panel.value-board details summary{font-size:11px}
+}
+.value-detail{background:color-mix(in srgb,var(--accent) 5%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 32%,transparent);padding:10px 12px;margin:12px 0;border-radius:10px;font-size:12px;line-height:1.6}
+.value-detail strong{font-size:14px}
+.value-detail p{margin:2px 0}
+.rv .value-detail button{padding:6px 10px;color:var(--accent)}

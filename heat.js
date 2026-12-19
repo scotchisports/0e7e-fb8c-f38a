@@ -70,22 +70,23 @@ function createHeatControls({gbp,esc,time}){
         <button aria-label="Fewer legs" data-step-legs="-1" ${num<=2?'disabled':''}>−</button>
         <output id="heat-count">${num}</output><button aria-label="More legs" data-step-legs="1" ${num>=max?'disabled':''}>+</button>
       </div></div></div>
-      <div class="sc-presets">${[5,10,12,13].map(size=>`<button data-draft="${size}" aria-pressed="${num===size}" ${size>max?'disabled':''}>${size}-fold</button>`).join('')}</div>
-      <div class="wk-title"><small>Acca heat</small><b style="color:${SCOUT_HEAT[heat][2]}">${heatAim(heat)} · ${SCOUT_HEAT[heat][1]}% on acca</b></div>
+      <div class="sc-presets">${(mode==='value'?[2,3,4,5]:[5,10,12,13]).map(size=>`<button data-draft="${size}" aria-pressed="${num===size}" ${size>max?'disabled':''}>${size}-fold</button>`).join('')}</div>
+      <div class="wk-title"><small>Acca heat</small><b style="color:${SCOUT_HEAT[heat][2]}">${mode==='value'?'Value first':heatAim(heat)} · ${SCOUT_HEAT[heat][1]}% on acca</b></div>
       <div class="heat-scale" role="group" aria-label="Budget share on the full acca">
-        ${SCOUT_HEAT.map(([name,pct,colour],i)=>`<button style="--pepper:${colour}" data-heat="${i}" aria-label="${name}: ${heatAim(i)}, ${pct}% on full acca" aria-pressed="${heat===i}">${pepper}${name}</button>`).join('')}
+        ${SCOUT_HEAT.map(([name,pct,colour],i)=>`<button style="--pepper:${colour}" data-heat="${i}" aria-label="${name}: ${mode==='value'?'value first':heatAim(i)}, ${pct}% on full acca" aria-pressed="${heat===i}">${pepper}${name}</button>`).join('')}
       </div>
-      <div class="heat-source"><select id="heat-book" aria-label="Odds source"><option value="bet365" ${book==='bet365'?'selected':''}>bet365</option><option value="espn" ${book==='espn'?'selected':''}>ESPN feed</option></select>
-        <select aria-label="Preview method" id="stack-method"><option value="ml" ${mode==='ml'?'selected':''}>ESPN win %</option><option value="tot" ${mode==='tot'?'selected':''}>Model totals</option></select>
+      <div class="heat-source"><select id="heat-book" aria-label="Odds source"><option value="bet365" ${book==='bet365'?'selected':''}>bet365 US</option><option value="espn" ${book==='espn'?'selected':''}>ESPN feed</option></select>
+        <select aria-label="Preview method" id="stack-method"><option value="value" ${mode==='value'?'selected':''}>Acca value</option><option value="ml" ${mode==='ml'?'selected':''}>ESPN win %</option><option value="tot" ${mode==='tot'?'selected':''}>Model totals</option></select>
       </div>
       <div class="heat-time">${book==='bet365'?'Covers · '+esc(at):'ESPN · Match prices'}</div>
       <div class="sc-title sc-settings"><label><input type="checkbox" id="no-qb" ${skip?'checked':''}> Skip QB flags</label>
       <button class="rv-btn" id="heat-build">${preview==null?'Preview '+num+' legs':'Rebuild preview'}</button></div>
     </div>`;
   }
-  function chart(legs,budget,heat,closed){
+  function chart(legs,budget,heat,closed,valueMode=false){
     const [,pct,colour,aim]=SCOUT_HEAT[heat],n=legs.length;
     if(!Number.isFinite(budget)||budget<=0)return '<div class="sc-warn">Enter a positive amount in pounds and pence.</div>';
+    if(closed==='short' && valueMode)return '<div class="sc-warn">Too few qualifying games. Choose a smaller fold or wait for fresh prices.</div>';
     if(closed==='short')return '<div class="sc-warn">Too few eligible games. Reduce the leg count or check the filters.</div>';
     const p=heatPlan(legs,budget,pct);
     if(!n){
@@ -99,7 +100,7 @@ function createHeatControls({gbp,esc,time}){
       <div class="heat-bar" style="--portion:${100*p.full/p.cents}%"></div>
       <div class="heat-break"><span>${n===1?'Single':n+'-fold'} <b>${cash(p.full)}</b></span>${p.count?`<span>${p.count} doubles <b>${cash(p.rest)}</b></span>`:`<span>${n<3?'Doubles start at 3 legs':'No doubles'}</span>`}</div>
       <div class="heat-scenario"><span>Acca odds</span><b>${p.odds<100?p.odds.toFixed(1):Math.round(p.odds).toLocaleString('en-GB')}x</b></div>
-      ${aim && p.odds<aim*0.8?`<div class="sc-warn">Short of the ${aim.toLocaleString('en-GB')}x aim. Add legs or preview again.</div>`:''}
+      ${!valueMode && aim && p.odds<aim*0.8?`<div class="sc-warn">Short of the ${aim.toLocaleString('en-GB')}x aim. Add legs or preview again.</div>`:''}
       <div class="heat-scenario"><span>All ${n} win <small>Est. back</small></span><b>${cash(p.all)}</b></div>
       <div class="heat-scenario"><span>One misses</span><b>${cash(p.low)}${p.low!==p.high?' – '+cash(p.high):''}</b></div>
       <div class="heat-note">${!p.count?'One miss loses everything.':p.high<p.cents?'One miss leaves a loss.':p.low<p.cents?'One miss can leave a loss.':'More misses can still lose the stake.'} Full stake at risk.</div>
