@@ -4,20 +4,37 @@ function createNFLFeed({season,stage,week,signal,summaries,summaryUrl}){
   const url='https://raw.githubusercontent.com/scotchisports/0e7e-fb8c-f38a/nfl-live/scores.json';
   const key=[season,stage,week].join('/');
   const pending=new Map();
-  let fallback,requested=0;
-  async function read(path){
-    const res=await fetch(path,{cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(9000)])});
+  const contents='https://api.github.com/repos/scotchisports/0e7e-fb8c-f38a/contents/scores.json?ref=nfl-live';
+  let fallback,latest,requested=0,checked=0;
+  async function read(path,headers){
+    const res=await fetch(path,{headers,cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(9000)])});
     if(!res.ok)throw Error('HTTP '+res.status);
     return res.json();
+  }
+  function keep(d){
+    if(d?.key===key && Number.isFinite(d.at) && d.at<=Date.now()+90000 &&
+       d.events?.length && (!latest || d.at>latest.at))latest=d;
+  }
+  const active=event=>{
+    const state=event.competitions[0].status.type.state;
+    return state==='in' || state==='pre' && Date.parse(event.date)<Date.now();
+  };
+  async function snapshot(now){
+    try{keep(await read(url+'?t='+Math.floor(now/30000)))}catch{}
+    // Raw files can stay cached for five minutes. When a game is active,
+    // check the branch through the Contents API at most once per 100s.
+    if(!signal.aborted && now-checked>=100000 && (!latest ||
+        now-latest.at>90000 && latest.events.some(active))){
+      checked=now;
+      try{keep(await read(contents,{Accept:'application/vnd.github.raw+json'}))}catch{}
+    }
+    return latest;
   }
   function backup(){
     const now=Date.now();
     if(!fallback || now-requested>=20000){
       requested=now;
-      fallback=read(url+'?t='+Math.floor(now/30000)).then(d=>{
-        if(d.key!==key || !Number.isFinite(d.at) || d.at>now+90000 || !d.events?.length)return null;
-        return d;
-      }).catch(()=>null);
+      fallback=snapshot(now);
     }
     return fallback;
   }
@@ -30,10 +47,7 @@ function createNFLFeed({season,stage,week,signal,summaries,summaryUrl}){
     }catch{
       const saved=await backup();
       if(!saved)throw Error('No saved scores');
-      const stale=Date.now()-saved.at>180000 && saved.events.some(e=>{
-        const state=e.competitions[0].status.type.state;
-        return state==='in' || state==='pre' && Date.parse(e.date)<Date.now();
-      });
+      const stale=Date.now()-saved.at>180000 && saved.events.some(active);
       return {...saved,source:'Backup',stale};
     }
   }
@@ -64,7 +78,7 @@ function createNFLFeed({season,stage,week,signal,summaries,summaryUrl}){
       if(hasPlayers(data))return accept(id,row);
       if(data.boxscore?.teams?.length || data.scoringPlays?.length)partial={...row,final:false};
     }catch{}
-    const alternate=(fromBoard || await backup())?.summaries?.[id];
+    const alternate=saved || (await backup())?.summaries?.[id];
     if(alternate && accept(id,{...alternate,source:'Backup'}))return true;
     return partial?accept(id,partial):false;
   }
