@@ -35,7 +35,7 @@
       const legs = [row.stuLegs,row.bruLegs].map(items => items.map(x=>({
         state:board.state(x), label:board.pick(x), index:x.leg.idx, margin:x.cushion,
         totalSide:x.leg.type==='total'?x.leg.side:null,
-        position:board.position?.(x)
+        position:board.position?.(x), lossTopic:board.lossTopic?.(x)
       })));
       games.set(row.key, {
         teams:teams.map(t=>t.ab), names:teams.map(t=>t.name), scores:teams.map(t=>Number(t.score)),
@@ -110,14 +110,15 @@
         const lost=old.alive>0 && bet.alive===0;
         const won=old.paid===0 && bet.paid>0;
         if (!lost && !won) return;
-        const matches=changes.filter(c=>c.moves[i].some(leg=>
-          leg.state===(lost?'lost':'won') && (!bet.only || bet.only.includes(leg.index))));
+        const belongs=leg=>leg.state===(lost?'lost':'won') && (!bet.only || bet.only.includes(leg.index));
+        const matches=changes.filter(c=>c.moves[i].some(belongs));
         if (!matches.length) return;
         const single=matches.length===1 ? matches[0].base : null;
         if (single) used.add(single.key);
         const remaining=player.bets.reduce((n,b)=>n+Math.max(0,b.alive-b.paid),0);
         events.push({...single,score:single?.score || 'Ticket update',who:people[i],remaining,
           action:single?.action || (lost?'out':'in'),kind:lost?'loss':'win',bucket:lost?'dead':'won',
+          lossTopic:single && lost ? matches[0].moves[i].find(belongs)?.lossTopic : null,
           acca:true,folds:bet.folds,detail:`${player.name}’s ${bet.type} ${lost?'is out':'is in'}`,priority:5});
       });
     });
@@ -167,7 +168,7 @@
         const changedSide=moves[people.indexOf(who)]?.find(l=>l.totalSide && l.shift);
         event={totalSide:changedSide?.totalSide,kind:split?'split':'score',bucket,who,detail,priority:split?4:bucket==='score'?1:2};
       }
-      if(event) events.push({...base,...event});
+      if(event) events.push({...base,...event,lossTopic:lost[people.indexOf(event.who)]?.lossTopic});
     }
     return events.sort((a,b)=>b.priority-a.priority);
   }
@@ -231,12 +232,14 @@
     const clean=bad?'cleanBad':['score','late'].includes(e.bucket)?'cleanScore':'cleanGood';
     const clip=rude() && audio.jokes && roasts?.choose(language,e,reserved?.[language]);
     if(clip && reserved)reserved[language].add(clip.id);
+    const withJoke=audio.jokes && (!rude() || !roasts || !!clip);
     const bank=clip?clip.bank:rude()?variant:clean;
     const role=e.who==='bruce'?'bro':e.who;
     const exact=first && role==='bro' && bank==='rival';
     const pick=(key,items,force)=>fixed ? items[0] : draw(key,items,force);
     const greeting=role+pick('hail'+role,[0,1,2],exact?0:undefined);
     const id=clip?clip.id:pick('line'+language+bank,Object.keys(voice[bank]),exact?'0':undefined);
+    const en=language==='afr' && withJoke && roasts?.translation(bank,id);
     const pack=football?'clubs':'nfl';
     const name=voice[pack][e.team]?.[0] || e.teamName || e.team;
     const finish=voice.calls[e.action][0];
@@ -251,10 +254,11 @@
     const pose=requested || (fixed ? featured[group] : pick('show4'+group,roster[group],exact?1:undefined));
     const plan={
       language,roastId:clip?.id,
-      intro:audio.jokes?[['calls',greeting]]:[],
-      joke:audio.jokes?[[bank,id]]:[],call,custom,
+      translation:en?[[en.bank,en.id]]:[],english:en?.text,
+      intro:withJoke?[['calls',greeting]]:[],
+      joke:withJoke?[[bank,id]]:[],call,custom,
       flight:pick('flight',[0,1,2,3]),finish:special[variant],pose,
-      who:audio.jokes?voice.calls[greeting][0]:'', line:audio.jokes?voice[bank][id][0]:'',
+      who:withJoke?voice.calls[greeting][0]:'', line:withJoke?voice[bank][id][0]:'',
       team:name,finishText:finish,style:mode,jokes:audio.jokes
     };
     return {...e,plan};
@@ -694,7 +698,7 @@
   function words(frame,e,phase,duration=1) {
     const {who,line,team,finishText,finish}=e.plan;
     const box=frame.querySelector('.rx-shout');
-    box.lang=e.plan.language==='afr'?'af-ZA':'en-GB';
+    box.lang=e.plan.language==='afr' && phase!=='english'?'af-ZA':'en-GB';
     frame.dataset.phase=phase;
     box.replaceChildren();
     const text=(tag,content)=>{
@@ -707,6 +711,9 @@
       if(!panel.open) document.querySelectorAll('.ticket-side').forEach(el=>{
         if(e.who==='both' || el.dataset.p===e.who) ping(el);
       });
+    } else if (phase==='english'){
+      text('small','In English');
+      text('em',e.plan.english);
     } else if (phase==='joke' || phase==='still' && line){
       text('small',who);
       text('em',line);
@@ -795,7 +802,7 @@
           else if(sound && !info.complete) note.textContent='Using device speech where recordings are unavailable.';
         }
         launch(frame,e);
-        const description=[e.plan.who,e.plan.line,e.plan.team,e.plan.finishText,e.score,e.detail].filter(Boolean).join(' ');
+        const description=[e.plan.who,e.plan.line,e.plan.team,e.plan.finishText,e.plan.english,e.score,e.detail].filter(Boolean).join(' ');
         if(!preview)announcer.textContent=description;
         else frame.setAttribute('aria-label',description);
       } else {
@@ -842,7 +849,13 @@
         dismiss();
         for(const el of choices.children)el.setAttribute('aria-pressed','false');
         selected=null;
-        current=event.plan.style===mode && event.plan.jokes===audio.jokes?event:compose(event);
+        // A hot update can replace an entire audio bank between a play and a replay.
+        const plan=event.plan;
+        const [bank,id]=plan.joke[0] || [];
+        const sameLine=!bank || voices[plan.language][bank]?.[id]?.[0]===plan.line;
+        const sameEnglish=!bank || plan.language!=='afr' || !roasts ||
+          roasts.translation(bank,id)?.text===plan.english;
+        current=plan.style===mode && plan.jokes===audio.jokes && sameLine && sameEnglish?event:compose(event);
         source.querySelector('small').textContent='Replay';
         source.querySelector('b').textContent=current.score;
         panel.scrollTop=0;
@@ -863,7 +876,8 @@
     panel.querySelector('#roastTog').setAttribute('aria-pressed',String(audio.jokes));
     note.textContent=mode==='off'?'Live reactions and audio are off. Previews still work.':
       !audio.jokes?'You’ll hear the play without the roast.':
-      rude() && roasts?'18+ · 400 roasts. Scotchi gets Scottish English, Boet gets Afrikaans.':
+      rude() && roasts?`18+ · ${roasts.count} roasts. Scotchi in Scottish English. Boet in Afrikaans, then English.`:
+      roasts?'Afrikaans jokes are followed by their English translation.':
       'Shared calls alternate between Scottish English and Afrikaans.';
   }
   function settings(style){
@@ -929,7 +943,7 @@
       const detail=who==='stu'?'Boet ahead · Scotchi behind':samples.split.detail;
       current=compose({...samples.split,who,detail});
       for(const el of choices.children)el.setAttribute('aria-pressed','false');
-      source.querySelector('small').textContent=who==='stu'?'Scottish':'Afrikaans';
+      source.querySelector('small').textContent=who==='stu'?'Scottish':current.plan.english?'Afrikaans + English':'Afrikaans';
       source.querySelector('b').textContent=current.score;
       present(current,'Preview',true);
       return;
@@ -1007,7 +1021,7 @@
         const lost=l.state==='lost';
         if(!lost && l.state!=='behind')return;
         options.push({who:people[i],kind:lost?'loss':'score',bucket:lost?'dead':'hurt',
-          action:lost?'lost':'behind',detail:snap.players[i].name+' · '+l.label,score:scoreText(g),key});
+          lossTopic:l.lossTopic,totalSide:l.totalSide,action:lost?'lost':'behind',detail:snap.players[i].name+' · '+l.label,score:scoreText(g),key});
       }));
     }
     if(!options.length){launcher.click();return}

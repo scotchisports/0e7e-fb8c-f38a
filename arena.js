@@ -73,7 +73,8 @@
       cache.set(bank,data);
       return data;
     }
-    const result = fetch(`calls/${bank}.mp3?v=2`,{cache:'force-cache'}).then(response=>{
+    const version=bank.includes('/roast') || bank.includes('/english') ? 3 : 2;
+    const result = fetch(`calls/${bank}.mp3?v=${version}`,{cache:'force-cache'}).then(response=>{
       if (!response.ok) throw Error(response.status);
       return response.arrayBuffer();
     }).then(bytes=>ctx.decodeAudioData(bytes)).catch(()=>{cache.delete(bank);return null});
@@ -100,7 +101,7 @@
     return new Promise(resolve => {
       const token = active = {nodes:[],finish:resolve};
       async function start() {
-        const groups = [plan.intro,plan.joke,plan.call].map(part => (part || []).map(pair => {
+        const groups = [plan.intro,plan.joke,plan.call,plan.translation].map(part => (part || []).map(pair => {
           const [bank, id] = pair;
           const [text,offset,duration] = roster[plan.language][bank][id];
           return {bank:plan.language+'/'+bank,text,offset,duration};
@@ -140,15 +141,15 @@
           const fallback = clips.some(c=>!buffers[c.bank]) || (i===2 && plan.custom);
           const text = i===2 && plan.custom || clips.map(c=>c.text).join(' ');
           const duration = clips.reduce((sum,c)=>sum+c.duration+.045,0);
-          cues.push({at:t, type:['name','joke','call'][i],duration,
+          cues.push({at:t, type:['name','joke','call','english'][i],duration,
             say:vo && fallback ? text : null});
           if (i===2) fx(plan.finish,t,.41);
           for (const c of clips) {
-            if (!fallback) queue(c,t,plan.language==='afr'?1.6:1.45);
+            if (!fallback) queue(c,t,plan.language==='afr' && i!==3?1.6:1.45);
             t+=c.duration+.045;
           }
           if (i===2 && plan.custom) t+=.8;
-          t+=i===1 ? .115 : .045;
+          t+=i===2 && plan.translation?.length ? .42 : i===1 ? .115 : .045;
         });
         const end=t+1.45;
         function tick() {
@@ -158,7 +159,7 @@
             const cue=cues.shift();
             if (cue.say && window.speechSynthesis) {
               const u=spoken=new SpeechSynthesisUtterance(cue.say);
-              const af=plan.language==='afr';
+              const af=plan.language==='afr' && cue.type!=='english';
               const voices=window.speechSynthesis.getVoices();
               const local=voices.find(v=>af ? /^af(?:-|$)/i.test(v.lang) : /scottish|scotland|en-GB-SCT/i.test(v.name+' '+v.lang));
               u.lang=af?'af-ZA':'en-GB';

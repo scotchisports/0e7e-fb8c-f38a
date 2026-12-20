@@ -2,7 +2,7 @@ Scotchisports match commentary
 
 All new speech in sco/ and afr/ is synthetic. We wrote and adapted the lines, generated them locally with Piper and edited the timing, pitch, EQ and dynamics for match commentary.
 
-Scottish English
+Scottish English, including the English translations in afr/english*.mp3
 Piper VCTK medium, Edinburgh speaker p272
 https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/vctk/medium
 CSTR VCTK Corpus 0.92, Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, University of Edinburgh

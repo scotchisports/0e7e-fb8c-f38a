@@ -6,7 +6,12 @@ function matchRoastGroups(e){
     return ['score'];
   }
   const groups=[];
+  if((e.bucket==='dead' || e.bucket==='rival') && ['hook','qb','catch'].includes(e.lossTopic)){
+    groups.push(e.lossTopic);
+  }
+  if(e.bucket==='rival' && e.duelMove && e.report?.before?.duel?.direct)groups.push('derby');
   if(e.acca && e.bucket==='dead'){
+    if(e.remaining>0)groups.push('spare');
     if(e.folds===14)groups.push('fourteen');
     if(e.folds===15)groups.push('fifteen');
     groups.push('out');
@@ -25,11 +30,17 @@ function matchRoastGroups(e){
 
 function createMatchRoasts(voices){
   const catalog={},memory={},unsaved=new Set();
+  const english=new Map();
+  let count=0;
   for(const language of ['sco','afr']){
     const groups=catalog[language]={};
     for(const [bank,clips] of Object.entries(voices[language])){
+      if(language==='afr' && bank.startsWith('english')){
+        for(const [id,[text]] of Object.entries(clips))english.set(id,{bank,id,text});
+      }
       if(!/^roast\d+$/.test(bank))continue;
       for(const id of Object.keys(clips)){
+        count++;
         const group=id.split('-')[0];
         (groups[group]??=[]).push({bank,id});
       }
@@ -66,14 +77,13 @@ function createMatchRoasts(voices){
       // repeats until every applicable line has actually played.
       const first=fresh[0];
       const other=fresh.slice(1).flat();
-      const pool=first.length===groups[0].length || !other.length || Math.random()<.68 ? first : other;
+      const pool=first.length===groups[0].length || !other.length || Math.random()<.84 ? first : other;
       return pool[Math.floor(Math.random()*pool.length)];
     }
     const eligible=new Map(groups.flat().map(x=>[x.id,x]));
     for(const id of order)if(eligible.has(id) && !skip.has(id))return eligible.get(id);
-    // Every eligible line is already in this batch. Fall back to the original
-    // commentary rather than repeating a new clip in the same poll.
+    // Every eligible line is already in this batch. Use a score-only call.
     return null;
   }
-  return {choose,heard};
+  return {choose,heard,count,translation:(bank,id)=>english.get(bank.startsWith('roast')?id:bank+'-'+id)};
 }
