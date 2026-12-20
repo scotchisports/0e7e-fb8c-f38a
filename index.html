@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="st-build" content="20261220-1822">
+<meta name="st-build" content="20261220-1830">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3179,6 +3179,11 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   @keyframes beadPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.24)}}
   .l-end{display:flex;align-items:center;justify-content:flex-end;gap:4px}
   .l-val{font:800 13px/1 'JetBrains Mono',monospace}
+  .pace-strip{display:flex;align-items:baseline;justify-content:space-between;gap:3px 8px;flex-wrap:wrap;color:var(--mut);font:600 11px/1.3 Inter,sans-serif;font-variant-numeric:tabular-nums}
+  .pace-strip span{white-space:nowrap}
+  .pace-strip b{color:var(--txt);font-weight:800}
+  .lane .l-val.pace-tag{font:800 11px/1.25 Inter,sans-serif;white-space:nowrap}
+  .pace-detail{font:550 12px/1.5 Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
   .l-val.win{color:var(--win)}
   .l-val.lose{color:var(--lose)}
   .l-val.open,.l-val.level{color:var(--warn)}
@@ -3510,6 +3515,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 <link data-board rel="stylesheet" href="reactions.css?v=8">
 <link data-board rel="stylesheet" href="review.css?v=11">
 <script src="nfl-feed.js?v=2"></script>
+<script src="nfl-pace.js?v=1"></script>
 <script src="tickets.js?v=8"></script>
 <script src="monday-roasts.js?v=1"></script>
 <script src="duels.js?v=1"></script>
@@ -4168,7 +4174,9 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       const stuLegs = models.stu.legs.filter(x => x.leg.gameKey === key);
       const bruLegs = models.bruce.legs.filter(x => x.leg.gameKey === key);
       const witch = checkWitchingHour(g, stuLegs, bruLegs);
-      return { game:g, key, stuLegs, bruLegs, duel:scoreDuel(g,stuLegs,bruLegs), hasStu:stuLegs.length>0, hasBru:bruLegs.length>0, witching:witch.active, flipIds:witch.flips };
+      const pace = scoringPace(g);
+      if (pace) for (const x of [...stuLegs,...bruLegs]) x.pace = totalPace(pace,x.leg);
+      return { game:g, key, pace, stuLegs, bruLegs, duel:scoreDuel(g,stuLegs,bruLegs), hasStu:stuLegs.length>0, hasBru:bruLegs.length>0, witching:witch.active, flipIds:witch.flips };
     });
 
     const sortStable = list => list.slice().sort((a,b) =>
@@ -4764,8 +4772,9 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       : list.map(x => `<div class="pm-leg ${who}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
             <div>${slipNames(who,x)}<strong>${esc(legShort(x.leg))}</strong> <span class="mono" style="font-size:11px;color:var(--dim)">@${x.leg.odds?x.leg.odds.toFixed(2):'—'}</span></div>
-            <span class="pm-pill ${x.status}">${esc(x.note)}</span>
+            <span class="pm-pill ${x.pace?.tone || x.status}">${esc(x.pace?.text || x.note)}</span>
           </div>
+          ${x.pace?'<div class="pace-detail">'+esc(x.pace.detail)+'</div>':''}
           ${x.riding>=25 && !x.settled ? `<div class="mono" style="font-size:11px;color:var(--warn)">${gbp(x.riding)} acca return riding</div>` : ''}
           ${x.leg.earlyPayout ? (()=>{ const ep = !!x.leg._earlyPaid, c = ep ? 'var(--win)' : 'var(--dim)'; return `<div class="pm-prop-row"><span style="min-width:130px;font-weight:600;color:${c}">⚡ 17-pt Early Payout</span><div class="pm-pbar"><i style="width:${ep?100:0}%;background:${c}"></i></div><span class="mono" style="font-size:11px;color:${c}">${ep?'PAID EARLY ✓':(g.state==='pre'?'Armed':'17+ lead')}</span></div>`; })() : ''}
           ${x.leg.type==='combo' && x.leg.parts ? x.leg.parts.map(p => {
@@ -6407,10 +6416,11 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     const tetherLane = (who, r, legs, showExtra=false) => {
       const sp = splitLegs(legs), ini = who === 'stu' ? 'S' : 'B';
       if (!sp.main && !sp.propCount) return `<div class="lane"><div class="l-pick" style="opacity:.32"><span class="l-tag ${who}">${ini}</span><span class="l-code">—</span></div><div class="l-track"><div class="l-rail"></div></div><div class="l-end"><span class="l-val none">—</span></div></div>`;
+      const pace = sp.main?.pace;
       const mb = sp.main
-        ? marginBadge(sp.main)
+        ? pace || marginBadge(sp.main)
         : (sp.propTone==='win' ? {text:'✓',tone:'win'} : sp.propTone==='lose' ? {text:'✗',tone:'lose'} : sp.propTone==='open'||sp.propTone==='mix' ? {text:'○',tone:'open'} : {text:'·',tone:'pre'});
-      const c = sp.main ? sp.main.cushion : null;
+      const c = pace ? pace.gap : sp.main?.cushion;
       const x = zoomPct(c), w = Math.abs(x - 50);
       const isRisk = sp.main && r.flipIds.has(sp.main.leg.id);
       const beam = c != null && c !== 0 ? `<span class="l-beam ${c>0?'pos':'neg'}" style="width:${w.toFixed(1)}%"></span>` : '';
@@ -6418,10 +6428,10 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       const prop = sp.propCount && !showExtra ? `<button type="button" class="prop-ico ${sp.propTone}" data-prop="${esc(r.key)}">★${sp.propCount}</button>` : '';
       const pickLbl = sp.main ? tetherCode(sp.main.leg) : 'Props';
       const pickTip = sp.main ? legShort(sp.main.leg) : (legs.length ? legShort(legs[0].leg) : 'Props');
-      return `<div class="lane">
+      return `<div class="lane"${pace?' title="'+esc(pace.detail)+'"':''}>
         <div class="l-pick" title="${esc(pickTip)}"><span class="l-tag ${who}">${ini}</span><span class="l-code">${esc(pickLbl)}</span></div>
         <div class="l-track"><div class="l-rail"></div>${beam}${bead}</div>
-        <div class="l-end">${prop}<span class="l-val ${mb.tone}">${esc(mb.text)}</span></div>
+        <div class="l-end">${prop}<span class="l-val ${mb.tone}${pace?' pace-tag':''}">${esc(mb.text)}</span></div>
       </div>`;
     };
 
@@ -6439,9 +6449,24 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       if(!main || extras.length!==1 || !s.bets.some(b=>b.bet.only))return '';
       const x=extras[0], prop=x.leg.props?.[0];
       const text=prop?propShort(prop):mainCode(x.leg);
-      const value=prop?propProgress(prop):x.note;
-      const state=tickets.state(x);
+      const value=prop?propProgress(prop):x.pace?.text || x.note;
+      const state=x.pace?({win:'ahead',lose:'behind',pre:'waiting',level:'level'})[x.pace.tone]:tickets.state(x);
       return `<div class="extra-pick"><small>${esc(s.name)} · Mix</small><span>${esc(text)}</span><b class="${tickets.mapper[state]}">${esc(value)}</b></div>`;
+    }
+    function paceStrip(r){
+      if(!r.pace)return '';
+      const {perQuarter,projection,points,reason}=r.pace;
+      if(reason)return `<div class="pace-strip"><span><b>${points}</b> scored</span><span>${esc(reason)}</span></div>`;
+      const totals=[...r.stuLegs,...r.bruLegs].map(x=>x.pace).filter(p=>p?.gap!=null);
+      const line=totals[0]?.line;
+      const common=line!=null && totals.every(p=>p.line===line);
+      const tip='Combined points over 60 minutes if scoring continues at this rate.'+
+        (common?' The line is divided across four quarters.':'');
+      return `<div class="pace-strip" title="${tip}">
+        <span>Pace <b>${perQuarter.toFixed(1)}</b> pts/qtr</span>
+        <span>${common?'Line <b>'+(line/4).toFixed(1)+'</b>/qtr':'<b>'+points+'</b> scored'}</span>
+        <span><b>${fmtNum(projection)}</b> at this rate</span>
+      </div>`;
     }
     const liveCard = r => {
       const g = r.game, aw = g.teams[0], ho = g.teams[1];
@@ -6452,7 +6477,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       const yl = poss >= 0 && Number.isFinite(g.yardLine) ? Math.max(5, Math.min(95, 100 - g.yardLine)) : null;
       const tdL = zoomPct(-7).toFixed(1), tdR = zoomPct(7).toFixed(1);
       const rz = !half && g.redZone;
-      const mix = extraPick(r);
+      const mix = extraPick(r), pace = paceStrip(r);
       const clkCls = r.witching ? 'wh' : (rz ? 'rz' : '');
       const clkTxt = (r.witching ? 'SWEAT · ' : rz ? 'RZ · ' : '') + clock;
       return `<article class="gcard ${r.witching?'witching':''}${duelClass(r)}" data-g="${esc(r.key)}">
@@ -6473,7 +6498,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
         </div>
         ${duel.describe(r,m,'live')}
         <div class="tether-box">
-          <div class="t-head"><span>PICK</span><div class="t-scale"><span>−21</span><span>−7</span><span class="z">0</span><span>+7</span><span>+21</span></div><span style="text-align:right">DIFF</span></div>
+          ${pace || `<div class="t-head"><span>PICK</span><div class="t-scale"><span>−21</span><span>−7</span><span class="z">0</span><span>+7</span><span>+21</span></div><span style="text-align:right">DIFF</span></div>`}
           <div class="t-lanes">
             <div class="t-guides"><span class="tg td" style="left:${tdL}%"></span><span class="tg zero" style="left:50%"></span><span class="tg td" style="left:${tdR}%"></span></div>
             ${tetherLane('stu', r, r.stuLegs, !!mix)}
@@ -6824,7 +6849,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     const mk = c => ({ id:String(c.team.id), ab:c.team.abbreviation, name:c.team.shortDisplayName||c.team.name, logo:c.team.logo||'', score:Number(c.score)||0, color:c.team.color||'333' });
     return {
       id:String(ev.id), date:ev.date, state:st.state, completed:!!st.completed, detail:st.shortDetail||st.detail||'', name:st.name||'',
-      period:Number(comp.status.period)||0, clock:comp.status.displayClock||'0:00',
+      period:Number(comp.status.period)||0, clock:comp.status.displayClock||'',
       playId:sit.lastPlay?.id ? String(sit.lastPlay.id) : null,
       probability:sit.lastPlay?.probability || null,
       teams:[mk(away), mk(home)], possession:sit.possession?String(sit.possession):null,
