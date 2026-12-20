@@ -25,7 +25,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     try{localStorage.setItem('st_bet_heat3',JSON.stringify(betHeat))}catch{}
     redraw();
   }
-  let book='bet365',heat=0,num=3, showAllValue=false;
+  let book='bet365',heat=0,num=3, showAllValue=false, edgeMarket='all', edgeAll=false, edgeLong=false;
   try{
     const prefs=JSON.parse(localStorage.getItem('st_heat')||'{}');
     if(prefs.book==='espn'){book='espn';mode='ml'}
@@ -424,6 +424,50 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       <p>Blended chance ${(p*100).toFixed(1)}% · Estimated edge ${edgeText(edge)} · Min odds ${format(minimum)}</p>
     </div>`;
   }
+  // Every rated selection on the open slate, best edge first, so value is visible at a glance
+  // rather than hidden inside each game's three columns.
+  const EDGE_SCALE=0.15;
+  function heatTier(v){
+    const col=marketColumn(v.leg);
+    let tier=-1;
+    for(let t=0;t<SCOUT_HEAT.length;t++)if(fitsHeat(v,t,col))tier=t;
+    return tier;
+  }
+  function edgeBoard(eligible){
+    const all=eligible.flatMap(g=>(g.values||[]).map(v=>({v,g,tier:heatTier(v)})));
+    if(!all.length)return '';
+    // Long shots and QB touchdowns sit outside every chilli, so no chilli would ever pick them.
+    const outside=all.filter(x=>x.tier<0).length;
+    const tabs=[['all','All'],['0','ML / Spread'],['1','Over/Under'],['2','Player']];
+    const shown=all.filter(({v,tier})=>(edgeMarket==='all' || marketColumn(v.leg)===Number(edgeMarket)) && (edgeLong || tier>=0))
+      .sort((a,b)=>valueRank(a.v,b.v));
+    const picks=shown.filter(({v,tier})=>meetsValue(v) && tier>=0).length;
+    const list=edgeAll?shown:shown.slice(0,8);
+    const pos=e=>50+50*Math.max(-1,Math.min(1,e/EDGE_SCALE));
+    const mark=pos(VALUE_MIN);
+    const rows=list.map(({v,g,tier})=>{
+      const pick=meetsValue(v) && tier>=0, x=pos(v.edge);
+      const colour=tier>=0?SCOUT_HEAT[tier][2]:'var(--dim)';
+      return `<button class="edge-row${pick?' pick':''}" data-game="${esc(g.id)}" title="${esc(tier>=0?SCOUT_HEAT[tier][0]+' chilli':'Outside the chilli bands')}">
+        <i class="edge-chilli" style="--pepper:${colour}">${tier>=0?planner.pepper:''}</i>
+        <span class="edge-name"><strong>${esc(v.leg.label)}</strong><small>${esc(v.leg.gameTitle)} · ${v.count} books</small></span>
+        <span class="edge-num"><b>${format(v.leg.odds)}</b><small>bet365</small></span>
+        <span class="edge-num"><b>${(v.p*100).toFixed(0)}%</b><small>chance</small></span>
+        <span class="edge-bar" aria-hidden="true" style="--mark:${mark}%"><i style="left:${Math.min(50,x)}%;width:${Math.abs(x-50)}%" class="${v.edge>=0?'up':'down'}"></i></span>
+        <span class="edge-num ${pick?'positive':v.edge<0?'negative':''}"><b>${edgeText(v.edge)}</b><small>${tier<0?'No chilli':pick?'Pick':'Need '+format(v.minimum)}</small></span>
+      </button>`;
+    }).join('');
+    return `<div class="edge-board">
+      <div class="edge-head"><strong>Edge board</strong><span>${shown.length} rated · ${picks} at +2% or better</span>
+        <div class="edge-tabs" role="group" aria-label="Edge board market">${tabs.map(([k,l])=>`<button data-edge-market="${k}" aria-pressed="${edgeMarket===k}">${l}</button>`).join('')}</div></div>
+      <div class="edge-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><span><em>−15%</em><em style="left:${mark}%">+2%</em><em>+15%</em></span><i></i></div>
+      ${rows||'<p class="edge-none">Nothing rated in this market yet.</p>'}
+      <div class="edge-foot">
+        ${shown.length>8?`<button class="edge-more" id="edge-more">${edgeAll?'Show top 8':'Show all '+shown.length}</button>`:''}
+        ${outside?`<button class="edge-more" id="edge-long" aria-pressed="${edgeLong}">${edgeLong?'Hide':'Show'} ${outside} long shots and QB TDs</button>`:''}
+      </div>
+    </div>`;
+  }
   function valueBoard(){
     if(book!=='bet365')return '';
     const list=valueShortlist(slate,skip,flagged);
@@ -431,9 +475,10 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const uniform=betHeat.every(v=>v===betHeat[0]);
     const filters=SCOUT_HEAT.map(([name,,colour],i)=>{
       const n=eligible.filter(g=>g.values?.some(v=>meetsValue(v) && fitsHeat(v,i,marketColumn(v.leg)))).length;
+      const tip=`${name} · lines ${heatName(i,0)} · players ${heatName(i,2)}`;
       return `<button data-odds-tier="${i}" style="--pepper:${colour}" aria-pressed="${uniform && betHeat[0]===i}"
-        aria-label="${name} · ${floorName(i)} · ${n} qualifying games" title="${name} · ${floorName(i)}">
-        ${planner.pepper}<b>${floorName(i)}</b><small>${n} ${n===1?'game':'games'}</small></button>`;
+        aria-label="${tip} · ${n} qualifying games" title="${tip}">
+        ${planner.pepper}<b>${name}</b><small>${n} ${n===1?'game':'games'}</small></button>`;
     }).join('');
     const watch=eligible.map(g=>g.watch).filter(Boolean).sort(valueRank).slice(0,3);
     const count=Math.min(3,list.length);
@@ -454,13 +499,14 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
         ${count>=2?btn('value-preview','Preview top '+count):''}
       </div>
       <div class="value-floors" role="group" aria-label="Minimum decimal odds for all markets">
-        <span><b>Minimum odds</b><small>${uniform?'All markets':'Custom by market'}</small></span>${filters}
+        <span><b>Chilli</b><small>${uniform?'Lines: min odds · Players: price band':'Custom by market'}</small></span>${filters}
       </div>
       ${list.length?`<div class="value-grid">${cards}</div>`:`<div class="value-none">${s.loading?'Checking prices…':skip?'No qualifying games with the QB filter on.':'No qualifying picks at these odds. The estimated edge must reach +2%.'}</div>`}
       ${watch.length && list.length<3?`<div class="price-watch"><strong>Price watch · below +2%</strong>
         ${watch.map(({leg,edge,minimum})=>`<button data-game="${esc(leg.gameId)}"><span>${esc(leg.gameTitle)} · ${esc(leg.label)}</span>
           <span>${format(leg.odds)} · ${edgeText(edge)} est.</span><b>Need ${format(minimum)}</b></button>`).join('')}
       </div>`:''}
+      ${edgeBoard(eligible)}
       <details data-keep="value-info"><summary>How the blend works · UK prices may differ</summary>
         One selection per game, ranked by estimated net return per £1 at bet365. At least three other sportsbooks must quote the same selection and line within the past 24 hours. Their median price is a comparison only.
         The shortlist and game cards average the median margin-adjusted chance and Scout’s estimate. Game lines use the market alone if ESPN is stale. One-sided props assume 7% margin or 10% for anytime TDs.
@@ -567,7 +613,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     on('[data-game]',el=>{
       const valueClick=el.classList.contains('value-card');
       focusGame(el.dataset.game,rail.contains(el));
-      if(valueClick || el.closest('.price-watch'))document.getElementById(valueClick?'value-detail':'sc-match')?.scrollIntoView({block:valueClick?'center':'start'});
+      if(valueClick || el.closest('.price-watch, .edge-board'))document.getElementById(valueClick?'value-detail':'sc-match')?.scrollIntoView({block:valueClick?'center':'start'});
       const picks=root.querySelector('.bias-match');
       if(picks && el.hasAttribute('data-bias-game'))picks.open=true;
     });
@@ -599,6 +645,9 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const build=count=>{num=count;preview=count;remember();redraw()};
     on('[data-odds-tier]',el=>setFloors(betHeat.map(()=>Number(el.dataset.oddsTier))));
     on('#value-more',()=>{showAllValue=!showAllValue;redraw()});
+    on('[data-edge-market]',el=>{edgeMarket=el.dataset.edgeMarket;edgeAll=false;redraw()});
+    on('#edge-more',()=>{edgeAll=!edgeAll;redraw()});
+    on('#edge-long',()=>{edgeLong=!edgeLong;redraw()});
     on('#value-preview',()=>{
       const count=Math.min(3,valueShortlist(slate,skip,flagged).length);
       if(count<2)return;

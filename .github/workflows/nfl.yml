@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '15 7,19 * * *'
       timezone: Europe/London
+    # Sunday prices closer to each kick-off window, so Scout's ledger records near-final prices.
+    - cron: '15 12,16,20 * * 0'
+      timezone: Europe/London
 
 permissions:
   contents: write
@@ -30,6 +33,12 @@ jobs:
             cp nfl/form.json "$RUNNER_TEMP/previous.json"
           fi
           python nfl/refresh.py "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/form.json"
+      - name: Record and grade Scout's ratings
+        # The odds snapshot still publishes if the ledger fails.
+        continue-on-error: true
+        run: |
+          git show FETCH_HEAD:ledger.json > "$RUNNER_TEMP/ledger-previous.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/ledger-previous.json"
+          node nfl/ledger.cjs "$RUNNER_TEMP/form.json" "$RUNNER_TEMP/ledger-previous.json" "$RUNNER_TEMP/ledger.json"
       - name: Publish the snapshot separately from the site
         run: |
           if git cat-file -e FETCH_HEAD:form.json 2>/dev/null; then
@@ -39,6 +48,7 @@ jobs:
           fi
           cp "$RUNNER_TEMP/form.json" form.json
           git add -- form.json
+          if [ -s "$RUNNER_TEMP/ledger.json" ]; then cp "$RUNNER_TEMP/ledger.json" ledger.json; git add -- ledger.json; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git diff --cached --quiet && exit 0
