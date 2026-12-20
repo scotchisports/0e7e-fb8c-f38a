@@ -76,7 +76,7 @@ test('minimum odds filter each market before ranking and keep the best qualifyin
   const candidate=(mkt,odds,edge)=>({leg:{odds,mkt},p:(1+edge)/odds,edge});
   const top=candidate('prop',1.75,.11), high=candidate('prop',2.5,.045);
   const rows=[top,candidate('prop',4.4,-.18),high,candidate('side',4.2,.035),candidate('tot',1.94,.05)];
-  assert.equal(rules.priceLeaders(rows,[0,0,0])[2],top);
+  assert.equal(rules.priceLeaders(rows,[0,0,1])[2],top);
   const [side,tot,player]=rules.priceLeaders(rows,[4,2,3]);
   assert.equal(side.leg.odds,4.2);
   assert.equal(tot,null);
@@ -101,7 +101,7 @@ test('minimum odds round up and edge uses the unrounded probability',()=>{
   assert.ok(Math.abs(v.edge-(3.1*1.5/4.2-1))<1e-9);
 });
 
-test('Covers touchdown prices with three matching international peers show at Any and 2.50+',()=>{
+test('Covers touchdown prices with three matching international peers show in their price band',()=>{
   const g=game();g.prices=[];
   const books={bet365:[null,4.75],Betway:[null,4.5],'William Hill':[null,4.9],BetVictor:[null,4]};
   const row={leg:{gameId:'g',id:'g:pp',mkt:'prop',source:'bet365',odds:4.75,at},
@@ -109,7 +109,24 @@ test('Covers touchdown prices with three matching international peers show at An
   const candidates=()=>rules.scoutValues(g,null,[row],now);
   assert.equal(candidates()[0].count,3);
   assert.equal(candidates()[0].median,4.5);
-  for(const floor of [0,3])assert.equal(rules.priceLeaders(candidates(),[4,3,floor])[2].leg.id,'g:pp');
+  assert.equal(rules.priceLeaders(candidates(),[4,3,4])[2].leg.id,'g:pp');
+  for(const tier of [0,3])assert.equal(rules.priceLeaders(candidates(),[4,3,tier])[2],null);
   books.BetVictor=[1.5,4];
   assert.equal(candidates().length,0);
+});
+
+test('each player chilli is a price band, so one long shot cannot win every heat',()=>{
+  const prop=(odds,edge,pos='WR',k='td')=>({leg:{odds,mkt:'prop'},p:(1+edge)/odds,edge,prop:{pos,k}});
+  const rows=[prop(1.5,.03),prop(1.9,.02),prop(2.2,.04),prop(3.1,.05),prop(5.5,.2)];
+  const picks=[0,1,2,3,4].map(t=>rules.priceLeaders(rows,[0,0,t])[2].leg.odds);
+  assert.deepEqual(picks,[1.5,1.9,2.2,3.1,5.5]);
+  // Over 8.00 is a lottery ticket, not a pick.
+  assert.equal(rules.priceLeaders([prop(10.5,.4)],[0,0,4])[2],null);
+});
+test('a QB touchdown only counts when he is priced like a running threat',()=>{
+  const qb=(odds,k='td')=>({leg:{odds,mkt:'prop'},p:.3,edge:.1,prop:{pos:'QB',k}});
+  assert.equal(rules.priceLeaders([qb(5)],[0,0,4])[2],null);
+  assert.equal(rules.priceLeaders([qb(3.5)],[0,0,3])[2].leg.odds,3.5);
+  assert.equal(rules.priceLeaders([qb(2.2,'recs')],[0,0,2])[2],null);
+  assert.equal(rules.priceLeaders([qb(1.9,'rush')],[0,0,1])[2].leg.odds,1.9);
 });

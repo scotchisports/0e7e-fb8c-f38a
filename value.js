@@ -15,14 +15,14 @@ function scoutValues(g,pred,props,now=Date.now()){
   const price=d=>Number.isFinite(d) && d>1 && d<=1001;
   const half=n=>Number.isFinite(n) && Math.abs(n%1)===0.5;
   const rows=[];
-  function add(leg,prices,chance,model){
+  function add(leg,prices,chance,model,prop){
     if(!leg || leg.source!=='bet365' || !price(leg.odds) || !fresh(leg.at) ||
        prices.length<3 || !Number.isFinite(chance) || !(chance>0 && chance<1))return;
     const p=Number.isFinite(model) && model>0 && model<1 ? (chance+model)/2 : chance;
     if(!(p>0 && p<1))return;
     const edge=p*leg.odds-1;
     const minimum=Math.ceil((1+VALUE_MIN)/p*100-1e-9)/100;
-    rows.push({leg,edge,p,minimum,count:prices.length,median:middlePrice(prices)});
+    rows.push({leg,edge,p,minimum,count:prices.length,median:middlePrice(prices),...(prop?{prop}:{})});
   }
   const peers=g.comparison.filter(([name,q])=>VALUE_PEERS.has(name) && fresh(q.at));
   const model=pred?marketChances(pred,g.prices.flat(),{homeSp:g.curHomeSp,total:g.curTot}):{};
@@ -52,7 +52,7 @@ function scoutValues(g,pred,props,now=Date.now()){
     // Exclude the offer under review and any alternate lines from the prop model too.
     const estimate=propChances({...prop,b:Object.fromEntries(matches)},ctx);
     if(!estimate?.use)continue;
-    add(leg,prices,middlePrice(prices.map(d=>1/(overround*d))),estimate.use.p);
+    add(leg,prices,middlePrice(prices.map(d=>1/(overround*d))),estimate.use.p,prop);
   }
   return rows.sort(valueRank);
 }
@@ -63,7 +63,7 @@ function priceLeaders(rows,levels){
   const leaders=[null,null,null];
   for(const row of rows){
     const col=marketColumn(row.leg);
-    if(passesFloor(row,levels[col]) && (!leaders[col] || valueRank(row,leaders[col])<0))leaders[col]=row;
+    if(fitsHeat(row,levels[col],col) && (!leaders[col] || valueRank(row,leaders[col])<0))leaders[col]=row;
   }
   return leaders;
 }

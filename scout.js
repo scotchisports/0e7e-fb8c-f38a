@@ -181,10 +181,10 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   function bestFor(g){
     if(book==='bet365')return priceLeaders(g.values||[],betHeat);
     const pred=predictFor(g), lines={awaySp:g.curAwaySp,homeSp:g.curHomeSp,total:g.curTot};
-    const extra=propsFor(g).filter(x=>x.leg).map(x=>({leg:x.leg,p:x.r.use.p}));
+    const extra=propsFor(g).filter(x=>x.leg).map(x=>({leg:x.leg,p:x.r.use.p,prop:x.prop}));
     return BET_TYPES.map(([,,ids],i)=>ids?
       bestBet(pred,g.prices.flat().filter(l=>l && ids.includes(l.id.split(':').pop())),lines,betHeat[i]):
-      bestBet(null,[],lines,betHeat[i],extra));
+      bestBet(null,[],lines,betHeat[i],extra,2));
   }
   function propRows(g,bestIds){
     const byId=new Map(g.values?.map(v=>[v.leg.id,v]));
@@ -209,20 +209,20 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const picks=bestFor(g), blended=book==='bet365';
     return `<div class="sc-best">${BET_TYPES.map(([type,title],col)=>{
       const b=picks[col], level=betHeat[col], colour=SCOUT_HEAT[level][2];
-      const scale=SCOUT_HEAT.map(([name,,c],i)=>`<button style="--pepper:${c}" data-bet-heat="${col}:${i}" aria-pressed="${level===i}" aria-label="${title} ${name} · ${floorName(i)}" title="${name} · ${floorName(i)}">${planner.pepper}</button>`).join('');
+      const scale=SCOUT_HEAT.map(([name,,c],i)=>`<button style="--pepper:${c}" data-bet-heat="${col}:${i}" aria-pressed="${level===i}" aria-label="${title} ${name} · ${heatName(i,col)}" title="${name} · ${heatName(i,col)}">${planner.pepper}</button>`).join('');
       const mine=b && pickFor(g)?.id===b.leg.id;
       const qualified=meetsValue(b), minimum=b && (b.minimum??Math.ceil(102/b.p-1e-9)/100);
       const props=type==='player'?propsFor(g).filter(x=>x.leg && !x.r.out && (!blended || x.leg.source==='bet365')):[];
-      const above=props.filter(x=>passesFloor(x,level)).length;
+      const above=props.filter(x=>fitsHeat(x,level,col)).length;
       const jump=props.length?`<button type="button" class="show-props" data-show-props>View all ${props.length} props ↓</button>
-        ${level?'<span class="prop-count">'+above+' at '+floorName(level)+' · '+(props.length-above)+' below</span>':''}`:'';
-      const empty=props.length && above?'Too few matching prices':level?'No match at '+floorName(level):'No comparable prices';
+        <span class="prop-count">${above} at ${heatName(level,col)}</span>`:'';
+      const empty=props.length && above?'Too few matching prices':props.length?'No pick at '+heatName(level,col):level?'No match at '+heatName(level,col):'No comparable prices';
       const details=b?`<strong>${mine?'✓ ':''}${esc(b.leg.label)}</strong>
         <span><b>${format(b.leg.odds)}</b>odds</span><span><b>${(b.p*100).toFixed(1)}%</b>chance</span>
         <span class="${qualified?'positive':b.edge<0?'negative':''}"><b>${edgeText(b.edge)}</b>est. edge</span>
         <small>${qualified?'Min odds':'Watch only · need'} ${format(minimum)}</small>`:'';
       return `<div class="sc-best-col${qualified?'':' unqualified'}" style="--pepper:${colour}">
-        <div class="sc-best-head"><small>${title}</small><span>${floorName(level)}</span></div>
+        <div class="sc-best-head"><small>${title}</small><span>${heatName(level,col)}</span></div>
         <div class="sc-best-heat" role="group" aria-label="${title} minimum odds">${scale}</div>
         ${qualified?`<button class="sc-best-pick" data-pick="${esc(b.leg.id)}" ${preview===null?'':'disabled'} aria-pressed="${mine}">${details}</button>`:
           b?`<div class="sc-best-pick watch">${details}</div>`:
@@ -230,7 +230,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
         ${jump}
       </div>`;
     }).join('')}</div>
-    <div class="sc-criteria">${blended?'bet365 · 3+ matching books':'Scout estimates · see market sources below'} · Chillies set minimum odds across all games. Only edges of +2% or more qualify. Covers prices may differ from bet365 UK.</div>`;
+    <div class="sc-criteria">${blended?'bet365 · 3+ matching books':'Scout estimates · see market sources below'} · Chillies set minimum odds for ML/Spread and Over/Under, and a price band for Player bets. QB touchdowns only count at ${QB_TD_MAX_ODDS.toFixed(2)} or shorter. Only edges of +2% or more qualify. Covers prices may differ from bet365 UK.</div>`;
   }
   // The headline: predicted score, win chance, and any lean against the market.
   function prediction(g){
@@ -430,7 +430,7 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const eligible=slate.filter(g=>isOpen(g) && (!skip || !flagged(g)));
     const uniform=betHeat.every(v=>v===betHeat[0]);
     const filters=SCOUT_HEAT.map(([name,,colour],i)=>{
-      const n=eligible.filter(g=>g.values?.some(v=>meetsValue(v) && passesFloor(v,i))).length;
+      const n=eligible.filter(g=>g.values?.some(v=>meetsValue(v) && fitsHeat(v,i,marketColumn(v.leg)))).length;
       return `<button data-odds-tier="${i}" style="--pepper:${colour}" aria-pressed="${uniform && betHeat[0]===i}"
         aria-label="${name} · ${floorName(i)} · ${n} qualifying games" title="${name} · ${floorName(i)}">
         ${planner.pepper}<b>${floorName(i)}</b><small>${n} ${n===1?'game':'games'}</small></button>`;

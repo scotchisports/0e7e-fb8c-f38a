@@ -95,6 +95,25 @@ const shift=(p,points,sd)=>1/(1+Math.exp(-(logit(p)+1.702*points/sd)));
 // Each chilli raises the minimum decimal quote. Rank by expected return within it.
 const BET_ODDS_FLOOR=[1,1.75,2,2.5,4];
 const passesFloor=(row,tier)=>row.leg.odds>=(BET_ODDS_FLOOR[tier]??1);
+// Player chillies are price bands, so each heat finds a different kind of bet: Mild a
+// likely one, Super extra hot a long shot. A minimum alone let one long shot win every heat.
+const PROP_BANDS=[[1.01,1.75],[1.75,2],[2,2.5],[2.5,4],[4,8]];
+// A QB scores mostly by running, so only a QB priced like a running threat is a pick.
+// QB catches are trick plays. The full prop list still shows both.
+const QB_TD_MAX_ODDS=4;
+function sensibleProp(prop,odds){
+  if(prop?.pos!=='QB')return true;
+  if(prop.k==='rec' || prop.k==='recs')return false;
+  return prop.k!=='td' || odds<=QB_TD_MAX_ODDS;
+}
+const inPropBand=(odds,tier)=>{const [lo,hi]=PROP_BANDS[tier]??PROP_BANDS[0];return odds>=lo && odds<hi};
+// col: 0 ML/Spread, 1 Over/Under, 2 Player.
+const fitsHeat=(row,tier,col)=>col===2?inPropBand(row.leg.odds,tier) && sensibleProp(row.prop,row.leg.odds):passesFloor(row,tier);
+function heatName(tier,col){
+  if(col!==2)return tier?BET_ODDS_FLOOR[tier].toFixed(2)+'+':'Any odds';
+  const [lo,hi]=PROP_BANDS[tier]??PROP_BANDS[0];
+  return tier?lo.toFixed(2)+'–'+(tier===PROP_BANDS.length-1?hi.toFixed(2):(hi-0.01).toFixed(2)):'Under '+hi.toFixed(2);
+}
 function marketChances(pred,legs,lines){
   const by=Object.fromEntries(legs.filter(Boolean).map(l=>[l.id.split(':').pop(),l.odds]));
   const ok=Number.isFinite;
@@ -112,14 +131,14 @@ function marketChances(pred,legs,lines){
   };
 }
 // extra: more candidates already priced, e.g. player props: [{leg,p}].
-function bestBet(pred,legs,lines,tier,extra=[]){
+function bestBet(pred,legs,lines,tier,extra=[],col=0){
   if(!pred && !extra.length)return null;
   const chance=pred?marketChances(pred,legs,lines):{};
   const game=legs.filter(Boolean).map(leg=>({leg,p:chance[leg.id.split(':').pop()]}));
-  const scored=[...game,...extra].map(({leg,p})=>{
-    if(!Number.isFinite(p) || !(leg.odds>1) || !passesFloor({leg},tier))return null;
+  const scored=[...game,...extra].map(({leg,p,prop})=>{
+    if(!Number.isFinite(p) || !(leg.odds>1) || !fitsHeat({leg,prop},tier,col))return null;
     const edge=p*leg.odds-1;
-    return {leg,p,edge};
+    return {leg,p,edge,prop};
   }).filter(Boolean).sort((a,b)=>Math.abs(a.edge-b.edge)<1e-10?b.p-a.p:b.edge-a.edge);
   return scored[0]||null;
 }
