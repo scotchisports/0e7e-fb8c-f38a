@@ -287,11 +287,12 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
       ${selected?'<b class="positive">✓</b>':qbFlag(g)?'<b class="amber">QB</b>':!g.report?'<b class="muted">?</b>':''}
       <small>${(p=>p?`<em class="sc-mini">${p.awayPts}–${p.homePts}</em>`:'')(predictFor(g))}<span class="sc-day">${esc(g.ko.full.split(' · ')[0])} · </span>${isOpen(g)?esc(g.ko.full.split(' · ').pop().replace(' UK','')):g.state==='post'?'Final':'Live'}</small></button>`;
   }
+  const listed=g=>s.filter==='open'?isOpen(g):s.filter==='qb'?qbFlag(g):s.filter==='left'?!pickFor(g) && isOpen(g):true;
   function rail() {
-    const visible=slate.filter(g=>s.filter==='qb'?qbFlag(g):s.filter==='left'?!pickFor(g) && isOpen(g):true);
+    const visible=slate.filter(listed);
     let day='';
     return `<aside class="sc-rail sc-panel"><div class="rv-switch">
-      ${[['all','All '+slate.length],['qb','QB flags'],['left','Unpicked']].map(([val,label])=>`<button data-filter-game="${val}" aria-pressed="${s.filter===val}">${label}</button>`).join('')}
+      ${[['open','Open '+slate.filter(isOpen).length],['all','All '+slate.length],['qb','QB flags'],['left','Unpicked']].map(([val,label])=>`<button data-filter-game="${val}" aria-pressed="${s.filter===val}">${label}</button>`).join('')}
       </div><div id="fixture-list">${visible.map(g=>{
         const date=g.ko.full.split(' · ')[0], header=day!==date?`<div class="micro">${esc(date)} · UK</div>`:'';
         day=date;return header+fixture(g);
@@ -500,13 +501,19 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     slate=games.map(prepare).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
     if(slate.length)num=Math.min(num,Math.max(2,slate.length));
     const opts=s.stage==='playoffs'?Object.entries(stages):Array.from({length:18},(_,i)=>[i+1,'Week '+(i+1)]);
-    const controls=`<div class="rv-tools"><div class="rv-switch"><button data-stage="reg" aria-pressed="${s.stage==='reg'}">Regular season</button><button data-stage="playoffs" aria-pressed="${s.stage==='playoffs'}">Playoffs</button></div>
+    const remaining=slate.filter(isOpen);
+    const next=remaining.length && remaining.length<slate.length?
+      '<button class="rv-btn" id="go-open">Open games · '+remaining.length+' ↓</button>':'';
+    const controls=`<div class="rv-tools">${next}<div class="rv-switch"><button data-stage="reg" aria-pressed="${s.stage==='reg'}">Regular season</button><button data-stage="playoffs" aria-pressed="${s.stage==='playoffs'}">Playoffs</button></div>
       <select id="scWeekSel" aria-label="Scout week">${opts.map(([v,label])=>`<option value="${v}" ${s.week===Number(v)?'selected':''}>${esc(label)}</option>`).join('')}</select>
       <span class="sc-meta">${s.error && slate.some(g=>g.fromSnapshot)?'ESPN snapshot · '+time(slate.find(g=>g.fromSnapshot).summaryAt)+' UK':s.error?'Saved fixtures · '+(s.updated?time(s.updated):'Offline'):slate.length+' games · UK'}</span>
       ${btn('scRefreshBtn',s.loading||s.enriching?'Updating…':'↻ Refresh data',s.loading||s.enriching)}
       ${slate.length?btn('to-stack','Stacker · '+s.slip.length):''}</div>`;
     if(!slate.length) return `<div class="rv scout">${controls}<div class="sc-empty sc-panel">${s.loading?'Loading ESPN…':esc(s.error||'No fixtures listed')}</div></div>`;
-    const g=slate.find(x=>x.id===s.activeId)||slate.find(isOpen)||slate[0];s.activeId=g.id;
+    if(s.filter==='open' && !slate.some(isOpen))s.filter='all';
+    const visible=slate.filter(listed);
+    const g=visible.find(x=>x.id===s.activeId)||visible.find(isOpen)||visible[0]||slate.find(isOpen)||slate[0];
+    s.activeId=g.id;
     sky.load(slate);
     return `<div class="rv scout">${controls}${valueBoard()}${conditions()}${qbWatch()}${perspective.watch(slate,g.id)}<div class="sc-workspace">${rail()}${gameView(g)}${stack()}</div></div>`;
   }
@@ -517,12 +524,12 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
   }
   function setWeek(stage,weekNumber){
     if(s.stage===stage && s.week===weekNumber)return;
-    Object.assign(s,{stage,week:weekNumber,filter:'all',activeId:'',games:[],loadedKey:'',slip:[],slipKey:null,updated:null,standings:null});
+    Object.assign(s,{stage,week:weekNumber,filter:'open',activeId:'',games:[],loadedKey:'',slip:[],slipKey:null,updated:null,standings:null});
     preview=undo=null;showAllValue=false;railTop=0;refresh();
   }
   function focusGame(id,fromList=false) {
     if(!slate.some(g=>g.id===id))return;
-    if(!fromList){s.filter='all';railTop=0}
+    if(!fromList && !slate.some(g=>g.id===id && listed(g))){s.filter='all';railTop=0}
     s.activeId=id;redraw();
     const rail=document.getElementById('fixture-list');
     const target=rail?.querySelector('[aria-pressed=true]');
@@ -543,6 +550,10 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     const on=(sel,fn,type='onclick')=>root.querySelectorAll(sel).forEach(el=>el[type]=()=>fn(el));
     on('[data-stage]',el=>{if(s.stage!==el.dataset.stage)setWeek(el.dataset.stage,el.dataset.stage==='playoffs'?1:firstWeek)});
     on('#scWeekSel',el=>setWeek(s.stage,Number(el.value)),'onchange');
+    on('#go-open',()=>{
+      s.filter='open';railTop=0;redraw();
+      document.querySelector('.sc-workspace')?.scrollIntoView({block:'start'});
+    });
     on('#scRefreshBtn',()=>{perspective.reload();refresh()});
     const rail=root.querySelector('#fixture-list');
     if(!rail)return;
@@ -556,8 +567,10 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     });
     on('[data-filter-game]',el=>{s.filter=el.dataset.filterGame;railTop=0;redraw()});
     on('[data-step-game]',el=>{
-      const i=slate.findIndex(g=>g.id===s.activeId);
-      focusGame(slate[(i+slate.length+Number(el.dataset.stepGame))%slate.length].id);
+      const games=slate.filter(listed);
+      if(!games.length)return;
+      const i=games.findIndex(g=>g.id===s.activeId);
+      focusGame(games[(i+games.length+Number(el.dataset.stepGame))%games.length].id);
     });
     on('[data-market]',el=>{marketTab=el.dataset.market;redraw()});
     on('[data-pick]',el=>{
@@ -613,5 +626,9 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     on('#pin-slip',()=>updatePins());
     on('[data-unpin]',el=>updatePins(Number(el.dataset.unpin)));
   }
-  return {render,bind,status};
+  function selectUpcoming(stage,week,id){
+    setWeek(stage,week);
+    s.filter='open';s.activeId=id;railTop=0;preview=null;marketTab='odds';
+  }
+  return {render,bind,status,selectUpcoming};
 }
