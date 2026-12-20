@@ -691,5 +691,98 @@ function createScout({perspective,state:s,esc,gbp,logoImg,toast,stages,save,refr
     setWeek(stage,week);
     s.filter='open';s.activeId=id;railTop=0;preview=null;marketTab='odds';
   }
-  return {render,bind,status,selectUpcoming};
+  // Best bets: one chilli, a few bet cards, one acca. Every market uses the same price
+  // bands here, so a chilli always means the same range of prices.
+  // Until a chilli is chosen, open on the first one that has a value bet.
+  let bestHeat=null;
+  try{const v=localStorage.getItem('st_best_heat');if(v!==null && SCOUT_HEAT[Number(v)])bestHeat=Number(v)}catch{}
+  const bandOf=v=>PROP_BANDS.findIndex((_,t)=>inPropBand(v.leg.odds,t));
+  const usable=v=>bandOf(v)>=0 && (marketColumn(v.leg)!==2 || sensibleProp(v.prop,v.leg.odds));
+  function bestFlags(g,leg){
+    const out=[];
+    // Only the starting QB matters here: a backup on the report is noise.
+    const starters=g.qbs.filter(q=>{const lead=g.leaders?.[q.ab]?.passingYards?.name;return lead && sameName(q.name,lead) || lead===q.name});
+    if(starters.length)out.push(starters.map(q=>q.name.split(' ').slice(1).join(' ')+' '+badge(q).toLowerCase()).join(', '));
+    else if(g.qbSwap.length)out.push('QB change?');
+    const w=sky.get(g);
+    if(weatherLevel(w)==='bad')out.push(w.wind>=20?Math.round(w.wind)+' mph wind':w.snow?'Snow':'Rain');
+    const moved=leg.mkt==='tot'?g.totMove:leg.mkt==='side'?g.spMove:0;
+    if(Math.abs(moved||0)>=1.5)out.push('Line moved '+(moved>0?'+':'−')+Math.abs(moved));
+    return out.join(' · ');
+  }
+  function bestCard(v,g){
+    const pick=meetsValue(v), need=1/v.leg.odds, max=Math.min(1,Math.max(v.p,need)*1.3);
+    const mine=s.slip.some(x=>x.id===v.leg.id), flag=bestFlags(g,v.leg);
+    return `<div class="bb-card${pick?' value':''}">
+      <div class="bb-price">${format(v.leg.odds)}<small>bet365</small></div>
+      <div class="bb-main"><strong>${esc(v.leg.label)}</strong>
+        <small>${esc(v.leg.gameTitle)}${flag?` · <b class="amber">⚠ ${esc(flag)}</b>`:''}</small>
+        <span class="bb-track" role="img" aria-label="Scout ${Math.round(v.p*100)}% against ${Math.round(need*100)}% needed by the price">
+          <i class="${pick?'up':v.edge>=0?'close':''}" style="width:${(100*v.p/max).toFixed(1)}%"></i><b style="left:${(100*need/max).toFixed(1)}%"></b></span>
+        <span class="bb-labels"><span>Scout ${Math.round(v.p*100)}%</span><span>Price needs ${Math.round(need*100)}%</span></span></div>
+      <div class="bb-side"><b class="${pick?'positive':''}">${edgeText(v.edge).replace(/\.\d/,'')}</b>
+        ${pick?`<button class="bb-add" data-best-add="${esc(v.leg.id)}" aria-pressed="${mine}">${mine?'✓ Added':'+ Add'}</button>`:`<small>Watch · ${format(v.minimum)}</small>`}</div>
+    </div>`;
+  }
+  function renderBest(games){
+    slate=games.map(prepare).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+    const open=slate.filter(isOpen);
+    const quoted=slate.filter(isOpen).map(g=>Date.parse(g.quoteTime)).filter(Number.isFinite);
+    const head=`<div class="bb-head"><h2>Best bets</h2><span>${quoted.length?'bet365 prices via Covers · '+time(Math.min(...quoted))+' UK':esc(status())}</span>
+      <button class="rv-btn" data-view="scout">Full detail in Scout ↗</button></div>`;
+    if(book!=='bet365')return `<div class="rv best">${head}<div class="sc-empty sc-panel">Best bets use bet365 prices. Switch the odds source back to bet365 in Scout.</div></div>`;
+    if(!open.length)return `<div class="rv best">${head}<div class="sc-empty sc-panel">${s.loading||s.enriching?'Checking prices…':'No open games this week.'}</div></div>`;
+    const rows=open.flatMap(g=>(g.values||[]).filter(usable).map(v=>({v,g,band:bandOf(v)})));
+    const heatNow=bestHeat ?? Math.max(0,SCOUT_HEAT.findIndex((_,i)=>rows.some(r=>r.band===i && meetsValue(r.v))));
+    const heats=SCOUT_HEAT.map(([name,,colour],i)=>{
+      const n=rows.filter(r=>r.band===i && meetsValue(r.v)).length;
+      const [lo,hi]=PROP_BANDS[i];
+      return `<button data-best-heat="${i}" style="--pepper:${colour}" aria-pressed="${heatNow===i}" title="${name} · ${i?lo.toFixed(2)+' to '+(hi-.01).toFixed(2):'under '+hi.toFixed(2)}">
+        ${planner.pepper}<b>${name}</b><small>${n?n+' value':'none'}</small></button>`;
+    }).join('');
+    const band=rows.filter(r=>r.band===heatNow).sort((a,b)=>valueRank(a.v,b.v));
+    const value=band.filter(r=>meetsValue(r.v)), watch=band.filter(r=>!meetsValue(r.v)).slice(0,value.length?2:3);
+    const [lo,hi]=PROP_BANDS[heatNow];
+    const range=heatNow?'Prices '+lo.toFixed(2)+' to '+(hi-.01).toFixed(2):'Prices under '+hi.toFixed(2);
+    const cards=[...value,...watch].map(r=>bestCard(r.v,r.g)).join('');
+    const legs=s.slip, rated=legs.map(x=>slate.find(g=>g.id===x.gameId)?.values?.find(v=>v.leg.id===x.id)?.p);
+    const odds=legs.reduce((v,x)=>v*x.odds,1), chance=rated.every(Number.isFinite)?rated.reduce((v,p)=>v*p,1):null;
+    const acca=legs.length?`<div class="bb-acca-stats">
+        <div><small>${legs.length===1?'Single':legs.length+'-fold'}</small><b>${odds<100?odds.toFixed(1):Math.round(odds).toLocaleString('en-GB')}x</b></div>
+        <div><small>${gbp(s.stake)} returns</small><b>${gbp(odds*s.stake)}</b></div>
+        <div><small>Chance it lands</small><b>${chance==null?'—':(chance*100).toFixed(chance<.1?1:0)+'%'}</b></div></div>
+      <div class="bb-acca-legs">${legs.map(x=>`<span>${esc(x.label)} <b>${format(x.odds)}</b><button data-best-remove="${esc(x.id)}" aria-label="Remove ${esc(x.label)}">×</button></span>`).join('')}</div>
+      <div class="bb-acca-actions"><button class="rv-btn" id="best-copy">Copy picks</button><button class="rv-btn" id="best-clear">Clear</button></div>`
+      :`<p class="bb-empty">Add a value bet to start.</p>`;
+    return `<div class="rv best">${head}
+      <div class="bb-heats" role="group" aria-label="Risk">${heats}</div>
+      <p class="bb-range">${range} · green bar past the line = value</p>
+      <div class="bb-cards">${cards||'<p class="bb-empty">Nothing priced in this range yet.</p>'}
+        ${value.length?'':`<p class="bb-empty">No value bets in this range right now. Closest shown, with the price they need.</p>`}</div>
+      <section class="bb-acca"><div class="bb-acca-head"><h3>Your acca</h3>${value.length?`<button class="rv-btn" id="best-all">Add all ${value.length} value</button>`:''}</div>${acca}</section>
+    </div>`;
+  }
+  function addBest(ids){
+    const items=ids.map(id=>slate.flatMap(g=>g.values||[]).find(v=>v.leg.id===id)?.leg).filter(Boolean);
+    let kept=s.slip.slice();
+    for(const item of items){
+      const had=kept.some(x=>x.id===item.id);
+      kept=kept.filter(x=>x.gameId!==item.gameId);
+      if(!had || ids.length>1)kept.push(item);
+    }
+    commit(kept);
+  }
+  function bindBest(root){
+    const on=(sel,fn)=>root.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
+    on('[data-best-heat]',el=>{bestHeat=Number(el.dataset.bestHeat);try{localStorage.setItem('st_best_heat',bestHeat)}catch{};redraw()});
+    on('[data-best-add]',el=>addBest([el.dataset.bestAdd]));
+    on('[data-best-remove]',el=>commit(s.slip.filter(x=>x.id!==el.dataset.bestRemove)));
+    on('#best-all',()=>addBest([...root.querySelectorAll('[data-best-add]')].map(el=>el.dataset.bestAdd)));
+    on('#best-clear',()=>commit([]));
+    on('#best-copy',async()=>{
+      const text=['scotchisports · '+week()+' · '+s.slip.length+' picks',...s.slip.map(x=>[x.gameTitle,x.label,format(x.odds)].join(' · '))].join('\n');
+      try{await navigator.clipboard.writeText(text);toast('Picks copied','var(--win)')}catch{toast('Clipboard unavailable','var(--warn)')}
+    });
+  }
+  return {render,bind,status,selectUpcoming,renderBest,bindBest};
 }

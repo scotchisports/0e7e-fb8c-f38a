@@ -757,3 +757,52 @@ body.reviewing .rx-resume{display:none}
   .sc-calib-row{grid-template-columns:60px minmax(0,1fr) 92px;gap:6px}
   .sc-calib-key{margin-left:0}
 }
+
+/* Best bets: one chilli, a few bet cards, one acca. */
+.best{max-width:860px;margin:0 auto}
+.bb-head{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap;margin-bottom:14px}
+.bb-head h2{font:800 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.bb-head>span{color:var(--mut);font-size:12px;margin-right:auto}
+.bb-heats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rv .bb-heats button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--txt);font-size:13px}
+.bb-heats svg{width:26px;height:26px;color:var(--pepper)}
+.bb-heats small{font-size:11px;color:var(--mut);font-weight:600}
+.rv .bb-heats button[aria-pressed=true]{border:2px solid var(--pepper);background:color-mix(in srgb,var(--pepper) 12%,var(--card))}
+.bb-range{font-size:12px;color:var(--mut);margin:8px 2px 14px}
+.bb-card{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;gap:16px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;margin-bottom:10px}
+.bb-card.value{border:2px solid var(--win)}
+.bb-price{font:800 30px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.bb-price small{display:block;font:600 11px/1.4 Inter,sans-serif;color:var(--mut)}
+.bb-main{display:flex;flex-direction:column;min-width:0}
+.bb-main strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-main>small{font-size:12px;color:var(--mut)}
+.bb-main>small b{font-weight:600}
+.bb-track{position:relative;height:12px;border-radius:99px;background:var(--track);margin:10px 0 4px}
+.bb-track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:color-mix(in srgb,var(--mut) 55%,transparent)}
+.bb-track i.up{background:var(--win)}.bb-track i.close{background:var(--warn)}
+.bb-track b{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;border-radius:2px;background:var(--txt)}
+.bb-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bb-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.bb-side>b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.bb-side>b.positive{color:var(--win)}
+.bb-side small{font-size:11px;color:var(--mut);text-align:right}
+.rv .bb-add{width:100%;padding:7px 8px;border-radius:9px;border:1px solid var(--win);background:none;color:var(--win);font-size:13px;font-weight:700}
+.rv .bb-add[aria-pressed=true]{background:var(--win);color:var(--bg)}
+.bb-empty{font-size:13px;color:var(--mut);margin:6px 2px 12px}
+.bb-acca{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;margin-top:16px}
+.bb-acca-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bb-acca-head h3{font-size:16px}
+.bb-acca-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bb-acca-stats div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.bb-acca-stats small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.bb-acca-stats b{font-size:24px;font-variant-numeric:tabular-nums}
+.bb-acca-legs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.bb-acca-legs span{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 4px 4px 10px;border:1px solid var(--bd);border-radius:99px}
+.rv .bb-acca-legs button{background:none;border:0;color:var(--mut);padding:0 6px;font-size:14px}
+.bb-acca-actions{display:flex;gap:8px}
+@media(max-width:790px){
+  .bb-heats{gap:4px}.rv .bb-heats button{padding:8px 2px;font-size:11px}.bb-heats svg{width:22px;height:22px}
+  .bb-card{grid-template-columns:56px minmax(0,1fr) 70px;gap:10px;padding:12px}
+  .bb-price{font-size:24px}.bb-main strong{font-size:14px}.bb-side>b{font-size:18px}
+  .bb-acca-stats b{font-size:19px}
+}

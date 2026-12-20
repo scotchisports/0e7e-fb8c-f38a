@@ -3514,7 +3514,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 </style>
 <link data-board rel="stylesheet" href="sports.css?v=7">
 <link data-board rel="stylesheet" href="reactions.css?v=8">
-<link data-board rel="stylesheet" href="review.css?v=12">
+<link data-board rel="stylesheet" href="review.css?v=13">
 <script src="nfl-feed.js?v=2"></script>
 <script src="nfl-pace.js?v=2"></script>
 <script src="tickets.js?v=9"></script>
@@ -3527,7 +3527,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 <script src="predict.js?v=12"></script>
 <script src="heat.js?v=6"></script>
 <script src="value.js?v=5"></script>
-<script src="scout.js?v=15"></script>
+<script src="scout.js?v=16"></script>
 </head>
 <body class="ss-ticket nfl">
 <header class="ss-mast"><div class="ss-inner">
@@ -5110,12 +5110,14 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     const qv = new URLSearchParams(location.search).get('view');
     const hv = (location.hash || '').replace(/^#/, '').toLowerCase();
     const v = (hv || qv || 'live').toLowerCase();
-    return (v === 'debrief' || v === 'scout' || v === 'live') ? v : 'live';
+    return (v === 'debrief' || v === 'scout' || v === 'best' || v === 'live') ? v : 'live';
   }
+  // Best bets is a simpler view over Scout's data, so it loads and redraws with Scout.
+  const scoutish = v => v === 'scout' || v === 'best';
   let activeView = previous?.view || initViewFromUrl();
   let debriefScope = 'current';
   const perspective = createPerspective({esc,logoImg,signal,season:Number(WEEK.season||2026),
-    redraw:()=>{if(activeView==='debrief'||activeView==='scout')render(activeGames)}});
+    redraw:()=>{if(activeView==='debrief'||scoutish(activeView))render(activeGames)}});
   const review = createDebrief({perspective,esc,gbp,logoImg,legShort,redraw:()=>render(activeGames)});
   const scoutCheck = createScoutCheck({esc,redraw:()=>{if(activeView==='debrief')render(activeGames)}});
   let debriefFilter = 'losses';
@@ -5175,7 +5177,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       url.searchParams.delete('view');
       history.replaceState(null,'',url);
     }catch{}
-    if (v === 'scout') ensureScoutLoaded(false);
+    if (scoutish(v)) ensureScoutLoaded(false);
     render(activeGames);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -5819,7 +5821,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     scoutState.enriching=false;
     scoutState.error = null;
     scoutState.loadedKey = key;
-    if (activeView === 'scout') render(activeGames);
+    if (scoutish(activeView)) render(activeGames);
 
     try {
       const stype = scoutState.stage === 'playoffs' ? 3 : 2;
@@ -5911,7 +5913,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       attachSlip();
       scoutState.loading = false;
       scoutState.enriching=!!scoutState.games.length;
-      if (activeView === 'scout') render(activeGames);
+      if (scoutish(activeView)) render(activeGames);
 
       // Progressive enrichment: fetch ESPN summary for FPI, Off/Def stats, QB/RB/WR leaders, Last 5, rest & injuries
       if (scoutState.games.length) {
@@ -6026,14 +6028,14 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
           if (Object.keys(injuries).length) {game.injuries=injuries;game.reportTime=Date.now()}
         }
         scoutState.enriching = false;
-        if (activeView === 'scout') render(activeGames);
+        if (scoutish(activeView)) render(activeGames);
       }
     } catch (e) {
       if (!current()) return;
       scoutState.loading = false;
       scoutState.enriching = false;
       scoutState.error = scoutState.games.length?'Saved ESPN data':'ESPN unavailable';
-      if (activeView === 'scout') render(activeGames);
+      if (scoutish(activeView)) render(activeGames);
     }
   }
 
@@ -6289,6 +6291,11 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     setView('scout');
     requestAnimationFrame(()=>document.getElementById('sc-match')?.scrollIntoView({block:'start',behavior:'instant'}));
   }
+  function renderBestView(){
+    perspective.prepare(getAllWeeks(lastModel),scoutState,true);
+    const standings=scoutFresh(scoutState.standingsAt)?scoutState.standings:{};
+    return scoutView.renderBest(enrichScoutSlate(scoutState.games.map(currentPreview),standings||{}));
+  }
   function renderScoutView(){
     perspective.prepare(getAllWeeks(lastModel),scoutState,true);
     const standings=scoutFresh(scoutState.standingsAt)?scoutState.standings:{};
@@ -6309,6 +6316,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     }
     const ab = document.getElementById('toggleAutopsyBtn'); if (ab) ab.onclick = () => { debriefAutopsyOpen = !debriefAutopsyOpen; render(activeGames); };
     if (activeView==='scout') scoutView.bind(document.getElementById('app'));
+    if (activeView==='best') scoutView.bindBest(document.getElementById('app'));
   }
 
   let lastModel = null, espnOk = null, lastUpdStr = '';
@@ -6621,8 +6629,8 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     };
 
     const whCount = m.liveGames.filter(r => r.witching).length;
-    const dotCls = activeView==='scout' ? scoutState.error?'bad':'idle' : espnOk === false ? 'bad' : (m.liveGames.length ? '' : 'idle');
-    const stTxt = activeView==='scout' ? scoutView.status() :
+    const dotCls = scoutish(activeView) ? scoutState.error?'bad':'idle' : espnOk === false ? 'bad' : (m.liveGames.length ? '' : 'idle');
+    const stTxt = scoutish(activeView) ? scoutView.status() :
       activeView==='debrief' ? 'NFL · '+(debriefScope==='current'?'Week '+WEEK.espn_week:debriefScope==='season'?'Season':debriefScope==='playoffs'?'Playoffs':'Week '+debriefScope.split('-').pop())+(espnOk===false?' · Saved results':' · Estimated returns') :
       DEMO_MODE
       ? `PREVIEW · ${DEMO_MODE.toUpperCase()}`
@@ -6761,6 +6769,8 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       ? renderDebriefView(m)
       : activeView === 'scout'
         ? renderScoutView()
+        : activeView === 'best'
+        ? renderBestView()
         : liveBodyHtml;
 
     const editingBudget=document.activeElement?.id==='heat-budget'?document.activeElement.value:null;
@@ -6783,6 +6793,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
           <button type="button" class="vtab ${activeView==='live'?'on':''}" data-view="live">${m.liveGames.length?'<span class="vdot"></span>':''}Live Board</button>
           <button type="button" class="vtab ${activeView==='debrief'?'on':''}" data-view="debrief">Debrief${allBetFinal?'<span class="vbadge">READY</span>':''}</button>
           <button type="button" class="vtab ${activeView==='scout'?'on':''}" data-view="scout">Scout<span class="vbadge">${esc(scoutBadge)}</span></button>
+          <button type="button" class="vtab ${activeView==='best'?'on':''}" data-view="best">Best bets</button>
         </nav>
         <div class="tools">
           <button type="button" class="tbtn" id="shareBtn">↗ Share</button>
@@ -7090,7 +7101,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
     signal?.addEventListener('abort',()=>{clearInterval(timer);syncWakeLock(false)}, {once:true});
     if (!savedFinal) poll();
   }
-  if (activeView === 'scout') ensureScoutLoaded(false);
+  if (scoutish(activeView)) ensureScoutLoaded(false);
 })();
 </script>
 </body>
