@@ -1,0 +1,37 @@
+name: NFL scoreboard backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 12,15,18,21 * 1,2,9-12 0,6'
+    - cron: '35 0,3 * 1,2,9-12 0,1,2,5,6'
+
+permissions:
+  contents: write
+concurrency:
+  group: nfl-live
+  cancel-in-progress: true
+
+jobs:
+  scores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            index.html
+            nfl/live.py
+          sparse-checkout-cone-mode: false
+      - name: Update only the live scores branch during games
+        run: |
+          cp index.html nfl/live.py "$RUNNER_TEMP/"
+          git sparse-checkout set --no-cone /scores.json
+          if git ls-remote --exit-code --heads origin nfl-live; then
+            git fetch --depth=1 origin refs/heads/nfl-live
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan nfl-live
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python "$RUNNER_TEMP/live.py" "$RUNNER_TEMP/index.html"
