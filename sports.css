@@ -350,6 +350,10 @@ html[data-theme=light] :is(.ticket-owner b,.swing-summary b) {color:white}
 .leg-phase .ticket-bars i.pre {background:color-mix(in srgb,var(--mut) 35%,transparent)}
 .leg-phase .leg-won {background:repeating-linear-gradient(120deg,var(--win) 0 5px,var(--win-bd) 5px 7px)}
 .leg-phase.empty .ticket-bars {border:1px dashed var(--bd-hi);border-radius:6px}
+.leg-phase .leg-close {background:repeating-linear-gradient(120deg,var(--warn) 0 4px,color-mix(in srgb,var(--warn) 35%,transparent) 4px 7px)}
+.leg-phase .leg-sure {animation:legSure 1.6s ease-in-out infinite}
+@keyframes legSure {0%,100% {opacity:1;box-shadow:0 0 0 transparent} 50% {opacity:.55;box-shadow:0 0 8px var(--win)}}
+@media (prefers-reduced-motion:reduce) {.leg-phase .leg-sure {animation:none;box-shadow:0 0 6px var(--win)}}
 .leg-phase.empty {opacity:.67}
 .nfl .board-tools {display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;padding-block:10px}
 .nfl .board-tools :is(.ticket-filters,.ticket-help,.sec-h) {margin:0}

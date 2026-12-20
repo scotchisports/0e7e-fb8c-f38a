@@ -3183,6 +3183,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
   .pace-strip span{white-space:nowrap}
   .pace-strip b{color:var(--txt);font-weight:800}
   .lane .l-val.pace-tag{font:800 11px/1.25 Inter,sans-serif;white-space:nowrap}
+  .lane .l-val.pace-tag small{font-weight:650;opacity:.8;font-variant-numeric:tabular-nums}
   .pace-detail{font:550 12px/1.5 Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
   .l-val.win{color:var(--win)}
   .l-val.lose{color:var(--lose)}
@@ -3511,12 +3512,12 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
 
   @media(max-width:860px){.dna-row{grid-template-columns:1fr;gap:6px}}
 </style>
-<link data-board rel="stylesheet" href="sports.css?v=6">
+<link data-board rel="stylesheet" href="sports.css?v=7">
 <link data-board rel="stylesheet" href="reactions.css?v=8">
 <link data-board rel="stylesheet" href="review.css?v=11">
 <script src="nfl-feed.js?v=2"></script>
-<script src="nfl-pace.js?v=1"></script>
-<script src="tickets.js?v=8"></script>
+<script src="nfl-pace.js?v=2"></script>
+<script src="tickets.js?v=9"></script>
 <script src="monday-roasts.js?v=1"></script>
 <script src="duels.js?v=1"></script>
 <script src="perspective.js?v=4"></script>
@@ -6431,7 +6432,7 @@ const BAKED_SCOUT = {"key":"2026-reg-15","updated":1797272413000,"standings":{"L
       return `<div class="lane"${pace?' title="'+esc(pace.detail)+'"':''}>
         <div class="l-pick" title="${esc(pickTip)}"><span class="l-tag ${who}">${ini}</span><span class="l-code">${esc(pickLbl)}</span></div>
         <div class="l-track"><div class="l-rail"></div>${beam}${bead}</div>
-        <div class="l-end">${prop}<span class="l-val ${mb.tone}${pace?' pace-tag':''}">${esc(mb.text)}</span></div>
+        <div class="l-end">${prop}<span class="l-val ${mb.tone}${pace?' pace-tag':''}">${esc(mb.text)}${pace?.pct!=null?` <small>${pace.pct}%</small>`:''}</span></div>
       </div>`;
     };
 

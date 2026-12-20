@@ -19,8 +19,17 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
   const params=duel?new URLSearchParams(location.search):null;
   let selected=params?.get('players')==='1'?'players':params?.get('h2h')==='1'?'h2h':'all';
   let expanded=false;
-  const names = {won:'Won', lost:'Lost', push:'Push', ahead:'Ahead', level:'Level', behind:'Behind', waiting:'Upcoming', pending:'Pending', check:'Check result'};
-  const mapper = {won:'good', lost:'bad', push:'even', ahead:'good', level:'even', behind:'chase', waiting:'pre', pending:'pre', check:'even'};
+  const names = {won:'Won', lost:'Lost', push:'Push', ahead:'Ahead', level:'Level', close:'In the balance', behind:'Behind', waiting:'Upcoming', pending:'Pending', check:'Check result'};
+  const mapper = {won:'good', lost:'bad', push:'even', ahead:'good', level:'even', close:'even', behind:'chase', waiting:'pre', pending:'pre', check:'even'};
+  // Display only. A live under is "met" for most of a game and an over is short until it lands,
+  // so totals with a chance to land show that chance instead. Returns still use state().
+  function shown(x) {
+    const s=state(x), p=x.pace;
+    if (!['ahead','behind','level'].includes(s) || p?.chance==null || p.chance===0 || p.chance===1)
+      return {s,label:names[s]};
+    return {s:p.tone==='win'?'ahead':p.tone==='lose'?'behind':'close',sure:p.sure,
+      label:p.text+' · '+p.pct+'% to land'};
+  }
 
   // A settled loss removes lines from the ceiling. A live deficit only affects the
   // score snapshot. Future games and unconfirmed player stats cannot pay yet.
@@ -56,14 +65,14 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
   function phaseStrip({id,title,legs}) {
     const c={};
     const bars=legs.map(x=>{
-      const s=state(x);
+      const {s,sure,label}=shown(x);
       c[s]=(c[s]||0)+1;
       const g=x.game;
       const matchup=g ? g.teams.map(t=>t.ab).join(' @ ')+' · ' : '';
-      const text=matchup+pick(x)+' · '+names[s]+(id==='pre' && g?' · '+x.note+' UK':'');
-      return `<i class="${mapper[s]} leg-${s}" title="${esc(text)}"></i>`;
+      const text=matchup+pick(x)+' · '+label+(id==='pre' && g?' · '+x.note+' UK':'');
+      return `<i class="${mapper[s]} leg-${s}${sure?' leg-sure':''}" title="${esc(text)}"></i>`;
     }).join('');
-    const counts=['won','lost','push','ahead','level','behind','pending','check'].filter(k=>c[k])
+    const counts=['won','lost','push','ahead','level','close','behind','pending','check'].filter(k=>c[k])
       .map(k=>`<span class="${mapper[k]}">${c[k]} ${k==='check'?'to check':names[k].toLowerCase()}</span>`).join('');
     return `<span class="leg-phase phase-${id}${legs.length?'':' empty'}">
       <span class="phase-head"><b>${title} <strong>${legs.length}</strong></b>
