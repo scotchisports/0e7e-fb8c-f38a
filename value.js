@@ -1,8 +1,9 @@
-// A single-book acca at real US snapshot prices. The comparison is a benchmark,
+// A single-book acca at published Covers prices. The comparison is a benchmark,
 // never a synthetic price formed by combining offers from different books.
 const VALUE_MIN = 0.02;
 const VALUE_PEERS = new Set(['DraftKings','FanDuel','BetMGM','Caesars Odds',
-  'Fanatics Sportsbook','BetRivers','Hard Rock Bet','theScore Bet']);
+  'Fanatics Sportsbook','BetRivers','Hard Rock Bet','theScore Bet',
+  'Betway','William Hill','BetVictor']);
 function middlePrice(values){
   const sorted=values.slice().sort((a,b)=>a-b), n=sorted.length;
   return (sorted[(n-1)>>1]+sorted[n>>1])/2;

@@ -603,3 +603,27 @@ html[data-theme=light] .nfl {--duel:#a5113d;--duel-edge:#d3597c;--duel-bg:#ffedf
  .nfl .mcard .mc-h .t-logo {display:none}
  .nfl .mcard .mc-row,.nfl .pick-plus {font-size:9px}
 }
+
+/* Player stats stay out of the main game grid until requested. */
+.nfl #player-board[hidden],.nfl .live-heading[hidden] {display:none!important}
+.nfl #player-board {max-width:1120px;margin:0 auto}
+.nfl #player-board p {color:var(--mut);font:500 12px/1.5 Inter,sans-serif;margin:12px 0}
+.player-list {display:grid;gap:7px}
+.nfl .player-line {
+  display:grid;grid-template-columns:minmax(0,1fr) 156px 256px;align-items:center;gap:6px 18px;
+  padding:12px 16px;text-align:left;border:1px solid var(--bd);background:var(--card);border-radius:11px;
+  font:600 14px/1.35 Inter,system-ui,sans-serif;color:var(--txt);cursor:pointer
+}
+.nfl .player-line:hover,.nfl .player-line:focus-visible {background:var(--card2);border-color:var(--bru)}
+.player-line small,.player-asof {display:block;margin-top:3px;font:550 12px/1.4 Inter,sans-serif;color:var(--mut)}
+.player-name .stu {color:var(--stu)}
+.player-name .bruce {color:var(--bru)}
+.player-total,.player-asof {text-align:right;font-variant-numeric:tabular-nums}
+.player-total.good,.player-total.good small {color:var(--win)}
+.player-total.bad,.player-total.bad small {color:var(--lose)}
+.player-total.chase,.player-total.chase small {color:var(--warn)}
+@media(max-width:790px){
+  .nfl .player-line {grid-template-columns:minmax(0,1fr) minmax(84px,31%);font-size:13px;gap:6px 9px;padding:10px 12px}
+  .player-asof {text-align:left;grid-column:1/-1;border-top:1px solid var(--bd);padding-top:6px}
+  .player-line small,.player-asof {font-size:11px}
+}

@@ -10,14 +10,17 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
     if (settled(x)) return settled(x);
     if (x.status === 'pre') return 'waiting';
     if (x.status === 'manual') return 'check';
+    if(!football && x.leg.type==='prop' && x.status==='open' &&
+       x.leg.props?.some(p=>p._live==null))return 'pending';
     if (x.status === 'win') return 'ahead';
     if (x.status === 'level') return 'level';
     return 'behind';
   }
-  let selected = duel && new URLSearchParams(location.search).get('h2h')==='1' ? 'h2h' : 'all';
+  const params=duel?new URLSearchParams(location.search):null;
+  let selected=params?.get('players')==='1'?'players':params?.get('h2h')==='1'?'h2h':'all';
   let expanded=false;
-  const names = {won:'Won', lost:'Lost', push:'Push', ahead:'Ahead', level:'Level', behind:'Behind', waiting:'Upcoming', check:'Check result'};
-  const mapper = {won:'good', lost:'bad', push:'even', ahead:'good', level:'even', behind:'chase', waiting:'pre', check:'even'};
+  const names = {won:'Won', lost:'Lost', push:'Push', ahead:'Ahead', level:'Level', behind:'Behind', waiting:'Upcoming', pending:'Pending', check:'Check result'};
+  const mapper = {won:'good', lost:'bad', push:'even', ahead:'good', level:'even', behind:'chase', waiting:'pre', pending:'pre', check:'even'};
 
   // A settled loss removes lines from the ceiling. A live deficit only affects the
   // score snapshot. Future games and unconfirmed player stats cannot pay yet.
@@ -60,7 +63,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
       const text=matchup+pick(x)+' · '+names[s]+(id==='pre' && g?' · '+x.note+' UK':'');
       return `<i class="${mapper[s]} leg-${s}" title="${esc(text)}"></i>`;
     }).join('');
-    const counts=['won','lost','push','ahead','level','behind','check'].filter(k=>c[k])
+    const counts=['won','lost','push','ahead','level','behind','pending','check'].filter(k=>c[k])
       .map(k=>`<span class="${mapper[k]}">${c[k]} ${k==='check'?'to check':names[k].toLowerCase()}</span>`).join('');
     return `<span class="leg-phase phase-${id}${legs.length?'':' empty'}">
       <span class="phase-head"><b>${title} <strong>${legs.length}</strong></b>
@@ -260,16 +263,19 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
     btn.onclick=()=>{help=!help;showSlipNote=false;showHelp()};
     const rows=football?m.rows:m.games;
     const byKey=new Map(rows.map(r=>[r.key,r]));
+    const tracker=root.querySelector('#player-board');
     const tests={
       all:()=>true,
+      ...(!football && m.liveGames.length?{upcoming:r=>r.game.state==='pre'}:{}),
+      ...(tracker?{players:r=>[...r.stuLegs,...r.bruLegs].some(x=>x.leg.props?.length)}:{}),
       ...(duel?{h2h:r=>r.duel?.direct}:{}),
       picks:r=>r.stuLegs.length+r.bruLegs.length>0,
       swings:r=>scenarios(m,r).some(swingRow),
       split:r=>r.stuLegs.length && r.bruLegs.length && canPay(r.stuLegs[0])!==canPay(r.bruLegs[0]),
       misses:r=>[...r.stuLegs,...r.bruLegs].some(x=>state(x)==='lost')
     };
-    const labels={all:'All',h2h:'Head-to-head',picks:'Our picks',swings:football?'Goal swings':'Score swings',split:duel?'One ahead':'Split',misses:'Losses'};
-    const tips={all:'All games',h2h:'Opposite totals or opposing teams',picks:'Games with a selection',swings:'The next score could change a leg or return',split:'One pick on track and one behind',misses:'Games with a lost leg'};
+    const labels={all:'All',upcoming:'Upcoming',players:'Players',h2h:'Head-to-head',picks:'Our picks',swings:football?'Goal swings':'Score swings',split:duel?'One ahead':'Split',misses:'Losses'};
+    const tips={all:'All games',upcoming:'Games still to start',players:'Player bets and live stats',h2h:'Opposite totals or opposing teams',picks:'Games with a selection',swings:'The next score could change a leg or return',split:'One pick on track and one behind',misses:'Games with a lost leg'};
     if(preFilters){
       for(const [key,label,tip,test] of preFilters){
         tests[key]=r=>r.game.state==='pre' && test(r);
@@ -286,7 +292,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
     nav.setAttribute('aria-label','Filter games by ticket impact');
     const available=Object.keys(tests).filter(k=>rows.some(tests[k]));
     if(!available.includes(selected)) selected='all';
-    nav.innerHTML=available.map(k=>`<button type="button" title="${tips[k]}" data-filter="${k}">${k==='h2h'?duel.symbol:''}${labels[k]} <b>${rows.filter(tests[k]).length}</b></button>`).join('');
+    nav.innerHTML=available.map(k=>`<button type="button" title="${tips[k]}" data-filter="${k}">${k==='h2h'?duel.symbol:''}${labels[k]} <b>${k==='players'?tracker.querySelectorAll('[data-stat]').length:rows.filter(tests[k]).length}</b></button>`).join('');
     if(pre)root.querySelector('.pre-flts').append(nav);
     else root.querySelector('.ticket-help').before(nav);
     for(const card of cards) {
@@ -300,7 +306,9 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
     }
     function apply() {
       for (const el of nav.children) el.setAttribute('aria-pressed',String(el.dataset.filter===selected));
-      for (const el of cards) el.hidden=!tests[selected](byKey.get(el.dataset.g));
+      const playerView=selected==='players';
+      if(tracker)tracker.hidden=!playerView;
+      for (const el of cards) el.hidden=playerView || !tests[selected](byKey.get(el.dataset.g));
       if(pre){
         for(const wave of pre.querySelectorAll('.pt-wave')){
           let n=0;
@@ -315,7 +323,7 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
         const title=el.matches('.live-grid')?root.querySelector('.live-heading'):
           el===pre?root.querySelector('.pre-heading'):el.previousElementSibling;
         if(title && title.matches('.sec-h')) {
-          title.hidden=!n && !el.matches('.live-grid');
+          title.hidden=!n && (!el.matches('.live-grid') || playerView || selected==='upcoming');
           title.classList.toggle('filtered',selected!=='all');
           title.dataset.visible=(el.matches('.live-grid')?'Live':el===pre?'Pre-game slate':el.matches('.fin-tbl')?'Finished':'Upcoming')+' · '+n;
         }
@@ -328,6 +336,8 @@ function ticketBoard({ football, esc, gbp, price, project, pick, duel }) {
       apply();
       if(duel && location.protocol!=='file:'){
         const url=new URL(location.href);
+        if(selected==='players')url.searchParams.set('players','1');
+        else url.searchParams.delete('players');
         if(selected==='h2h')url.searchParams.set('h2h','1');
         else url.searchParams.delete('h2h');
         history.replaceState(history.state,'',url);

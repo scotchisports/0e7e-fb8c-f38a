@@ -100,3 +100,16 @@ test('minimum odds round up and edge uses the unrounded probability',()=>{
   assert.ok(v.p*(v.minimum-.01)<1.02);
   assert.ok(Math.abs(v.edge-(3.1*1.5/4.2-1))<1e-9);
 });
+
+test('Covers touchdown prices with three matching international peers show at Any and 2.50+',()=>{
+  const g=game();g.prices=[];
+  const books={bet365:[null,4.75],Betway:[null,4.5],'William Hill':[null,4.9],BetVictor:[null,4]};
+  const row={leg:{gameId:'g',id:'g:pp',mkt:'prop',source:'bet365',odds:4.75,at},
+    prop:{k:'td',s:'y',t:'NYJ',p:'M. Taylor',b:books},ctx:{},r:{use:{book:'bet365',line:null}}};
+  const candidates=()=>rules.scoutValues(g,null,[row],now);
+  assert.equal(candidates()[0].count,3);
+  assert.equal(candidates()[0].median,4.5);
+  for(const floor of [0,3])assert.equal(rules.priceLeaders(candidates(),[4,3,floor])[2].leg.id,'g:pp');
+  books.BetVictor=[1.5,4];
+  assert.equal(candidates().length,0);
+});

@@ -75,7 +75,7 @@ function createHeatControls({gbp,esc,time}){
       <div class="heat-scale" role="group" aria-label="Budget share on the full acca">
         ${SCOUT_HEAT.map(([name,pct,colour],i)=>`<button style="--pepper:${colour}" data-heat="${i}" aria-label="${name}: ${mode==='value'?'value first':heatAim(i)}, ${pct}% on full acca" aria-pressed="${heat===i}">${pepper}${name}</button>`).join('')}
       </div>
-      <div class="heat-source"><select id="heat-book" aria-label="Odds source"><option value="bet365" ${book==='bet365'?'selected':''}>bet365 US</option><option value="espn" ${book==='espn'?'selected':''}>ESPN feed</option></select>
+      <div class="heat-source"><select id="heat-book" aria-label="Odds source"><option value="bet365" ${book==='bet365'?'selected':''}>bet365 · Covers</option><option value="espn" ${book==='espn'?'selected':''}>ESPN feed</option></select>
         <select aria-label="Preview method" id="stack-method"><option value="value" ${mode==='value'?'selected':''}>Acca value</option><option value="ml" ${mode==='ml'?'selected':''}>ESPN win %</option><option value="tot" ${mode==='tot'?'selected':''}>Model totals</option></select>
       </div>
       <div class="heat-time">${book==='bet365'?'Covers · '+esc(at):'ESPN · Match prices'}</div>
